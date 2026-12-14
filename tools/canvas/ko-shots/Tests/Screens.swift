@@ -60,7 +60,10 @@ final class Screens: ShotBase {
         launch()
         openNew()
         shot("08-sheet-new-event")
-        tap(button("날짜"), "date chip", settle: 1.2); shot("09-sheet-date")
+        tap(button("날짜"), "date chip", settle: 2.0)
+        // The first tap sometimes only ends title editing: tap again until the month grid shows.
+        if !any(contains: "2026년").exists { tap(button("날짜"), "date chip again", settle: 2.0) }
+        shot("09-sheet-date")
         tap(button("시간"), "time chip", settle: 1.2); shot("10-sheet-time")
         tap(button("카테고리"), "category chip", settle: 1.2); shot("11-sheet-category-icon")
         tap(button("아이콘"), "icon row", settle: 1.5); shot("11b-icon-sheet")
@@ -121,20 +124,10 @@ final class Screens: ShotBase {
         while !(hold.exists && hold.isHittable) && n < 4 { app.swipeUp(velocity: .slow); n += 1 }
         require(hold, "hold").press(forDuration: 2.8)
         require(id(CalA11yID.onboardingSkip), "onboarding", timeout: 8)
-        settle(6.0)
-        // Wait for the operator to type the name with the hardware keyboard (flag file).
-        let flag = dir.appendingPathComponent("typed.flag")
-        try? FileManager.default.removeItem(at: flag)
-        let field = app.textFields.firstMatch
-        field.tap(); settle(0.5); field.typeText("Noor"); settle(1.0)
-        let ready = dir.appendingPathComponent("onboarding.ready")
-        FileManager.default.createFile(atPath: ready.path, contents: Data())
-        var waited = 0.0
-        while !FileManager.default.fileExists(atPath: flag.path) && waited < 300 { settle(1.0); waited += 1 }
-        try? FileManager.default.removeItem(at: ready)
-        settle(1.0)
+        // Onboarding (12/14 redesign): no name step. Let step 1's entrance motion finish.
+        settle(4.0)
         shot("21-onboarding-1")
-        tap(id(CalA11yID.onboardingContinue), "continue", settle: 1.5)
+        tap(id(CalA11yID.onboardingContinue), "continue", settle: 3.0)
         shot("22-onboarding-2")
     }
 }

@@ -79,3 +79,14 @@ Source of truth: the captures in `docs/screens/ko/`. Files (all here):
   fixed source grants on tap), `testNewEventTrack` (`SHOT_NOW` 09:20 overlaps Team sync, 15:20 doesn't), icons via
   `testHeadlineDays` with `-mockWeather clear,thunderstorm,fog,windy,partlyCloudy,…` and `testToday` at 21:00 (night icons).
   `-mockLocation notAsked|denied` is Debug-only (default allowed).
+
+## 2026-12-14 evening recapture (approved changes applied)
+- All 26 dark (`docs/screens/ko/`) + 26 light (`docs/screens/ko-light/`) retaken from the Debug app that `tools/ci.sh`
+  built (`.build/dd-ci`), after the "변경안" page was approved and applied (Pretendard, editor without the when line
+  or hint, flat Today, no DND chip, weather headline, new onboarding). Page `proposal` renamed "승인됨 · 앱 적용".
+- `Screens.swift`: onboarding has no name step now (no `typed.flag` wait). 21 = step 1 after its entrance motion,
+  22 = step 2. The date chip is tapped again if the month grid didn't open (the first tap can just end title editing).
+- Run every capture through `tools/heavy.sh` (BUILD_PLAN rule 9). The sim needs the hardware keyboard on
+  (iOS Simulator tool `set_keyboard hide`), and that setting survives reboots of the same sim.
+- Only the `-ref` boards were swapped (new /_blob ids in `ko-blobs.json`). The editable KO-NN prototype boards beside
+  them are the 12/8 HTML prototype and still show the old fonts and the glow.

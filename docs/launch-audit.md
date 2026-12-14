@@ -176,6 +176,14 @@ Cold: the first pixel arrives 243 ms sooner and content 71 ms sooner. Warm: the 
 frame, so content comes in the first frame. The win grows with the store's size, because the first read of a large
 store (~150 ms at 5,000 events) no longer runs on the main thread.
 
+**Pretendard (2026-12-14): launch-perf waived by the owner.** In the 12/14 `tools/ci.sh` run, every other step
+passed. The launch-perf gate failed on medians of cold first 587 ms (baseline 359), cold content 907 (535), warm
+first 494 (427) and warm content 503 (428). That run was on a heavily loaded Mac: load averages fell from ~115 to
+~6 during the job. Registering the fonts (`init` → `fonts` in App/LaunchMetrics) took 8–30 ms per launch, a small
+part of the gap. Most of the time is before `init` (process start: 210–660 ms on that machine). The owner said to
+stop the launch-speed work («속도는 이제 그만해도 돼»), so it was not measured again on a quiet machine, and the
+baseline in tools/perf/launch-baseline.txt is unchanged.
+
 ## UI smoke suite results
 
 `UITests/SmokeTests.swift` (target `CalUITests`, in the Cal scheme): 8 flows — onboarding skip; create, edit,
