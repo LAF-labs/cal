@@ -1,11 +1,12 @@
 Cal is a calendar and to-do app. No account or sign-in is needed to review it.
 
 FIRST LAUNCH
-1. Type any name (or tap Skip) and tap Continue.
-2. "Sign in, if you like." — Sign in with Apple is optional. Tap "Not now" to continue without it.
-   (If you do sign in, Cal keeps only Apple's user identifier and first name on the device for the
-   greeting. We have no server, and no account is created anywhere.)
-3. Tap "Start planning". No permission is requested during onboarding.
+Four short welcome screens. Tap Continue, or Skip to go straight to Today.
+1. "Your day, in a sentence." and 2. "Three views. That's it." — tap Continue.
+3. "Bring your calendars." — "Connect calendars" asks for calendar access; "Not now" skips it.
+4. "One last thing." — an optional Notifications switch (asks only if you turn it on). Tap
+   "Start planning".
+There is no sign-in of any kind: no account and no server.
 
 TRY IT
 - Tap + to add an event or a task. The same sheet edits it: tap the title to type, tap the time or
@@ -33,10 +34,10 @@ Data is stored on the device and synced through the user's own private iCloud (C
 database) when the device is signed in to iCloud. Without iCloud everything works locally; Settings ›
 iCloud sync shows the status. The developer cannot access this data.
 
-DELETE ACCOUNT
-Settings › Delete account (hold the button for 2 seconds) erases all events, tasks, categories and the
-name from the device and from the user's iCloud (right away, or the next time iCloud is reachable),
-forgets the Sign in with Apple link, and returns to the welcome screen. Events in the user's other
-calendars (EventKit) are not touched — they belong to those calendars.
+DELETE ALL DATA
+Settings › Delete all data (hold the button for 2 seconds) erases all events, tasks, categories and the
+name from the device and from the user's iCloud (right away, or the next time iCloud is reachable), and
+returns to the welcome screen. Events in the user's other calendars (EventKit) are not touched — they
+belong to those calendars.
 
 No ads, no analytics, no tracking, no in-app purchases, no third-party SDKs.

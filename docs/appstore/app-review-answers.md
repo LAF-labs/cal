@@ -35,7 +35,6 @@ none of it counts as collection:
 | Events, tasks, categories | SwiftData on device; synced through the user's **private** CloudKit database (`iCloud.com.laflabs.cal`) | No — the private database belongs to the user's Apple Account; the developer can't read it | No |
 | Preferences, the name typed at onboarding | UserDefaults on device + the user's iCloud key-value store | No | No |
 | Other calendars (EventKit) | Read and written on device through EventKit; changes sync through whichever account owns that calendar | No | No |
-| Sign in with Apple | Stable user identifier kept in the device Keychain (this device only); first name, if shared, used only for the greeting. Email is not requested (`requestedScopes = [.fullName]`) | No — nothing is sent anywhere | No |
 | Alerts | Local notifications scheduled on device | — | No |
 | Location (Today's weather, added 2026-12-14) | When-In-Use, approximate by default (`NSLocationDefaultAccuracyReduced`), asked only from the Today button or Settings › Weather. One fix while Today is open, rounded to 0.01° (~1 km) and sent only to Apple's **WeatherKit** to get the daily forecast. The coordinates are never stored; only the forecast (no location) is cached in UserDefaults | No — no developer server; WeatherKit is an Apple framework | Declared as **Coarse Location** (conservative; see below) |
 | Crash logs | Only Apple's own opt-in diagnostics (shared with developers by the user's choice, through Apple) — not something the app collects | — | Not declared (Apple's guidance) |
@@ -65,8 +64,8 @@ Transparency prompt.
 not tracking, App Functionality); one required-reason API:
 `NSPrivacyAccessedAPICategoryUserDefaults` with reason **CA92.1** (read/write data only accessible to the
 app itself). The scan found no file-timestamp, system-boot-time, disk-space or active-keyboard APIs.
-`FileManager.ubiquityIdentityToken`, Keychain (`SecItem*`), `NSUbiquitousKeyValueStore`, EventKit,
-UserNotifications and AuthenticationServices are not required-reason APIs. CoreLocation and WeatherKit
+`FileManager.ubiquityIdentityToken`, `NSUbiquitousKeyValueStore`, EventKit and UserNotifications are not
+required-reason APIs. CoreLocation and WeatherKit
 (2026-12-14) are not required-reason APIs either; the forecast cache uses UserDefaults (CA92.1, already
 declared).
 
@@ -115,11 +114,12 @@ Paste:
 Cal is a calendar and to-do app. No account or sign-in is needed to review it.
 
 FIRST LAUNCH
-1. Type any name (or tap Skip) and tap Continue.
-2. "Sign in, if you like." — Sign in with Apple is optional. Tap "Not now" to continue without it.
-   (If you do sign in, Cal keeps only Apple's user identifier and first name on the device for the
-   greeting. We have no server, and no account is created anywhere.)
-3. Tap "Start planning". No permission is requested during onboarding.
+Four short welcome screens. Tap Continue, or Skip to go straight to Today.
+1. "Your day, in a sentence." and 2. "Three views. That's it." — tap Continue.
+3. "Bring your calendars." — "Connect calendars" asks for calendar access; "Not now" skips it.
+4. "One last thing." — an optional Notifications switch (asks only if you turn it on). Tap
+   "Start planning".
+There is no sign-in of any kind: no account and no server.
 
 TRY IT
 - Tap + to add an event or a task. The same sheet edits it: tap the title to type, tap the time or
@@ -147,11 +147,11 @@ Data is stored on the device and synced through the user's own private iCloud (C
 database) when the device is signed in to iCloud. Without iCloud everything works locally; Settings ›
 iCloud sync shows the status. The developer cannot access this data.
 
-DELETE ACCOUNT
-Settings › Delete account (hold the button for 2 seconds) erases all events, tasks, categories and the
-name from the device and from the user's iCloud (right away, or the next time iCloud is reachable),
-forgets the Sign in with Apple link, and returns to the welcome screen. Events in the user's other
-calendars (EventKit) are not touched — they belong to those calendars.
+DELETE ALL DATA
+Settings › Delete all data (hold the button for 2 seconds) erases all events, tasks, categories and the
+name from the device and from the user's iCloud (right away, or the next time iCloud is reachable), and
+returns to the welcome screen. Events in the user's other calendars (EventKit) are not touched — they
+belong to those calendars.
 
 No ads, no analytics, no tracking, no in-app purchases, no third-party SDKs.
 ```
@@ -167,35 +167,10 @@ Contact information: the owner's name, phone and email (required by App Store Co
 
 ## 5. Known review risks (read before submitting)
 
-1. **Sign in with Apple without a server.** Guideline 5.1.1(v) asks apps that offer account creation
-   to offer deletion, and Apple's SIWA guidance asks apps to revoke the user's token with the REST API
-   on deletion. Cal has no server, so it cannot revoke; it deletes the local link and all data, and the
-   review note above says plainly that no account is created anywhere. If review pushes back, the two
-   ways out are (a) drop Sign in with Apple for v1 — it links nothing today — or (b) add a tiny
-   revocation endpoint (needs a server, which the product rules out). Option (a) is the low-risk one.
-
-   *Assessment (QA R-6, 2026-12-08): revocation can't be done safely without a server.*
-   - `POST https://appleid.apple.com/auth/revoke` needs a `client_secret`: a JWT signed with the
-     team's Sign in with Apple private key (.p8). Shipping that key inside the app would let anyone
-     sign requests as the team, so it isn't an option. It also needs a refresh or access token, which
-     only the code-exchange call (`/auth/token`, same secret) returns. Cal never exchanges the
-     `authorizationCode`, so it holds no token to revoke.
-   - What v1 does instead, all on device:
-     - Delete account forgets the Apple user id and erases the data (local and iCloud).
-     - At launch and on every activation, Cal checks the credential state with
-       `ASAuthorizationAppleIDProvider.getCredentialState` and on `credentialRevokedNotification`;
-       a revoked or missing link is forgotten.
-     - New (R-6 fix): a fresh install drops any Apple link left in the Keychain by a previous
-       install (`KeychainAccountStorage`, install marker in UserDefaults), so a reinstall no longer
-       shows "Signed in with Apple" for a deleted app.
-   - The user can also stop using Apple ID with Cal in iOS Settings › Apple Account › Sign in with
-     Apple, which revokes it on Apple's side. Point there in the review note if asked.
-   - Recommendation unchanged: keep SIWA only if the owner wants it for v1 (decided 2026-12-07);
-     otherwise option (a).
-2. **Guideline 4.2 (minimum functionality)** — not expected to bite: Cal is a full calendar + tasks app.
-3. **Location prompt (2026-12-14).** Never shown by itself: only after the user taps "See weather here"
+1. **Guideline 4.2 (minimum functionality)** — not expected to bite: Cal is a full calendar + tasks app.
+2. **Location prompt (2026-12-14).** Never shown by itself: only after the user taps "See weather here"
    on Today (with the note "Uses only your approximate location, never saved.") or "Allow now" in
    Settings › Weather. The purpose string repeats why. Declining is handled (schedule line instead, no
    second ask; Settings › Weather links to iOS Settings). Not expected to bite (guideline 5.1.1).
-4. **Fonts** — Pretendard is bundled under SIL OFL 1.1 (redistribution in apps allowed); Settings ›
+3. **Fonts** — Pretendard is bundled under SIL OFL 1.1 (redistribution in apps allowed); Settings ›
    Licenses credits it and shows the license text. No issue expected.

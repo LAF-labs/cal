@@ -200,7 +200,7 @@ final class DeviceSizeTests: XCTestCase {
     // MARK: Onboarding
 
     /// The welcome screen's Skip and Continue sit fully on screen and can be tapped: after
-    /// Settings › Delete account brings it back mid-session, and at first launch. (The old name step
+    /// Settings › Delete all data brings it back mid-session, and at first launch. (The old name step
     /// left them under the keyboard; the four-step onboarding has no text field, so this guards the
     /// fixed bottom chrome on the smallest and largest phone.)
     func testOnboardingAfterDeleteAccountButtonsReachable() {

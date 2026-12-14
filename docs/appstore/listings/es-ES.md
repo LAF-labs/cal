@@ -42,7 +42,7 @@ TODOS TUS CALENDARIOS
 Activa el acceso al calendario para ver, junto a tus planes, las citas de los calendarios que ya tienes en el iPhone (iCloud, Google, Exchange…) y editarlas ahí mismo. Es opcional.
 
 PRIVACIDAD DE SERIE
-• Sin registro. Iniciar sesión con Apple es opcional.
+• Sin registro ni inicio de sesión.
 • Tus planes se guardan en tu iPhone y se sincronizan con tu propio iCloud privado.
 • Sin anuncios, sin analíticas, sin rastreo.
 • Bórralo todo desde Ajustes cuando quieras.

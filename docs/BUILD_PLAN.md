@@ -12,7 +12,7 @@ Pre-launch findings and rationale: `launch-review.html`.
 - iPhone only, iOS 26.0+, portrait. Must work at 375 pt (iPhone SE) and 402 pt.
 - Dark + light (Settings › Display › Appearance: System / Light / Dark; see `docs/light-mode.md`). Native **Liquid Glass** (`.glassEffect`, `GlassEffectContainer`) for the tab island, + button, corner buttons, Calendar top bar and the item sheet.
 - Data: app-owned store in **SwiftData**, synced with **iCloud (CloudKit private DB)**. External calendars via **EventKit, read + write**. Tasks live only in our store.
-- Account: **Sign in with Apple** (skippable at onboarding); in-app **Delete account** is required.
+- Account: none. **Sign in with Apple was dropped for v1** (owner, 2026-12-14); sync is the user's own iCloud. Settings › **Delete all data** erases the device and iCloud copies.
 - Free app. No paywall, no purchases.
 - Languages: English + Korean (String Catalog `Localizable.xcstrings`). Follow the system locale for 12/24 h, week start, date formats.
 - Design rules from the owner: **the detail sheet IS the edit sheet** (no edit button; title typed in place; chips and the time line open pickers); **date and time pickers are big and sit directly on the sheet** (no quick-pick pills, no card around them); keep things minimal; **no row dividers anywhere**; tasks rows 52 pt; generous bottom padding on sheets.

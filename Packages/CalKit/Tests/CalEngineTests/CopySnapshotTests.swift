@@ -232,7 +232,6 @@ struct CopySnapshotTests {
             put("sync.label(\(s))", SyncCopy.label(s, copy))
             put("sync.explanation(\(s))", SyncCopy.explanation(s, copy))
             put("deleteAccount.iCloudNote(\(s))", DeleteAccountModel.iCloudNote(s, copy: copy))
-            put("onboarding.usesICloud(\(s))", OnboardingModel.usesICloud(s))
         }
         put("headline(nil)", SettingsHomeModel.headline(firstName: nil, copy: copy))
         put("headline(Noor)", SettingsHomeModel.headline(firstName: "Noor", copy: copy))
@@ -241,8 +240,6 @@ struct CopySnapshotTests {
         for a in [Appearance.system, .light, .dark] { put("appearance(\(a))", SettingsHomeModel.appearanceLabel(a, copy: copy)) }
         put("hour(24)", SettingsHomeModel.hourLabel(true, copy: copy))
         put("hour(12)", SettingsHomeModel.hourLabel(false, copy: copy))
-        put("appleStepBody(iCloud)", OnboardingModel.appleStepBody(copy, iCloud: true))
-        put("appleStepBody(local)", OnboardingModel.appleStepBody(copy, iCloud: false))
         for n in [0, 1, 3] { put("onboarding.calendarsResult(connected,\(n))", OnboardingModel.calendarsResult(.connected, count: n, copy: copy)) }
         put("onboarding.calendarsResult(denied)", OnboardingModel.calendarsResult(.denied, count: 0, copy: copy))
         put("farewell(deleted)", DeleteAccountModel.farewell(.deleted, copy: copy))

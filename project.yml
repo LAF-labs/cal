@@ -80,15 +80,15 @@ targets:
     entitlements:
       path: App/Cal.entitlements
       properties:
-        # iCloud (CloudKit private DB) for SwiftData sync, iCloud KVS for prefs, CloudKit pushes,
-        # Sign in with Apple. Needs a development team for device builds (simulator builds sign ad hoc).
+        # iCloud (CloudKit private DB) for SwiftData sync, iCloud KVS for prefs, CloudKit pushes.
+        # No Sign in with Apple in v1 (owner, 2026-12-14). Needs a development team for device builds
+        # (simulator builds sign ad hoc).
         # aps-environment stays "development": Xcode rewrites it to "production" (and CloudKit to the
         # Production environment) when the archive is exported/uploaded for App Store distribution.
         com.apple.developer.icloud-container-identifiers: [iCloud.com.laflabs.cal]
         com.apple.developer.icloud-services: [CloudKit]
         com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(CFBundleIdentifier)
         aps-environment: development
-        com.apple.developer.applesignin: [Default]
         # App Group: CalData writes a read-only 14-day snapshot (upcoming.json) here for future widgets.
         com.apple.security.application-groups: [group.com.laflabs.cal]
         # WeatherKit (Today's weather sentence). Also enable WeatherKit for the App ID in the developer

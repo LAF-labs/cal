@@ -275,7 +275,7 @@ The enums:
 | `SettingsRoute` | The routes for the sub-pages. |
 | `SettingsLinks` | The site URLs. |
 | `SharedFile` | A file for the share sheet. |
-| `AccountStore` | Sign in with Apple, onboarding state and the farewell message. Storage is `AccountStorage`, `MemoryAccountStorage` or the Keychain. |
+| `OnboardingStore` | Whether onboarding is done (`settings.hasOnboarded` in UserDefaults) and the farewell message after Delete all data. Storage is `OnboardingStorage`: `MemoryOnboardingStorage` or UserDefaults. No Sign in with Apple (dropped for v1, 2026-12-14). |
 
 **`SettingsHomeModel`**
 - **State:** `notificationsDenied`, `showsDiagnostics`, `isExporting`, `exportedFile`.
@@ -287,7 +287,7 @@ The enums:
   - `version`
 - **Notice:** `showsNotificationsNotice(_:)`.
 - **Intents:** `checkNotifications`, `setMorningSummary` (asks permission when turned on), `exportDiagnostics`, `revealDiagnostics`.
-- **Name:** `commitName`, `cleanName`, `adoptSignInName` (Sign in with Apple's first name) and `nameLimit = 24` (D-12); the engine caps every name it writes, onboarding's too (EL-11).
+- **Name:** `commitName`, `cleanName` and `nameLimit = 24` (D-12); the engine caps every name it writes, onboarding's too (EL-11).
 
 **`CalendarsPageModel`**
 - `content(for:)` returns `.list`, `.ask`, `.openSettings(permission)` or `.restricted`.
@@ -301,13 +301,13 @@ The enums:
 - `colorName`.
 
 **`OnboardingModel`**
-- **State:** `step: OnboardingStep`, `name`, `forward`, `trimmedName`, `firstName`, `canContinue`.
-- **Intents:** `appear`, `skipName`, `leave(to:prefsStore:)` (saves the name), `apply(_:)` (run inside the view's animation).
-- **Copy:** `usesICloud(_:)` and `appleStepBody(_:iCloud:)` (D-18, D-19).
+- **State:** `step: OnboardingStep` (intro, views, calendars, finish), `forward`, `calendars: OnboardingCalendars`.
+- **Intents:** `aim(at:)` / `go(to:)`, `appear`, `connectCalendars`, `setNotifications(_:prefsStore:services:)`.
+- **Copy:** `notificationsSubtitle`, `calendarsResult(_:count:copy:)`. No name step and no Sign in with Apple step (dropped for v1, 2026-12-14).
 
-**`DeleteAccountModel`**
+**`DeleteAccountModel`** (Settings › Delete all data; the type keeps its old name)
 - `isDeleting`, `iCloudNote(_:copy:)`, `farewell(_:copy:)`.
-- `delete(services:prefsStore:account:clock:showToast:onDeleted:)` resets the prefs and the account (sign-in, onboarding; EL-15b) and hands the farewell to the welcome screen. A failure shows a toast and allows a retry.
+- `delete(services:prefsStore:onboarding:clock:showToast:onDeleted:)` resets the prefs and onboarding (EL-15b) and hands the farewell to the welcome screen. A failure shows a toast and allows a retry.
 
 ## Tests
 

@@ -22,7 +22,7 @@ TOUS VOS CALENDRIERS
 Activez l'accès au calendrier pour afficher, à côté de vos plans, les événements des calendriers déjà présents sur votre iPhone (iCloud, Google, Exchange…) et les modifier sur place. C'est facultatif.
 
 EN RÉSUMÉ
-• Aucun compte requis ; la connexion avec Apple est facultative.
+• Aucun compte, aucune connexion requise.
 • Ni publicité, ni statistiques, ni traçage.
 • Tout effacer depuis les Réglages, à tout moment.
 

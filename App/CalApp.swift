@@ -16,8 +16,8 @@ struct CalApp: App {
     /// Prototype sample data around today, for screenshots (`-useSampleData` launch argument).
     @State private var sampleStore: InMemoryStore?
     @State private var notifications: NotificationRouter
-    /// Sign in with Apple link + onboarding flag. Sample-data runs use a signed-in, onboarded stand-in.
-    @State private var account: AccountStore
+    /// The onboarding flag. Sample-data runs use an onboarded stand-in.
+    @State private var onboarding: OnboardingStore
     /// The Today headline's forecast: WeatherKit + coarse location live, a fixed sample week with
     /// `-useSampleData` (UI tests and screenshots never see the location prompt). Starts from the
     /// saved forecast; fetching waits for Today to appear.
@@ -37,7 +37,7 @@ struct CalApp: App {
             _prefsStore = State(initialValue: prefs)
             _sampleStore = State(initialValue: ScreenshotMode.sampleStore(clock: ScreenshotMode.clock(prefs: prefs.prefs)))
             _live = State(initialValue: LiveData())
-            _account = State(initialValue: .preview())
+            _onboarding = State(initialValue: .preview())
             let clock = ScreenshotMode.clock(prefs: prefs.prefs)
             _weather = State(initialValue: TodayWeather(source: ScreenshotMode.weatherSource(clock: clock)))
         } else {
@@ -49,7 +49,7 @@ struct CalApp: App {
             live.open(prefs: CalDataStack.startPrefs(prefs), opening: CalDataStack.beginOpening())
             _live = State(initialValue: live)
             _sampleStore = State(initialValue: nil)
-            _account = State(initialValue: AccountStore())
+            _onboarding = State(initialValue: OnboardingStore())
             _weather = State(initialValue: TodayWeather(source: LiveForecastSource()))
         }
         // Before launch finishes, so a tap on a notification that launches the app is delivered.
@@ -83,8 +83,8 @@ struct CalApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(data: data, isLoading: isLoading, notifications: notifications)
-                .environment(account)
-                .onboarding(account, ready: !isLoading)
+                .environment(onboarding)
+                .onboarding(onboarding, ready: !isLoading)
                 // Outside the onboarding overlay too: its calendar and notification steps go
                 // through the live services.
                 .environment(\.settingsServices, settingsServices)
@@ -100,7 +100,6 @@ struct CalApp: App {
                 .onAppear { LaunchMetrics.firstFrame() }
                 // MetricKit after the first frame, off the main thread (reads past payloads from disk).
                 .task { Task.detached(priority: .utility) { Diagnostics.shared.start() } }
-                .task { await account.refreshCredentialState() }
         }
         .onChange(of: scenePhase) { _, phase in
             switch ScenePhaseWork(phase) {
@@ -108,7 +107,6 @@ struct CalApp: App {
                 data?.becameActive()
                 // Location may have changed in iOS Settings (Settings › Weather, the Today button).
                 weather.checkPermission()
-                Task { await account.refreshCredentialState() }
             case .wentToBackground:
                 // The debounced snapshot write may be suspended with the app: write it now (RL-13).
                 data?.store.writeSnapshotNow()

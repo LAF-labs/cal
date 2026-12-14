@@ -52,7 +52,7 @@ GENTLE REMINDERS
 Alerts for events and tasks, and a short morning summary of your day. Cal asks for notifications only when you add your first alert.
 
 PRIVATE BY DESIGN
-• No account needed. Sign in with Apple is optional.
+• No account or sign-in needed.
 • Your plans live on your iPhone and sync through your own private iCloud.
 • No ads, no analytics, no tracking. Weather uses your approximate location only if you allow it, and it isn't stored.
 • Delete everything from Settings at any time.
@@ -76,7 +76,7 @@ Hello! This is the first version of Cal.
 `https://laf-labs.github.io/cal/` · **Privacy Policy URL**: `https://laf-labs.github.io/cal/privacy/`
 (the `site/` folder on GitHub Pages; the same links Settings opens, `SettingsLinks` in CalEngine).
 
-**Copyright**: `2026 LEGAL_NAME`
+**Copyright**: `2026 Yanggyun Kim`
 
 ---
 
@@ -110,7 +110,7 @@ Cal은 일정과 할 일을 조용한 한 화면에 모아, 하루를 한눈에 
 일정과 할 일 알림, 그리고 매일 아침 하루 요약. 알림 권한은 첫 알림을 추가할 때만 물어봐요.
 
 처음부터 개인정보 보호
-• 가입이 필요 없어요. Apple로 로그인은 선택이에요.
+• 가입도 로그인도 필요 없어요.
 • 계획은 iPhone에 저장되고, 내 iCloud 개인 저장공간으로만 동기화돼요.
 • 광고, 분석, 추적이 없어요. 날씨는 허용할 때만 대략적인 위치를 쓰고, 저장하지 않아요.
 • 설정에서 언제든 모두 삭제할 수 있어요.

@@ -35,7 +35,7 @@ STORE = {
     "support_url": "https://laf-labs.github.io/cal/support/",
     "marketing_url": "https://laf-labs.github.io/cal/",
     "privacy_url": "https://laf-labs.github.io/cal/privacy/",
-    "copyright": "2026 LEGAL_NAME",
+    "copyright": "2026 Yanggyun Kim",
     "primary_category": "PRODUCTIVITY",
     "secondary_category": "LIFESTYLE",
 }

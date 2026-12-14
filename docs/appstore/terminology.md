@@ -41,10 +41,9 @@ Store words in *italics* are marketing-only (name, subtitle, keywords) and need 
 | Weather | weather | 날씨 | 天気 | (not mentioned: WeatherKit in CN unconfirmed) | 天氣 | clima / tiempo | météo | Wetter | clima | meteo |
 | Morning summary | morning summary | 아침 요약 | 朝のまとめ | 早间汇总 | 早晨摘要 | Resumen de la mañana | Résumé matinal | Morgenübersicht | Resumo da manhã | Riepilogo mattutino |
 | Repeat options | daily, weekdays, weekly, every 2 weeks, monthly | 매일, 평일마다, 매주, 격주, 매월 | 毎日・平日・毎週・隔週・毎月 | 每天、工作日、每周、每两周、每月 | 每天、平日、每週、隔週、每月 | diario, entre semana, semanal, cada 2 semanas, mensual | — | — | — | — |
-| Sign in with Apple | Sign in with Apple | Apple로 로그인 | Appleでサインイン | 通过 Apple 登录 | 使用 Apple 登入 | Iniciar sesión con Apple | Se connecter avec Apple | Mit Apple anmelden | Iniciar sessão com a Apple | Accedi con Apple |
 
-"—" = the listing doesn't spell these out; use Apple's own wording. "Sign in with Apple" must be Apple's official
-localized button name in every language.
+"—" = the listing doesn't spell these out; use Apple's own wording. (Sign in with Apple was dropped for v1 on
+2026-12-14, so its row is gone; the listings now say "no account or sign-in needed".)
 
 ## Settled with l10n (2026-12-14)
 

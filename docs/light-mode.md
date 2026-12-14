@@ -24,7 +24,7 @@ Rules for every feature:
   sun-yellow). `ToastView` forces `\.colorScheme = .dark` inside itself.
 - Liquid Glass (`.glassEffect(.regular…)`) follows the scheme by itself; only our tints changed
   (`glassPill`, `glassTint`). The + button keeps its sun-yellow glass and ink glyph.
-- Sign in with Apple: white button on dark, black button on light (Apple's rule).
+- (Sign in with Apple was dropped for v1 on 2026-12-14; no Apple button any more.)
 
 ## Tokens
 

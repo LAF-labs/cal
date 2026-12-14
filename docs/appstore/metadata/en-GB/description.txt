@@ -19,7 +19,7 @@ ALL YOUR CALENDARS
 Turn on calendar access to see events from the calendars already on your iPhone — iCloud, Google, Exchange and more — next to your own plans, and edit them in place. It's optional.
 
 PRIVATE BY DESIGN
-• No account needed. Sign in with Apple is optional.
+• No account or sign-in needed.
 • Your plans stay on your iPhone and sync through your own private iCloud.
 • No ads, no analytics, no tracking.
 • Delete everything from Settings at any time.

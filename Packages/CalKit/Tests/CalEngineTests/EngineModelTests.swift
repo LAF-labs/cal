@@ -461,17 +461,6 @@ import CalCore
         #expect(model.notificationsSubtitle(prefs.prefs, clock: clock) == SettingsHomeModel().notificationsSubtitle(prefs.prefs, clock: clock))
     }
 
-    /// D-18 / D-19: the Apple step only claims iCloud when it's on; KO keeps "Apple로" together.
-    @Test func d18d19AppleStepBody() {
-        #expect(OnboardingModel.usesICloud(.upToDate))
-        #expect(!OnboardingModel.usesICloud(.off))
-        #expect(!OnboardingModel.usesICloud(.storageUnavailable))
-        let en = Clock.preview.copy, ko = Clock.previewKorean.copy
-        #expect(OnboardingModel.appleStepBody(en, iCloud: true).contains("iCloud either way"))
-        #expect(OnboardingModel.appleStepBody(en, iCloud: false).contains("stay on this iPhone"))
-        #expect(OnboardingModel.appleStepBody(ko, iCloud: false).contains("Apple\u{2060}로"))
-    }
-
     @Test func homeStateAndLabels() async {
         let prefs = PrefsStore(.preview)
         let model = SettingsHomeModel(notificationsDenied: false, showsDiagnostics: false)
@@ -535,20 +524,21 @@ import CalCore
         #expect(!SyncCopy.isProblem(.offline))
     }
 
-    /// D-25 (engine side): Delete account resets the prefs and hands the farewell to the welcome screen.
+    /// D-25 (engine side): Delete all data resets the prefs and hands the farewell to the welcome screen.
     @Test func d25DeleteResetsPrefsAndSaysGoodbye() async throws {
         let prefs = PrefsStore(.preview)
         prefs.prefs.name = "Noor"
-        let account = AccountStore(storage: MemoryAccountStorage(), credentialState: { _ in .authorized })
+        let onboarding = OnboardingStore.preview(onboarded: true)
         let model = DeleteAccountModel()
         var deleted = false
-        model.delete(services: .preview(), prefsStore: prefs, account: account, clock: clock,
+        model.delete(services: .preview(), prefsStore: prefs, onboarding: onboarding, clock: clock,
                      showToast: ShowToastAction { _ in }, onDeleted: { deleted = true })
         #expect(model.isDeleting)
         for _ in 0..<50 where !deleted { await Task.yield() }
         #expect(deleted)
         #expect(prefs.prefs.name == Prefs().name)
-        #expect(account.farewellMessage == DeleteAccountModel.farewell(.deleted, copy: clock.copy))
+        #expect(!onboarding.hasOnboarded)
+        #expect(onboarding.farewellMessage == DeleteAccountModel.farewell(.deleted, copy: clock.copy))
         #expect(DeleteAccountModel.iCloudNote(.upToDate, copy: clock.copy) == nil)
         #expect(DeleteAccountModel.iCloudNote(.offline, copy: clock.copy) != nil)
     }

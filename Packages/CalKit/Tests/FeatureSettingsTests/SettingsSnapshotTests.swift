@@ -22,7 +22,7 @@ import CalDesign
         var clock = Clock.preview
         var prefs = Prefs.preview
         var services = SettingsServices.preview()
-        var account = AccountStore.preview()
+        var onboarding = OnboardingStore.preview()
         var width: CGFloat = 402
         var dynamicType: DynamicTypeSize = .large
     }
@@ -43,7 +43,7 @@ import CalDesign
             .environment(\.clock, env.clock)
             .environment(\.prefsStore, PrefsStore(env.prefs))
             .environment(\.settingsServices, env.services)
-            .environment(env.account)
+            .environment(env.onboarding)
             .environment(\.dynamicTypeSize, env.dynamicType)
             .environment(\.locale, env.clock.locale)
         // Dark → `<name>.png`, light → `<name>-light.png`.
@@ -68,12 +68,11 @@ import CalDesign
         try renderPage("02-home-ko", env) { SettingsHome() }
     }
 
-    @Test func s03_homeSignedOutICloudOff() throws {
+    @Test func s03_homeNoNameICloudOff() throws {
         var env = Env()
-        env.account = .preview(signedIn: false)
-        env.prefs.name = ""
+                env.prefs.name = ""
         env.services = .preview(sync: .off, access: .notDetermined)
-        try renderPage("03-home-signed-out", env) { SettingsHome() }
+        try renderPage("03-home-no-name", env) { SettingsHome() }
     }
 
     @Test func s04_homeSE() throws {
@@ -125,7 +124,7 @@ import CalDesign
     }
 
     @Test func s14_deleteAccountHolding() throws {
-        var env = Env(); env.clock = .previewKorean; env.account = .preview(signedIn: false)
+        var env = Env(); env.clock = .previewKorean
         try renderPage("14-delete-account-ko", env) { DeleteAccountPage(onDeleted: {}) }
         try render("14b-hold-progress", HoldToConfirmButton(title: "Hold to delete everything", doneTitle: "Deleting…",
                                                             haptics: false, action: {}, progress: 0.55)
@@ -143,31 +142,31 @@ import CalDesign
     }
 
     @Test func s15_onboardingIntro() throws {
-        var env = Env(); env.account = .preview(signedIn: false, onboarded: false)
+        var env = Env(); env.onboarding = .preview(onboarded: false)
         try renderOnboarding("15-onboarding-intro", .intro, env)
         try renderOnboarding("15b-onboarding-views", .views, env)
     }
 
     @Test func s16_onboardingCalendars() throws {
-        var env = Env(); env.account = .preview(signedIn: false, onboarded: false)
+        var env = Env(); env.onboarding = .preview(onboarded: false)
         env.services = .preview(access: .notDetermined)
         try renderOnboarding("16-onboarding-calendars", .calendars, env)
     }
 
     @Test func s17_onboardingFinish() throws {
-        var env = Env(); env.account = .preview(signedIn: false, onboarded: false)
+        var env = Env(); env.onboarding = .preview(onboarded: false)
         env.services = .preview(notifications: nil)
         try renderOnboarding("17-onboarding-finish", .finish, env)
     }
 
     @Test func s18_onboardingKorean() throws {
-        var env = Env(); env.clock = .previewKorean; env.account = .preview(signedIn: false, onboarded: false)
+        var env = Env(); env.clock = .previewKorean; env.onboarding = .preview(onboarded: false)
         for step in OnboardingView.Step.allCases {
             try renderOnboarding("18-onboarding-ko-\(step.rawValue + 1)", step, env)
         }
     }
 
-    // MARK: Launch states (permissions, iCloud problems, account)
+    // MARK: Launch states (permissions, iCloud problems)
 
     @Test func s19_notificationsOff() throws {
         var env = Env(); env.services = .preview(notifications: false)
@@ -182,17 +181,10 @@ import CalDesign
         try render("20-sync-\(status)", SyncRowProbe().frame(width: 402).background(CalColor.bg), env)
     }
 
-    @Test func s21_signedInAndDisconnected() async throws {
-        try renderPage("21-account-signed-in") { AccountCard().padding(.top, 8) }
-        let storage = MemoryAccountStorage()
-        storage.appleUserID = "u"
-        storage.hasOnboarded = true
-        let account = AccountStore(storage: storage) { _ in .revoked }
-        await account.refreshCredentialState()
-        var env = Env(); env.account = account
-        try renderPage("21b-account-disconnected", env) { AccountCard().padding(.top, 8) }
-        env.clock = .previewKorean
-        try renderPage("21c-account-disconnected-ko", env) { AccountCard().padding(.top, 8) }
+    @Test func s21_nameCard() throws {
+        try renderPage("21-name-card") { NameCard().padding(.top, 8) }
+        var env = Env(); env.clock = .previewKorean
+        try renderPage("21c-name-card-ko", env) { NameCard().padding(.top, 8) }
     }
 
     @Test func s22_deleteAccountICloudOff() throws {
@@ -207,7 +199,7 @@ import CalDesign
         try renderPage("23b-calendars-denied-ax3", env) { CalendarsPage() }
         env.services = .preview(access: .denied)
         try renderPage("23c-delete-ax3", env) { DeleteAccountPage(onDeleted: {}) }
-        env.account = .preview(signedIn: false, onboarded: false)
+        env.onboarding = .preview(onboarded: false)
         try renderOnboarding("23d-onboarding-finish-ax3", .finish, env)
     }
 }

@@ -1,20 +1,18 @@
 import SwiftUI
-import AuthenticationServices
 import CalCore
 import CalDesign
 
 /// Settings: a full-screen page with its own navigation for the sub-pages (Categories, Calendars,
-/// Licences, Delete account). Values save the moment they change.
+/// Licences, Delete all data). Values save the moment they change.
 ///
-/// Reads `\.prefsStore`, `\.calendarStore`, `\.clock`, `\.settingsServices` and an optional
-/// `AccountStore` from the environment. `onClose` draws the glass back button on the first page
-/// (the App's own back corner button isn't needed). After Delete account it calls `onClose` too;
-/// the reset `AccountStore` then brings the welcome screens back.
+/// Reads `\.prefsStore`, `\.calendarStore`, `\.clock` and `\.settingsServices` from the environment
+/// (Delete all data also reads an optional `OnboardingStore`). `onClose` draws the glass back button on
+/// the first page (the App's own back corner button isn't needed). After Delete all data it calls
+/// `onClose` too; the reset `OnboardingStore` then brings the welcome screens back.
 public struct SettingsView: View {
     var onClose: (() -> Void)?
     @State private var path: [SettingsRoute] = []
     @Environment(\.clock) private var clock
-    @Environment(AccountStore.self) private var account: AccountStore?
 
     public init(onClose: (() -> Void)? = nil) {
         self.onClose = onClose
@@ -31,7 +29,7 @@ public struct SettingsView: View {
                         case .categories: CategoriesPage()
                         case .calendars: CalendarsPage()
                         case .licences: LicencesPage()
-                        case .deleteAccount: DeleteAccountPage(onDeleted: accountDeleted)
+                        case .deleteAccount: DeleteAccountPage(onDeleted: dataDeleted)
                         case .weather: WeatherPage()
                         }
                     }
@@ -41,8 +39,8 @@ public struct SettingsView: View {
         .tint(CalColor.text)
     }
 
-    private func accountDeleted() {
-        // `DeleteAccountModel.delete` has reset the account already.
+    private func dataDeleted() {
+        // `DeleteAccountModel.delete` has reset onboarding already.
         path = []
         onClose?()
     }
@@ -92,7 +90,7 @@ struct SettingsHome: View {
         let copy = clock.copy
         let format = clock.format
         SettingsPage(headline: headline, isRoot: true) {
-            AccountCard()
+            NameCard()
 
             if model.showsNotificationsNotice(prefs.prefs) {
                 NoticeCard(
@@ -187,7 +185,7 @@ struct SettingsHome: View {
             }
 
             SettingsGroup {
-                NavRow(icon: "trash", title: copy("Delete account"), value: SettingsRoute.deleteAccount,
+                NavRow(icon: "trash", title: copy("Delete all data"), value: SettingsRoute.deleteAccount,
                        isDestructive: true) { EmptyView() }
             }
             .padding(.top, 20)
@@ -300,85 +298,35 @@ struct LinkRow: View {
     }
 }
 
-// MARK: - Account card
+// MARK: - Name card
 
-/// Initial, editable greeting name, and the Sign in with Apple state.
-struct AccountCard: View {
+/// Initial and the editable greeting name.
+struct NameCard: View {
     @Environment(\.prefsStore) private var prefsStore
     @Environment(\.clock) private var clock
-    @Environment(AccountStore.self) private var account: AccountStore?
-    @Environment(\.settingsStaticRender) private var staticRender
     @State private var draft: String?
-    /// The Apple glyph next to "Signed in with Apple" grows with the meta text.
-    @ScaledMetric(relativeTo: .footnote) private var appleGlyph: CGFloat = 14
-    @State private var confirmSignOut = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @FocusState private var nameFocused: Bool
 
     var body: some View {
         let copy = clock.copy
         let name = prefsStore.prefs.name
-        VStack(alignment: .leading, spacing: 12) {
-            card(copy, name: name)
-            if account?.appleIDWasDisconnected == true {
-                NoticeCard(text: copy("Sign in with Apple was turned off for Cal in Settings. Your plans are still here."),
-                           actionTitle: copy("OK")) { account?.dismissDisconnectedNotice() }
-            }
-        }
-        .confirmationDialog(copy("Sign out of Apple?"), isPresented: $confirmSignOut, titleVisibility: .visible) {
-            Button(copy("Sign out"), role: .destructive) {
-                account?.signOut()
-                CalHaptics.tap(enabled: prefsStore.prefs.haptics)
-            }
-            Button(copy("Cancel"), role: .cancel) {}
-        } message: {
-            Text(copy("Your plans stay on this iPhone and in iCloud. You can sign in again any time."))
-        }
-    }
-
-    private func card(_ copy: Copy, name: String) -> some View {
         let large = typeSize.isAccessibilitySize
-        let signedIn = account?.isSignedIn == true
-        return VStack(alignment: .leading, spacing: 12) {
-            // At accessibility sizes the avatar sits above the words so nothing wraps letter by letter.
-            let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 14))
-            layout {
-                Avatar(name: draft ?? name)
-                VStack(alignment: .leading, spacing: 0) {
-                    InlineField(placeholder: copy("Your name"),
-                                text: Binding(get: { draft ?? name }, set: { draft = String($0.prefix(SettingsHomeModel.nameLimit)) }),
-                                focus: $nameFocused, onCommit: commitName)
-                        .accessibilityLabel(copy("Name in greetings"))
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        if signedIn {
-                            CalIcon("apple", size: appleGlyph).accessibilityHidden(true)
-                            Text(copy("Signed in with Apple"))
-                        } else {
-                            Text(copy("Used in your greetings"))
-                        }
-                    }
+        // At accessibility sizes the avatar sits above the words so nothing wraps letter by letter.
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 14))
+        layout {
+            Avatar(name: draft ?? name)
+            VStack(alignment: .leading, spacing: 0) {
+                InlineField(placeholder: copy("Your name"),
+                            text: Binding(get: { draft ?? name }, set: { draft = String($0.prefix(SettingsHomeModel.nameLimit)) }),
+                            focus: $nameFocused, onCommit: commitName)
+                    .accessibilityLabel(copy("Name in greetings"))
+                Text(copy("Used in your greetings"))
                     .calFont(.meta)
                     .foregroundStyle(CalColor.text2)
                     .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityElement(children: .combine)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if signedIn {
-                    Button { confirmSignOut = true } label: {
-                        Text(copy("Sign out"))
-                            .calFont(.metaStrong)
-                            .foregroundStyle(CalColor.text2)
-                            .fixedSize()
-                            .frame(minWidth: 44, minHeight: 44, alignment: large ? .leading : .center)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityHint(copy("Forgets the Apple link on this iPhone. Your plans stay."))
-                }
             }
-            if let account, !account.isSignedIn {
-                AppleSignInButton(account: account)
-            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 14)
@@ -417,55 +365,13 @@ struct Avatar: View {
     }
 }
 
-/// Apple's button (white on dark, black on light; capsule), saving the link and filling an empty name.
-struct AppleSignInButton: View {
-    var account: AccountStore
-    var height: CGFloat = 48
-    @Environment(\.prefsStore) private var prefsStore
-    @Environment(\.clock) private var clock
-    @Environment(\.settingsStaticRender) private var staticRender
-    @Environment(\.colorScheme) private var scheme
-    var onSignedIn: (() -> Void)?
-
-    var body: some View {
-        Group {
-            if staticRender {
-                HStack(spacing: 6) {
-                    Image(systemName: "apple.logo")
-                    Text(clock.copy("Sign in with Apple"))
-                }
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(scheme == .dark ? .black : .white)
-                .frame(maxWidth: .infinity, minHeight: height)
-                .background(Capsule().fill(scheme == .dark ? .white : .black))
-            } else {
-                SignInWithAppleButton(.signIn) { request in
-                    request.requestedScopes = [.fullName]
-                } onCompletion: { result in
-                    SettingsHomeModel.adoptSignInName(account.completeSignIn(result), prefsStore: prefsStore)
-                    if account.isSignedIn {
-                        CalHaptics.success(enabled: prefsStore.prefs.haptics)
-                        onSignedIn?()
-                    }
-                }
-                // Apple's rule: the white button on dark backgrounds, the black one on light.
-                .signInWithAppleButtonStyle(scheme == .dark ? .white : .black)
-                // The UIKit button keeps the style it was made with; rebuild it when the appearance flips.
-                .id(scheme)
-                .frame(height: height)
-                .clipShape(Capsule())
-            }
-        }
-    }
-}
-
 #Preview("Settings") {
     SettingsView(onClose: {})
         .environment(\.calendarStore, InMemoryStore.preview())
         .environment(\.clock, .preview)
         .environment(\.prefsStore, PrefsStore(.preview))
         .environment(\.settingsServices, .preview())
-        .environment(AccountStore.preview())
+        .environment(OnboardingStore.preview())
         .preferredColorScheme(.dark)
 }
 
@@ -475,7 +381,7 @@ struct AppleSignInButton: View {
         .environment(\.clock, .preview)
         .environment(\.prefsStore, PrefsStore(.preview))
         .environment(\.settingsServices, .preview())
-        .environment(AccountStore.preview(signedIn: false))
+        .environment(OnboardingStore.preview())
         .preferredColorScheme(.light)
 }
 

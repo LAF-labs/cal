@@ -182,7 +182,7 @@ public final class SettingsHomeModel {
     public static let nameLimit = 24
 
     /// A name as it is saved: spaces collapsed, at most `nameLimit` characters (D-12). The engine
-    /// enforces the cap, whatever the field or Sign in with Apple hands it (EL-11).
+    /// enforces the cap, whatever the field hands it (EL-11).
     public static func cleanName(_ raw: String) -> String {
         let flat = raw.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         return String(flat.prefix(nameLimit)).trimmingCharacters(in: .whitespaces)
@@ -192,13 +192,6 @@ public final class SettingsHomeModel {
     public static func commitName(_ draft: String, prefsStore: PrefsStore) {
         let clean = cleanName(draft)
         if clean != prefsStore.prefs.name { prefsStore.prefs.name = clean }
-    }
-
-    /// Sign in with Apple gave a first name: use it (capped) when no name is saved yet.
-    public static func adoptSignInName(_ given: String?, prefsStore: PrefsStore) {
-        guard let given, prefsStore.prefs.name.isEmpty else { return }
-        let clean = cleanName(given)
-        if !clean.isEmpty { prefsStore.prefs.name = clean }
     }
 
     // MARK: Words
@@ -328,8 +321,8 @@ public final class CalendarsPageModel {
 // MARK: - Onboarding
 
 /// The four welcome screens (owner-approved design, canvas "온보딩 시안", 2026-12-14): the day in a
-/// sentence, the three views, the user's calendars, then Sign in with Apple and notifications.
-/// No name step: Today no longer greets by name, and Sign in with Apple fills it in.
+/// sentence, the three views, the user's calendars, then notifications. No name step (Today no
+/// longer greets by name) and no Sign in with Apple (dropped for v1, owner 2026-12-14).
 public enum OnboardingStep: Int, CaseIterable, Sendable {
     case intro, views, calendars, finish
 
@@ -419,27 +412,12 @@ public final class OnboardingModel {
         case .denied: copy("You can turn this on in Settings any time.")
         }
     }
-
-    /// Whether plans go to iCloud on this iPhone (an iCloud account with iCloud on for Cal).
-    public static func usesICloud(_ status: SyncStatus) -> Bool {
-        switch status {
-        case .off, .restricted, .storageUnavailable: false
-        case .syncing, .upToDate, .paused, .offline, .storageFull, .needsSignIn, .restartNeeded: true
-        }
-    }
-
-    /// Under Sign in with Apple: it's optional. Only claims iCloud when it's on (D-18/D-19).
-    /// "Apple\u{2060}로": a word joiner keeps the Korean particle with the word (no "Apple / 로" break).
-    public static func appleStepBody(_ copy: Copy, iCloud: Bool) -> String {
-        iCloud
-            ? copy("Optional. Your plans live in your own iCloud either way, and your email stays private.")
-            : copy("Optional. Your plans stay on this iPhone either way, and sync with iCloud once it’s on. Your email stays private.")
-    }
 }
 
-// MARK: - Delete account
+// MARK: - Delete all data
 
-/// Settings › Delete account: the iCloud caveat and the delete itself.
+/// Settings › Delete all data: the iCloud caveat and the delete itself. (The type keeps its old name;
+/// there is no account since Sign in with Apple was dropped for v1, 2026-12-14.)
 @Observable
 public final class DeleteAccountModel {
     /// The delete is running: the hold button shows "Deleting…" and ignores more holds.
@@ -462,13 +440,13 @@ public final class DeleteAccountModel {
     /// The farewell line after a delete.
     public static func farewell(_ outcome: AccountDeletionOutcome, copy: Copy) -> String {
         outcome == .deleted
-            ? copy("Your account is deleted.")
+            ? copy("All your data is deleted.")
             : copy("Deleted. iCloud’s copy goes when Cal reconnects.")
     }
 
     /// Deletes everything, resets the prefs and says goodbye: on the welcome screen when there is
-    /// an account (its own toast host), else as a toast. A failure says so and allows a retry.
-    public func delete(services: SettingsServices, prefsStore: PrefsStore, account: AccountStore?, clock: Clock,
+    /// an onboarding store (its own toast host), else as a toast. A failure says so and allows a retry.
+    public func delete(services: SettingsServices, prefsStore: PrefsStore, onboarding: OnboardingStore?, clock: Clock,
                        showToast: ShowToastAction, onDeleted: @escaping () -> Void) {
         guard !isDeleting else { return }
         isDeleting = true
@@ -478,9 +456,9 @@ public final class DeleteAccountModel {
                 let outcome = try await services.performAccountDeletion()
                 prefsStore.prefs = Prefs()
                 let message = Self.farewell(outcome, copy: copy)
-                // The account goes with the data, whatever view started this (EL-15b).
-                account?.reset()
-                if let account { account.farewellMessage = message } else { showToast(Toast(message)) }
+                // Back to the welcome screen with the data, whatever view started this (EL-15b).
+                onboarding?.reset()
+                if let onboarding { onboarding.farewellMessage = message } else { showToast(Toast(message)) }
                 onDeleted()
             } catch {
                 isDeleting = false

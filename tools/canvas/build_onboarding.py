@@ -61,9 +61,8 @@ L = {
   al3t='‘Cal’이(가) 사용자의 캘린더에 전체 접근하도록 허용하겠습니까?',
   al3b='다른 캘린더의 일정을 내 계획과 함께 보여 주고, 수정한 내용을 그 캘린더에 저장해요.',
   al3n='허용 안 함', al3y='전체 접근 허용',
-  t4='마지막으로 두 가지.', apple='Apple로 로그인',
-  appleNote='선택 사항이에요. 로그인하지 않아도 계획은 내 iCloud에 저장되고, 로그인해도 이메일은 공유되지 않아요.',
-  appleDone='Apple 계정 연결됨', nt='알림', ns='매일 아침 7:30 오늘 계획 요약과 알림',
+  t4='마지막으로 하나만.',
+  nt='알림', ns='매일 아침 7:30 오늘 계획 요약과 알림',
   bnT='팀 싱크', bnB='10분 뒤 · 오전 9:00', bnTime='지금',
   al4t='‘Cal’에서 알림을 보내고자 합니다.', al4b='알림에는 경고, 사운드 및 아이콘 배지가 포함될 수 있습니다.',
   al4n='허용 안 함', al4y='허용', start='시작하기'),
@@ -84,9 +83,8 @@ L = {
   al3t='Allow “Cal” full access to your calendars?',
   al3b='Cal shows events from your other calendars alongside your plans and saves changes you make to them.',
   al3n='Don’t Allow', al3y='Allow Full Access',
-  t4='Two last things.', apple='Sign in with Apple',
-  appleNote='Optional. Your plans stay in your own iCloud either way, and your email stays private.',
-  appleDone='Signed in with Apple', nt='Notifications', ns='Today’s plan every morning at 7:30, plus your alerts',
+  t4='One last thing.',
+  nt='Notifications', ns='Today’s plan every morning at 7:30, plus your alerts',
   bnT='Team sync', bnB='In 10 min · 9:00 AM', bnTime='now',
   al4t='“Cal” Would Like to Send You Notifications', al4b='Notifications may include alerts, sounds and icon badges.',
   al4n='Don’t Allow', al4y='Allow', start='Start planning'),
@@ -105,9 +103,8 @@ L = {
   src='Kalender auf dem iPhone', chips=['Privat', 'Arbeit', 'Familie'],
   connect='Kalender verbinden', later='Nicht jetzt', done3='3 Kalender verbunden.', denied3='Du kannst das jederzeit in den Einstellungen aktivieren.',
   al3t='„Cal“ vollen Zugriff auf deine Kalender erlauben?', al3b='', al3n='Nicht erlauben', al3y='Vollzugriff erlauben',
-  t4='Noch zwei Dinge.', apple='Mit Apple anmelden',
-  appleNote='Optional. Deine Pläne bleiben so oder so in deiner eigenen iCloud, und deine E-Mail-Adresse bleibt privat.',
-  appleDone='Mit Apple angemeldet', nt='Mitteilungen', ns='Jeden Morgen um 07:30 der Tagesplan, dazu deine Erinnerungen',
+  t4='Noch eine Sache.',
+  nt='Mitteilungen', ns='Jeden Morgen um 07:30 der Tagesplan, dazu deine Erinnerungen',
   bnT='Team-Sync', bnB='In 10 Min. · 09:00', bnTime='jetzt',
   al4t='', al4b='', al4n='', al4y='', start='Los geht’s'),
  'fr': dict(
@@ -125,9 +122,8 @@ L = {
   src='Calendrier de l’iPhone', chips=['Perso', 'Travail', 'Famille'],
   connect='Connecter les calendriers', later='Plus tard', done3='3 calendriers connectés.', denied3='Vous pouvez l’activer à tout moment dans Réglages.',
   al3t='', al3b='', al3n='', al3y='',
-  t4='Deux dernières choses.', apple='Se connecter avec Apple',
-  appleNote='Facultatif. Vos projets restent dans votre iCloud dans tous les cas, et votre adresse e-mail reste privée.',
-  appleDone='Connecté avec Apple', nt='Notifications', ns='Le programme du jour chaque matin à 07:30, et vos rappels',
+  t4='Une dernière chose.',
+  nt='Notifications', ns='Le programme du jour chaque matin à 07:30, et vos rappels',
   bnT='Point d’équipe', bnB='Dans 10 min · 09:00', bnTime='maintenant',
   al4t='', al4b='', al4n='', al4y='', start='C’est parti'),
  'ja': dict(
@@ -145,9 +141,8 @@ L = {
   src='iPhoneのカレンダー', chips=['個人', '仕事', '家族'],
   connect='カレンダーを接続', later='あとで', done3='カレンダーを3つ接続しました。', denied3='設定からいつでもオンにできます。',
   al3t='', al3b='', al3n='', al3y='',
-  t4='最後に、ふたつだけ。', apple='Appleでサインイン',
-  appleNote='任意です。どちらでも予定はあなたのiCloudに保存され、メールアドレスは共有されません。',
-  appleDone='Appleでサインイン済み', nt='通知', ns='毎朝7:30に今日の予定のまとめと通知',
+  t4='最後にひとつだけ。',
+  nt='通知', ns='毎朝7:30に今日の予定のまとめと通知',
   bnT='チーム定例', bnB='10分後 · 9:00', bnTime='今',
   al4t='', al4b='', al4n='', al4y='', start='はじめる'),
 }
@@ -163,7 +158,6 @@ ICON = {
  'gear': '<path d="M10.4 3.5h3.2l.5 2.3 1.6.9 2.2-.8 1.6 2.8-1.7 1.5v1.6l1.7 1.5-1.6 2.8-2.2-.8-1.6.9-.5 2.3h-3.2l-.5-2.3-1.6-.9-2.2.8-1.6-2.8 1.7-1.5v-1.6L4.5 8.7l1.6-2.8 2.2.8 1.6-.9z"/><circle cx="12" cy="12" r="2.6"/>',
  'plus': '<path d="M12 5.5v13M5.5 12h13"/>',
 }
-APPLE = '<path d="M15.8 12.6c0-2 1.6-2.9 1.7-3-1-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7-.6 0-1.6-.7-2.6-.7-1.4 0-2.6.8-3.3 2-1.4 2.4-.4 6 1 7.9.7 1 1.4 2 2.4 2 1 0 1.3-.6 2.5-.6s1.5.6 2.5.6 1.7-1 2.3-1.9c.7-1.1 1-2.1 1-2.2 0 0-1.7-.7-1.6-3.2zM13.9 6.4c.5-.7.9-1.6.8-2.5-.8 0-1.7.5-2.3 1.2-.5.6-.9 1.5-.8 2.4.9.1 1.8-.4 2.3-1.1z"/>'
 
 
 def icon(name, size, color='currentColor', sw=1.8, extra='', cls=''):
@@ -172,8 +166,6 @@ def icon(name, size, color='currentColor', sw=1.8, extra='', cls=''):
             f'stroke-width="{sw}" stroke-linecap="round" stroke-linejoin="round" style="display: block; flex: none{extra}">{ICON[name]}</svg>')
 
 
-def apple_glyph(size, color):
-    return f'<svg aria-hidden="true" width="{size}" height="{size}" viewBox="0 0 24 24" fill="{color}" style="display: block; flex: none">{APPLE}</svg>'
 
 
 # ---------------------------------------------------------------- CSS shared by every board
@@ -534,7 +526,7 @@ def ill4(c, on, player=False):
 # ---------------------------------------------------------------- phone
 
 def phone_inner(step, c, size, ax=False, st=None, player=False):
-    """Inner markup of one screen. st: dict of sub-states (s3, apple, notif, alert)."""
+    """Inner markup of one screen. st: dict of sub-states (s3, notif, alert)."""
     st = st or {}
     W, H, top, bot, rad = SIZES[size]
     T = TYPE[ax]
@@ -547,7 +539,7 @@ def phone_inner(step, c, size, ax=False, st=None, player=False):
     text_h = T['title'][1] * lines(title, T['title'][0], tw) + (10 + T['body'][1] * lines(body, T['body'][0], tw) if body else 0)
     extra_h = 0
     if step == 4:
-        extra_h = 16 + T['btnH'] + 8 + T['note'][1] * lines(c['appleNote'], T['note'][0], tw) + 14 + 28 + max(36, T['row'][1] + T['sub'][1] * lines(c['ns'], T['sub'][0], tw - 120))
+        extra_h = 16 + 28 + max(36, T['row'][1] + T['sub'][1] * lines(c['ns'], T['sub'][0], tw - 120))
     if step == 3 and st.get('s3') in ('done', 'denied'):
         extra_h = 14 + 22
     btn_h = 20 + T['btnH'] + 8 + 44
@@ -603,18 +595,6 @@ def phone_inner(step, c, size, ax=False, st=None, player=False):
         elif st.get('s3') == 'denied':
             ctl = done_row(c['denied3'], False)
     if step == 4:
-        def apple_btn():
-            h = ' onClick="{{h_apple}}"' if player else ''
-            return (f'<button type="button"{h} class="a k-rise" style="--d: 360ms; width: 100%; min-height: {T["btnH"]}px; border-radius: {T["btnH"] // 2}px; background: var(--apbg); color: var(--apfg); display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 18px; box-sizing: border-box; font-size: {T["btn"]}px; font-weight: 600">'
-                    f'{apple_glyph(T["btn"] + 3, "currentColor")}<span>{E(c["apple"])}</span></button>')
-        def apple_done():
-            return (f'<div class="a k-card" style="--d: 0ms; width: 100%; min-height: {T["btnH"]}px; border-radius: {T["btnH"] // 2}px; background: var(--bg3); border: 1px solid var(--hair); box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 6px 18px; font-size: {T["btn"]}px; font-weight: 600">'
-                    f'{apple_glyph(T["btn"] + 3, "currentColor")}<span>{E(c["appleDone"])}</span>{icon("check", 20, "var(--sun)", 2.4, cls="a k-draw")}</div>')
-        if player:
-            ap = ('<sc-if value="{{c_apple}}" hint-placeholder-val="{{ false }}">' + apple_done() + '</sc-if>'
-                  '<sc-if value="{{c_noapple}}" hint-placeholder-val="{{ true }}">' + apple_btn() + '</sc-if>')
-        else:
-            ap = apple_done() if st.get('apple') else apple_btn()
         def sw(on_):
             h = ' onClick="{{h_notif}}"' if player else ''
             knob = 'left: 22px' if on_ else 'left: 2px'
@@ -632,9 +612,8 @@ def phone_inner(step, c, size, ax=False, st=None, player=False):
                   '<sc-if value="{{c_off}}" hint-placeholder-val="{{ true }}">' + row(False) + '</sc-if>')
         else:
             rw = row(on)
-        ctl = (f'<div style="margin-top: 16px; display: flex; flex-direction: column; gap: 8px">{ap}'
-               f'<p {a("k-rise", 400, f"margin: 0; padding: 0 6px; font-size: {T["note"][0]}px; line-height: {T["note"][1]}px; color: var(--tx3)")}>{E(c["appleNote"])}</p></div>'
-               f'<div {a("k-rise", 450, "margin-top: 14px; padding: 14px 16px; border-radius: 22px; background: var(--bg3); border: 1px solid var(--hair)")}>{rw}</div>')
+        # v1 has no sign-in (Sign in with Apple dropped 12/14): step 4 is the notifications switch only.
+        ctl = (f'<div {a("k-rise", 360, "margin-top: 16px; padding: 14px 16px; border-radius: 22px; background: var(--bg3); border: 1px solid var(--hair)")}>{rw}</div>')
     # ---- buttons
     btns = ''
     if step <= 4:
@@ -760,12 +739,12 @@ def doc(title, lang, body, w, h, extra_css='', props=None, script=None, ja=False
 
 BADGE = ('<p style="margin: 0 0 12px; display: inline-block; padding: 5px 14px; border-radius: 999px; border: 1.5px solid {c}; color: {c}; font-size: 15px; line-height: 20px; font-weight: 700">승인됨 · 앱 적용</p>')
 
-STEPNAMES = {1: '하루를 한 문장으로', 2: '세 화면 (오늘·캘린더·할 일)', 3: '캘린더 가져오기', 4: '마지막 두 가지 (Apple 로그인·알림)'}
+STEPNAMES = {1: '하루를 한 문장으로', 2: '세 화면 (오늘·캘린더·할 일)', 3: '캘린더 가져오기', 4: '마지막 하나 (알림)'}
 STEP_PURPOSE = {
  1: '앱의 핵심인 ‘문장 헤드라인’이 스스로 써지며 점(일정)과 고리(할 일)의 뜻을 보여 줘요. 권한은 묻지 않아요.',
  2: '같은 점들이 오늘(막대) → 캘린더(날짜 밑 작은 점) → 할 일(고리)로 모양을 바꾸며 이동해요. 같은 계획을 세 방식으로 본다는 걸 움직임으로 설명해요.',
  3: '‘캘린더 연결’을 눌렀을 때만 캘린더 권한 창이 떠요. 점이 iPhone 캘린더 칩에서 주간 띠로 날아와 박혀요. ‘나중에’를 누르면 아무것도 묻지 않아요.',
- 4: 'Apple 로그인은 선택. 알림 스위치는 설정 › 알림과 같은 스위치(아침 7:30 요약 + 일정·할 일 알림)로, 허용하기 전엔 꺼져 보이고 켤 때만 시스템 권한 창이 떠요. 켜면 알림 미리보기가 위에서 떨어져요. ‘시작하기’를 누르면 오늘 화면이 같은 단어 모션으로 이어져요. 위치는 묻지 않아요.',
+ 4: 'v1에는 로그인이 없어요(Apple 로그인 제외, 12/14 오너 결정). 알림 스위치는 설정 › 알림과 같은 스위치(아침 7:30 요약 + 일정·할 일 알림)로, 허용하기 전엔 꺼져 보이고 켤 때만 시스템 권한 창이 떠요. 켜면 알림 미리보기가 위에서 떨어져요. ‘시작하기’를 누르면 오늘 화면이 같은 단어 모션으로 이어져요. 위치는 묻지 않아요.',
 }
 FRAMES = {
  1: [(dict(t=160), '0.16s', '카드가 0.96→1로 커지며 나타나고, 해 아이콘이 −50°에서 돌며 떠요.'),
@@ -782,17 +761,16 @@ FRAMES = {
      (dict(t=2900), '착지', '날짜 밑에 박힐 때 살짝 눌렸다(1.25×0.7) 튀어요.'),
      (dict(t=99999, st=dict(alert=True)), '캘린더 연결 → 시스템 창', '이때 처음으로 캘린더 권한을 물어요 (iOS가 그리는 창, 문구는 Info.plist).'),
      (dict(t=99999, st=dict(s3='done')), '허용 후', '칩에 체크가 그려지고, 버튼이 ‘계속’으로 바뀌어요. 거부하면 ‘설정에서 언제든 켤 수 있어요’.')],
- 4: [(dict(t=600), '0.6s', '알림 미리보기는 흐린 점선 자리(꺼짐). Apple 버튼, 안내, 알림 줄이 차례로 올라와요.'),
-     (dict(t=99999, st=dict(apple=True)), 'Apple로 로그인 → 연결됨', '버튼이 ‘연결됨’ 줄로 접히고 체크가 그려져요. 건너뛰어도 돼요.'),
-     (dict(t=99999, st=dict(apple=True, alert=True)), '알림 스위치 → 시스템 창', '스위치를 켤 때만 알림 권한을 물어요.'),
-     (dict(t=99999, st=dict(apple=True, notif='on')), '허용 후', '스위치가 켜지고 종이 흔들리며, 알림 미리보기가 위에서 스프링으로 떨어져요. 거부하면 스위치가 다시 꺼지고 ‘설정에서 켤 수 있어요’ 안내가 나와요.'),
+ 4: [(dict(t=600), '0.6s', '알림 미리보기는 흐린 점선 자리(꺼짐). 제목과 알림 줄이 차례로 올라와요.'),
+     (dict(t=99999, st=dict(alert=True)), '알림 스위치 → 시스템 창', '스위치를 켤 때만 알림 권한을 물어요.'),
+     (dict(t=99999, st=dict(notif='on')), '허용 후', '스위치가 켜지고 종이 흔들리며, 알림 미리보기가 위에서 스프링으로 떨어져요. 거부하면 스위치가 다시 꺼지고 ‘설정에서 켤 수 있어요’ 안내가 나와요.'),
      (dict(t=1700, step=5), '시작하기 → 오늘', '온보딩이 0.35s 페이드로 사라지고, 오늘 헤드라인이 1단계와 같은 단어 모션으로 써져요.')],
 }
 FRAMES_EN = {
  1: ['0.16s · card and sun enter', '0.52s · words rise, 55 ms apart', '1.3s · beads drop in, rings follow', 'loop · a ring fills, 5 rolls to 4'],
  2: ['0.26s · card and tab island enter', 'Today · beads are the event bars', '→ Calendar · beads morph and fly', 'Calendar · beads sit under the 8th', 'Tasks · beads become task rings'],
  3: ['0.3s · calendar chips pop in', '1.25s · beads fly into the week', 'landing · a small squash', 'Connect → system prompt', 'after Allow · checks, “Continue”'],
- 4: ['0.6s · preview is faint (off)', 'Sign in with Apple → linked', 'switch → system prompt', 'after Allow · the banner drops in', 'Start planning → Today'],
+ 4: ['0.6s · preview is faint (off)', 'switch → system prompt', 'after Allow · the banner drops in', 'Start planning → Today'],
 }
 
 SCALE = 0.72
@@ -838,7 +816,7 @@ def sizeboard(fname, title, lang, size, ax=False, note=''):
     fw, fh = round(W0 * sc), round(H0 * sc)
     kfs = set()
     cols = []
-    sts = [None, None, dict(s3='done'), dict(apple=False, notif='on')]
+    sts = [None, None, dict(s3='done'), dict(notif='on')]
     for step in range(1, 5):
         ph, kf = phone(step, lang, size, 'dk', t=99999 if step != 2 else 2200, st=sts[step - 1], ax=ax)
         if kf:
@@ -862,7 +840,7 @@ PLAYER_JS = r"""
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { step: 1, lang: 'ko', theme: 'dk', rm: false, s3: 'idle', alert3: false, apple: false, notif: 'off', alert4: false, auto: true };
+    this.state = { step: 1, lang: 'ko', theme: 'dk', rm: false, s3: 'idle', alert3: false, notif: 'off', alert4: false, auto: true };
   }
   componentDidMount() { this.plan(); }
   componentWillUnmount() { clearTimeout(this.tm); clearTimeout(this.tp); }
@@ -871,7 +849,7 @@ class Component extends DCLogic {
     clearTimeout(this.tp);
     this.tp = setTimeout(() => this.plan(), 30);
   }
-  reset(step) { return { step: step, s3: 'idle', alert3: false, apple: false, notif: 'off', alert4: false }; }
+  reset(step) { return { step: step, s3: 'idle', alert3: false, notif: 'off', alert4: false }; }
   plan() {
     clearTimeout(this.tm);
     const s = this.state;
@@ -885,7 +863,6 @@ class Component extends DCLogic {
       else { nx = { step: 4 }; ms = 2000; }
     } else if (s.step === 4) {
       if (s.alert4) { nx = { alert4: false, notif: 'on' }; ms = 1400; }
-      else if (!s.apple) { nx = { apple: true }; ms = 2400; }
       else if (s.notif === 'off') { nx = { alert4: true }; ms = 1500; }
       else { nx = { step: 5 }; ms = 2800; }
     } else { nx = this.reset(1); ms = 4200; }
@@ -898,14 +875,13 @@ class Component extends DCLogic {
     const v = { ph: 'ph ' + s.theme + (s.rm ? ' rm' : '') };
     ['ko', 'en'].forEach((l) => { for (let i = 1; i <= 5; i++) v['v_' + l + i] = s.lang === l && s.step === i; });
     v.c_done = s.s3 === 'done'; v.c_denied = s.s3 === 'denied'; v.c_s3idle = s.s3 === 'idle'; v.c_s3after = s.s3 !== 'idle';
-    v.c_alert3 = s.alert3; v.c_apple = s.apple; v.c_noapple = !s.apple; v.c_on = s.notif === 'on'; v.c_off = s.notif !== 'on'; v.c_alert4 = s.alert4;
+    v.c_alert3 = s.alert3; v.c_on = s.notif === 'on'; v.c_off = s.notif !== 'on'; v.c_alert4 = s.alert4;
     v.h_next = () => this.manual({ step: Math.min(5, s.step + 1) });
     v.h_skip = () => this.manual({ step: 5 });
     v.h_finish = () => this.manual({ step: 5 });
     v.h_connect = () => this.manual({ alert3: true });
     v.h_allow3 = () => this.manual({ alert3: false, s3: 'done' });
     v.h_deny3 = () => this.manual({ alert3: false, s3: 'denied' });
-    v.h_apple = () => this.manual({ apple: true });
     v.h_notif = () => this.manual(s.notif === 'on' ? { notif: 'off' } : { alert4: true });
     v.h_allow4 = () => this.manual({ alert4: false, notif: 'on' });
     v.h_deny4 = () => this.manual({ alert4: false, notif: 'off' });
@@ -918,7 +894,7 @@ class Component extends DCLogic {
     v.toggleRm = () => this.setState({ rm: !s.rm });
     v.sAuto = btn(s.auto); v.sKo = btn(s.lang === 'ko'); v.sEn = btn(s.lang === 'en'); v.sDk = btn(s.theme === 'dk'); v.sLt = btn(s.theme === 'lt'); v.sRm = btn(s.rm); v.sPlain = btn(false);
     v.autoLabel = s.auto ? '자동 재생 중' : '자동 재생';
-    const names = ['', '1 · 하루를 한 문장으로', '2 · 세 화면', '3 · 캘린더 가져오기', '4 · 마지막 두 가지', '끝 · 오늘 화면'];
+    const names = ['', '1 · 하루를 한 문장으로', '2 · 세 화면', '3 · 캘린더 가져오기', '4 · 마지막 하나', '끝 · 오늘 화면'];
     v.stepName = names[s.step];
     const sp = '@SOFTE@';
     v.hdrStyle = 'height: 44px; flex: none; align-items: center; justify-content: space-between; display: ' + (s.step <= 4 ? 'flex' : 'none');
@@ -972,12 +948,12 @@ def player(fname):
 # ---------------------------------------------------------------- summary + motion spec
 
 def summary(fname):
-    W, H = 1400, 1000
+    W, H = 1400, 1110
     steps = [
         ('1', '하루를 한 문장으로', '문장 헤드라인이 써지고 점·고리가 박혀요', '묻는 것 없음'),
         ('2', '세 화면', '같은 점이 오늘 → 캘린더 → 할 일로 모양을 바꿔요', '묻는 것 없음'),
         ('3', '캘린더 가져오기', '점이 iPhone 캘린더에서 주간 띠로 날아와요', '‘캘린더 연결’을 누를 때만 캘린더 권한'),
-        ('4', '마지막 두 가지', 'Apple 로그인(선택) · 알림 스위치(설정과 같은 것)', '스위치를 켤 때만 알림 권한'),
+        ('4', '마지막 하나', '알림 스위치(설정과 같은 것). 로그인은 없어요', '스위치를 켤 때만 알림 권한'),
     ]
     flow = ''.join(
         f'<div style="flex: 1 1 0; min-width: 0; padding: 22px 22px 24px; border-radius: 24px; background: #18181A; border: 1px solid rgba(255,255,255,.08); display: flex; flex-direction: column; gap: 8px">'
@@ -987,7 +963,8 @@ def summary(fname):
         f'<p style="margin: auto 0 0; padding-top: 10px; font-size: 15px; line-height: 22px; color: #F2C94C; font-weight: 600">{E(p)}</p></div>'
         for n, t, d, p in steps)
     changes = [
-        ('이름 묻는 단계를 뺐어요', '오늘 화면이 더는 이름으로 인사하지 않아요(12/14 날씨 헤드라인 결정). 이름은 설정에서 바꿀 수 있고, Apple로 로그인하면 자동으로 채워져요.'),
+        ('Apple 로그인은 v1에서 제외 (12/14, 오너 결정) — 4단계는 알림만', '4단계 제목은 ‘마지막으로 하나만.’이고 알림 스위치만 있어요. 계정이 없어서 설정의 ‘계정 삭제’는 ‘모든 데이터 삭제’가 됐어요.'),
+        ('이름 묻는 단계를 뺐어요', '오늘 화면이 더는 이름으로 인사하지 않아요(12/14 날씨 헤드라인 결정). 이름은 설정에서 바꿀 수 있어요.'),
         ('‘나중에 물어볼게요’ 안내 대신, 그 자리에서 물어요', '캘린더 권한은 3단계 ‘캘린더 연결’ 버튼, 알림 권한은 4단계 스위치를 켤 때만. 그 외엔 아무 창도 뜨지 않아요.'),
         ('위치는 온보딩에서 묻지 않아요', '온보딩이 끝난 뒤 오늘 화면이 처음 날씨를 가져올 때 물어요(지금 앱과 같음).'),
         ('1–3단계 오른쪽 위 ‘건너뛰기’', '바로 오늘 화면으로. 권한 창은 하나도 뜨지 않아요. 4단계는 ‘시작하기’가 끝.'),
@@ -996,7 +973,7 @@ def summary(fname):
     ch = ''.join(f'<li style="display: flex; gap: 16px; align-items: flex-start"><span style="flex: none; margin-top: 10px; width: 10px; height: 10px; border-radius: 5px; background: #F2C94C"></span>'
                  f'<div><p style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700; color: #F5F5F7">{E(a_)}</p><p style="margin: 2px 0 0; font-size: 16px; line-height: 24px; color: #B4B4BA">{E(b_)}</p></div></li>'
                  for a_, b_ in changes)
-    qs = ['이름 단계를 빼도 될까요?', '알림 스위치는 설정 › 알림과 같은 스위치(아침 요약 + 알림), 허용 전엔 꺼져 보이고 켤 때 바로 권한 창 — 괜찮을까요?', '4단계 Apple 로그인 안내 문구(‘선택 사항이에요…’)가 괜찮을까요?']
+    qs = ['이름 단계를 빼도 될까요?', '알림 스위치는 설정 › 알림과 같은 스위치(아침 요약 + 알림), 허용 전엔 꺼져 보이고 켤 때 바로 권한 창 — 괜찮을까요?']
     q = ''.join(f'<li style="font-size: 17px; line-height: 26px; color: #F5F5F7">{E(x)}</li>' for x in qs)
     body = (f'<div style="width: {W}px; height: {H}px; box-sizing: border-box; padding: 56px 64px; background: #0A0A0B; display: flex; flex-direction: column; gap: 30px; font-family: Pretendard, -apple-system, sans-serif">'
             f'<div>{BADGE.format(c="#F2C94C")}<h1 style="margin: 0; font-size: 44px; line-height: 56px; font-weight: 700; color: #F5F5F7">온보딩 시안</h1>'
@@ -1029,7 +1006,6 @@ def motion(fname):
         ('2 · 탭 하이라이트', '같은 때', 'matchedGeometryEffect로 미끄러짐', sp(0.45, 0.8), '바로 바뀜'),
         ('3 · 점 비행', '진입 550ms~', '칩 색 점 → 주간 띠, 포물선(KeyframeAnimator: x 선형, y 위로 26pt), 착지 눌림 1.25×0.7, 90ms 간격', 'keyframes 1.0s + ' + sp(0.38, 0.6), '점이 제자리에 페이드'),
         ('3 · 연결 결과', '권한 응답', '칩 체크 trim 0→1, 버튼 라벨 교차(캘린더 연결 → 계속) + 성공 햅틱', 'easeOut 0.38s', '교차 페이드'),
-        ('4 · Apple 로그인', '로그인 성공', '버튼이 ‘연결됨’ 줄로 접히고 체크가 그려져요', sp(0.45, 0.85), '교차 페이드'),
         ('4 · 알림 켜짐', '허용', '배너 y −26→0 + 선명해짐, 종 흔들림 0 → 14° → −10° → 6° → 0 (0.6s) + 가벼운 햅틱', sp(0.45, 0.72), '페이드 · 흔들림 없음'),
         ('끝', '시작하기 · 건너뛰기', '온보딩 오버레이 0.35s 페이드, 오늘 헤드라인이 1단계와 같은 단어 모션으로 써짐', 'smooth 0.35s', '페이드'),
     ]
@@ -1105,7 +1081,7 @@ def shotsboard(fname, title, key, size, light, note):
     return W, H, title
 
 
-APP_NOTE = '시뮬레이터에서 실제 앱을 캡처했어요. 3단계는 연결 전과 ‘전체 접근 허용’ 후, 4단계는 알림을 허용한 상태예요. 2단계 그림은 오늘→캘린더→할 일로 저절로 바뀌어요.'
+APP_NOTE = '시뮬레이터에서 실제 앱을 캡처했어요. 3단계는 연결 전과 ‘전체 접근 허용’ 후, 4단계는 알림을 허용한 상태예요. 2단계 그림은 오늘→캘린더→할 일로 저절로 바뀌어요. 4단계는 Apple 로그인을 뺀 뒤(12/14) 다시 찍었어요. Pro Max 4단계는 곧 다시 찍어 올려요.'
 APP = [
     ('OB-APP-se-dk.dc.html', 'iPhone SE 375×667 · 한국어 · 다크 — 실제 앱', 'se-dk', 'se', False),
     ('OB-APP-se-lt.dc.html', 'iPhone SE 375×667 · 한국어 · 라이트 — 실제 앱', 'se-lt', 'se', True),
@@ -1138,6 +1114,8 @@ for r in sorted(ROWNAMES):
         layout[f] = e
         x += w + 80
     notes[nk]['maxW'] = x - 80
+    if r == 0:
+        notes['ob-note-noapple'] = {'x': 0, 'y': y + 130, 'w': 760, 'size': 'm', 'fill': 'gray', 'text': 'Apple 로그인은 v1에서 제외 (12/14, 오너 결정) — 4단계는 알림만', 'page': 'onboarding'}
     y = by + rowh + 120
 
 json.dump({'boards': layout, 'notes': notes}, open(os.path.join(OUT, 'layout.json'), 'w'), ensure_ascii=False, indent=1)

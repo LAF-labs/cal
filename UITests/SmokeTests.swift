@@ -425,21 +425,21 @@ class SmokeSuite: XCTestCase {
 
     // MARK: QA regressions (docs/qa-report.md)
 
-    /// R-3: the Delete account confirmation is visible over the welcome screen.
+    /// R-3: the Delete all data confirmation is visible over the welcome screen.
     func testDeleteAccountMessageShowsOverOnboarding() {
         launch()
         button(L("Settings", "설정")).tap()
         let row = id(CalA11yID.settingsRow("deleteAccount"))
         scrollTo(row)
-        require(row, "Settings › Delete account")
+        require(row, "Settings › Delete all data")
         row.tap()
         let hold = id(CalA11yID.deleteAccountHold)
         scrollTo(hold)
         require(hold, "Hold to delete button")
         hold.press(forDuration: 2.8)
-        require(id(CalA11yID.onboardingSkip), "Onboarding after Delete account", timeout: 8)
-        require(anyElement(containing: L("Your account is deleted.", "계정이 삭제됐어요.")),
-                "Delete account confirmation over onboarding", timeout: 4)
+        require(id(CalA11yID.onboardingSkip), "Onboarding after Delete all data", timeout: 8)
+        require(anyElement(containing: L("All your data is deleted.", "모든 데이터가 삭제됐어요.")),
+                "Delete all data confirmation over onboarding", timeout: 4)
     }
 
     /// R-4: the screenshot/sample seed shows nothing a user can't make (no "Do not disturb" chip).

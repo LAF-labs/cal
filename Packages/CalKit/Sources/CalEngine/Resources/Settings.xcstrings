@@ -1029,6 +1029,71 @@
         }
       }
     },
+    "All your data is deleted." : {
+      "comment" : "Shown on the welcome screen after Delete all data finished (iCloud's copy included).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle deine Daten sind gelöscht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All your data is deleted."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se eliminaron todos tus datos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes vos données ont été supprimées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutti i tuoi dati sono stati eliminati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてのデータを削除しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 데이터가 삭제됐어요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos os seus dados foram apagados."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的所有数据已删除。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的所有資料已刪除。"
+          }
+        }
+      }
+    },
     "Allow now" : {
       "comment" : "Button: shows the iOS location prompt.",
       "localizations" : {
@@ -3118,120 +3183,132 @@
         }
       }
     },
-    "Delete account" : {
-      "comment" : "Settings (SettingsView.swift).",
+    "Delete all data" : {
+      "comment" : "Settings › the last row: opens the page that erases every event, task, category and setting in Cal (on this iPhone and in iCloud). There is no account.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Konto löschen"
+            "value" : "Alle Daten löschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete all data"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eliminar cuenta"
+            "value" : "Eliminar todos los datos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer le compte"
+            "value" : "Supprimer toutes les données"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elimina account"
+            "value" : "Elimina tutti i dati"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アカウントを削除"
+            "value" : "すべてのデータを削除"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "계정 삭제"
+            "value" : "모든 데이터 삭제"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apagar conta"
+            "value" : "Apagar todos os dados"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "删除账户"
+            "value" : "删除所有数据"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "刪除帳號"
+            "value" : "刪除所有資料"
           }
         }
       }
     },
-    "Delete account." : {
-      "comment" : "Settings (AboutPages.swift).",
+    "Delete all data." : {
+      "comment" : "Settings › Delete all data: the page headline (a short sentence, ends with a period).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Konto löschen."
+            "value" : "Alle Daten löschen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete all data."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eliminar cuenta."
+            "value" : "Eliminar todos los datos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer le compte."
+            "value" : "Supprimer toutes les données."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elimina account."
+            "value" : "Elimina tutti i dati."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アカウントの削除。"
+            "value" : "すべてのデータの削除。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "계정 삭제."
+            "value" : "모든 데이터 삭제."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apagar conta."
+            "value" : "Apagar todos os dados."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "删除账户。"
+            "value" : "删除所有数据。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "刪除帳號。"
+            "value" : "刪除所有資料。"
           }
         }
       }
@@ -4129,65 +4206,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "字體"
-          }
-        }
-      }
-    },
-    "Forgets the Apple link on this iPhone. Your plans stay." : {
-      "comment" : "Settings (SettingsView.swift).",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trennt die Verbindung zu Apple auf diesem iPhone. Deine Pläne bleiben."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Olvida el vínculo con Apple en este iPhone. Tus planes se quedan."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprime le lien avec Apple sur cet iPhone. Vos plans restent."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rimuove il collegamento con Apple su questo iPhone. I tuoi piani restano."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このiPhoneでのAppleとの連携を解除します。予定はそのまま残ります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 iPhone의 Apple 연결만 해제해요. 계획은 남아요."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desfaz o vínculo com a Apple neste iPhone. Seus planos ficam."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仅解除此 iPhone 与 Apple 的关联，你的计划会保留。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "解除這部 iPhone 與 Apple 的連結。你的計畫會保留。"
           }
         }
       }
@@ -6222,6 +6240,71 @@
         }
       }
     },
+    "One last thing." : {
+      "comment" : "Onboarding, last step title (above the Notifications switch).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch eine Sache."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One last thing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una última cosa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une dernière chose."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un’ultima cosa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最後にひとつだけ。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막으로 하나만."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só mais uma coisa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最后一件事。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最後一件事。"
+          }
+        }
+      }
+    },
     "Open Settings" : {
       "comment" : "Settings (CalendarsPage.swift, SettingsView.swift).",
       "localizations" : {
@@ -6277,124 +6360,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打開設定"
-          }
-        }
-      }
-    },
-    "Optional. Your plans live in your own iCloud either way, and your email stays private." : {
-      "comment" : "Settings (OnboardingView.swift).",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optional. Deine Pläne liegen so oder so in deiner eigenen iCloud, und deine E-Mail bleibt privat."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opcional. De todos modos, tus planes se guardan en tu propio iCloud y tu correo se mantiene privado."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Facultatif. Dans tous les cas, vos projets restent dans votre propre iCloud, et votre e-mail reste privé."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Facoltativo. In ogni caso i tuoi piani restano nel tuo iCloud e la tua email resta privata."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "任意です。サインインしてもしなくても予定はあなたのiCloudに保存され、メールアドレスは公開されません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "선택 사항이에요. 로그인하지 않아도 계획은 내 iCloud에 저장되고, Apple⁠로 로그인해도 이메일은 공유되지 않아요."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opcional. De qualquer forma, seus planos ficam no seu próprio iCloud e seu e-mail continua privado."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "可选。无论是否登录，你的计划都保存在你自己的 iCloud 中，电子邮件也会保持私密。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "非必要。無論是否登入，你的計畫都存放在自己的 iCloud，電子郵件也會保持隱密。"
-          }
-        }
-      }
-    },
-    "Optional. Your plans stay on this iPhone either way, and sync with iCloud once it’s on. Your email stays private." : {
-      "comment" : "Settings (OnboardingView.swift).",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optional. Deine Pläne bleiben so oder so auf diesem iPhone und werden mit iCloud synchronisiert, sobald es aktiviert ist. Deine E-Mail bleibt privat."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opcional. De todos modos, tus planes se quedan en este iPhone y se sincronizan con iCloud cuando lo actives. Tu correo se mantiene privado."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Facultatif. Dans tous les cas, vos projets restent sur cet iPhone et se synchronisent avec iCloud une fois activé. Votre e-mail reste privé."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Facoltativo. In ogni caso i tuoi piani restano su questo iPhone e si sincronizzano con iCloud quando lo attivi. La tua email resta privata."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "任意です。予定はこのiPhoneに保存され、iCloudをオンにすると同期されます。メールアドレスは公開されません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "선택 사항이에요. 계획은 이 iPhone에 저장되고 iCloud를 켜면 동기화돼요. Apple⁠로 로그인해도 이메일은 공유되지 않아요."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opcional. De qualquer forma, seus planos ficam neste iPhone e sincronizam com o iCloud quando ele estiver ativado. Seu e-mail continua privado."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "可选。你的计划保存在这台 iPhone 上，开启 iCloud 后即可同步。电子邮件会保持私密。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "非必要。你的計畫會存放在這支 iPhone 上，開啟 iCloud 後即可同步。電子郵件會保持隱密。"
           }
         }
       }
@@ -7290,301 +7255,6 @@
         }
       }
     },
-    "Sign in with Apple" : {
-      "comment" : "Settings (SettingsView.swift).",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit Apple anmelden"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Iniciar sesión con Apple"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se connecter avec Apple"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accedi con Apple"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appleでサインイン"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple로 로그인"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Iniciar sessão com a Apple"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通过 Apple 登录"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用 Apple 登入"
-          }
-        }
-      }
-    },
-    "Sign in with Apple was turned off for Cal in Settings. Your plans are still here." : {
-      "comment" : "Settings (SettingsView.swift).",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„Mit Apple anmelden“ wurde in den Einstellungen für Cal deaktiviert. Deine Pläne sind noch da."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Iniciar sesión con Apple se desactivó para Cal en Configuración. Tus planes siguen aquí."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "« Se connecter avec Apple » a été désactivé pour Cal dans Réglages. Vos plans sont toujours là."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Accedi con Apple” è stato disattivato per Cal in Impostazioni. I tuoi piani sono ancora qui."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "設定でCalの「Appleでサインイン」がオフになりました。予定はそのまま残っています。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "설정에서 Cal의 Apple로 로그인이 해제됐어요. 계획은 그대로 있어요."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Iniciar sessão com a Apple foi desativado para o Cal nos Ajustes. Seus planos continuam aqui."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已在设置中停止对 Cal 使用“通过 Apple 登录”。你的计划仍然保留。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cal 的「使用 Apple 登入」已在設定中停用。你的計畫都還在。"
-          }
-        }
-      }
-    },
-    "Sign out" : {
-      "comment" : "Settings (SettingsView.swift).",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abmelden"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cerrar sesión"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se déconnecter"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esci"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サインアウト"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "로그아웃"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Encerrar sessão"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "退出登录"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "登出"
-          }
-        }
-      }
-    },
-    "Sign out of Apple?" : {
-      "comment" : "Settings (SettingsView.swift).",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Von Apple abmelden?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Cerrar sesión de Apple?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se déconnecter d’Apple ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vuoi scollegarti da Apple?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appleからサインアウトしますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple 로그인을 해제할까요?"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Encerrar sessão da Apple?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "退出 Apple 登录？"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要登出 Apple 嗎？"
-          }
-        }
-      }
-    },
-    "Signed in with Apple" : {
-      "comment" : "Settings (SettingsView.swift).",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit Apple angemeldet"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sesión iniciada con Apple"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compte Apple lié"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accesso effettuato con Apple"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appleでサインイン済み"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple로 로그인됨"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sessão iniciada com a Apple"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已通过 Apple 登录"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已使用 Apple 登入"
-          }
-        }
-      }
-    },
     "Skip" : {
       "comment" : "Settings (OnboardingView.swift).",
       "localizations" : {
@@ -8423,65 +8093,6 @@
         }
       }
     },
-    "The Sign in with Apple link on this iPhone." : {
-      "comment" : "Settings (AboutPages.swift).",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Verbindung über „Mit Apple anmelden“ auf diesem iPhone."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El vínculo de Iniciar sesión con Apple en este iPhone."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le lien « Se connecter avec Apple » sur cet iPhone."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il collegamento “Accedi con Apple” su questo iPhone."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このiPhoneでの「Appleでサインイン」の連携。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 iPhone의 Apple로 로그인 연결."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O vínculo do Iniciar sessão com a Apple neste iPhone."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此 iPhone 上“通过 Apple 登录”的关联。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這部 iPhone 上的「使用 Apple 登入」連結。"
-          }
-        }
-      }
-    },
     "The day’s weather in Today’s headline." : {
       "comment" : "Subtitle of the Show weather switch.",
       "localizations" : {
@@ -8848,65 +8459,6 @@
         }
       }
     },
-    "To remove Cal from your Apple Account too, open Settings › your name › Sign-In & Security › Sign in with Apple." : {
-      "comment" : "Settings (AboutPages.swift).",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Um Cal auch aus deinem Apple Account zu entfernen, öffne Einstellungen › dein Name › Anmelden & Sicherheit › Mit Apple anmelden."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para quitar Cal también de tu cuenta de Apple, abre Configuración › tu nombre › Inicio de sesión y seguridad › Iniciar sesión con Apple."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pour retirer aussi Cal de votre compte Apple, ouvrez Réglages › votre nom › Connexion et sécurité › Se connecter avec Apple."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Per rimuovere Cal anche dal tuo account Apple, apri Impostazioni › il tuo nome › Accesso e sicurezza › Accedi con Apple."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AppleアカウントからもCalを削除するには、設定 › ユーザ名 › サインインとセキュリティ › Appleでサインイン を開いてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple 계정에서도 Cal을 지우려면 설정 › 내 이름 › 로그인 및 보안 › Apple로 로그인에서 할 수 있어요."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para remover o Cal também da sua Conta Apple, abra Ajustes › seu nome › Início de Sessão e Segurança › Iniciar Sessão com a Apple."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "如需同时从你的 Apple 账户中移除 Cal，请前往“设置” › 你的姓名 › 登录与安全性 › 通过 Apple 登录。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "如要同時從 Apple 帳號移除 Cal，請前往「設定」›「你的名稱」›「登入與安全性」›「使用 Apple 登入」。"
-          }
-        }
-      }
-    },
     "Today" : {
       "comment" : "Settings (OnboardingView.swift). Tab names in the three-views picture (same as the tab bar).",
       "localizations" : {
@@ -9210,65 +8762,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 iPhone 設定中開啟"
-          }
-        }
-      }
-    },
-    "Two last things." : {
-      "comment" : "Settings (OnboardingView.swift).",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch zwei Dinge."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dos últimas cosas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deux dernières choses."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ultime due cose."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最後に2つだけ。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "마지막으로 두 가지."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Só mais duas coisas."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最后两件事。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最後兩件事。"
           }
         }
       }
@@ -10294,65 +9787,6 @@
         }
       }
     },
-    "Your account is deleted." : {
-      "comment" : "Settings (SettingsModels.swift).",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Konto ist gelöscht."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se eliminó tu cuenta."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre compte a été supprimé."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo account è stato eliminato."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アカウントを削除しました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "계정이 삭제됐어요."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sua conta foi apagada."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的账户已删除。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的帳號已刪除。"
-          }
-        }
-      }
-    },
     "Your categories and settings, including your name." : {
       "comment" : "Settings (AboutPages.swift).",
       "localizations" : {
@@ -10762,65 +10196,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "其他行程，一起看。"
-          }
-        }
-      }
-    },
-    "Your plans stay on this iPhone and in iCloud. You can sign in again any time." : {
-      "comment" : "Settings (SettingsView.swift).",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Pläne bleiben auf diesem iPhone und in iCloud. Du kannst dich jederzeit wieder anmelden."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus planes se quedan en este iPhone y en iCloud. Puedes volver a iniciar sesión cuando quieras."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos plans restent sur cet iPhone et dans iCloud. Vous pouvez vous reconnecter à tout moment."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I tuoi piani restano su questo iPhone e su iCloud. Puoi accedere di nuovo quando vuoi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "予定はこのiPhoneとiCloudにそのまま残ります。いつでも再度サインインできます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "계획은 이 iPhone과 iCloud에 그대로 남아요. 언제든 다시 로그인할 수 있어요."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seus planos continuam neste iPhone e no iCloud. Você pode iniciar sessão de novo quando quiser."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的计划仍保留在此 iPhone 和 iCloud 中。你可以随时重新登录。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的計畫會保留在這部 iPhone 和 iCloud 中。你隨時可以重新登入。"
           }
         }
       }

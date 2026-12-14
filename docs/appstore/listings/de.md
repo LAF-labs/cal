@@ -46,7 +46,7 @@ ALLE DEINE KALENDER
 Schalte den Kalenderzugriff ein, um Termine aus den Kalendern auf deinem iPhone (iCloud, Google, Exchange und mehr) neben deinen Plänen zu sehen und direkt zu bearbeiten. Ganz optional.
 
 KURZ UND KLAR
-• Kein Konto nötig; „Mit Apple anmelden" ist optional.
+• Kein Konto, keine Anmeldung nötig.
 • Keine Werbung, keine Analyse, kein Tracking.
 • Alles jederzeit in den Einstellungen löschen.
 

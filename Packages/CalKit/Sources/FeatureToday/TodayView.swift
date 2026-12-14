@@ -131,7 +131,7 @@ struct TodayContent: View {
     @Environment(\.todayScale) private var scale
     @Environment(\.todayWeather) private var weather
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(AccountStore.self) private var account: AccountStore?
+    @Environment(OnboardingStore.self) private var onboarding: OnboardingStore?
 
     @State private var model: TodayModel
 
@@ -204,10 +204,10 @@ struct TodayContent: View {
         // Background refresh, never before the first frame: on appear, each hour, on return to the
         // app. `TodayWeather` decides whether a fetch is due (new day, older than an hour).
         // A fetch never asks for location (only the "See weather here" button does); not while
-        // onboarding is up either. No account in the environment (previews, tests) counts as done.
+        // onboarding is up either. No onboarding store in the environment (previews, tests) counts as done.
         .task(id: WeatherRefreshKey(hour: Int(now.timeIntervalSince1970 / 3600), active: scenePhase == .active,
-                                    onboarded: account?.hasOnboarded ?? true, showWeather: prefsStore.prefs.showWeather)) {
-            guard let weather, scenePhase == .active, account?.hasOnboarded ?? true,
+                                    onboarded: onboarding?.hasOnboarded ?? true, showWeather: prefsStore.prefs.showWeather)) {
+            guard let weather, scenePhase == .active, onboarding?.hasOnboarded ?? true,
                   prefsStore.prefs.showWeather else { return }
             // Out of the launch window: the saved forecast (or the schedule line) shows meanwhile.
             try? await Task.sleep(for: .seconds(1))

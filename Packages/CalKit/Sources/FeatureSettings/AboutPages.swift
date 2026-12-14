@@ -58,16 +58,17 @@ struct LicencesPage: View {
     }()
 }
 
-// MARK: - Delete account
+// MARK: - Delete all data
 
-/// Plain copy of what goes, then hold-to-confirm. App Store 5.1.1(v).
+/// Plain copy of what goes, then hold-to-confirm. (Named DeleteAccountPage from before Sign in with
+/// Apple was dropped; there is no account, only the data.)
 struct DeleteAccountPage: View {
     var onDeleted: () -> Void
     @Environment(\.clock) private var clock
     @Environment(\.settingsServices) private var services
     @Environment(\.prefsStore) private var prefsStore
     @Environment(\.showToast) private var showToast
-    @Environment(AccountStore.self) private var account: AccountStore?
+    @Environment(OnboardingStore.self) private var onboarding: OnboardingStore?
     @State private var confirmVoiceOver = false
     /// The delete flow (CalEngine).
     @State private var model = DeleteAccountModel()
@@ -75,23 +76,17 @@ struct DeleteAccountPage: View {
     var body: some View {
         let copy = clock.copy
         SettingsPage(headline: [
-            .words(copy("Delete account.")), .lineBreak,
+            .words(copy("Delete all data.")), .lineBreak,
             .words(copy("This can’t be undone."), .muted),
         ]) {
             SettingsGroup(copy("What’s deleted")) {
                 Bullet(copy("Every event and task you made in Cal, on this iPhone and in iCloud on all your devices."))
                 Bullet(copy("Your categories and settings, including your name."))
                 Bullet(copy("Alerts and the morning summary."))
-                if account?.isSignedIn == true {
-                    Bullet(copy("The Sign in with Apple link on this iPhone."))
-                }
                 if let note = DeleteAccountModel.iCloudNote(services.syncStatus(), copy: copy) { Bullet(note) }
             }
             SettingsGroup(copy("What stays")) {
                 Bullet(copy("Events in your other calendars (iCloud, Google, work). Cal only shows them; they stay where they are."))
-                if account?.isSignedIn == true {
-                    Bullet(copy("To remove Cal from your Apple Account too, open Settings › your name › Sign-In & Security › Sign in with Apple."))
-                }
             }
 
             HoldToConfirmButton(title: copy("Hold to delete everything"),
@@ -116,7 +111,7 @@ struct DeleteAccountPage: View {
     }
 
     private func delete() {
-        model.delete(services: services, prefsStore: prefsStore, account: account, clock: clock,
+        model.delete(services: services, prefsStore: prefsStore, onboarding: onboarding, clock: clock,
                      showToast: showToast, onDeleted: onDeleted)
     }
 }
@@ -205,9 +200,9 @@ struct HoldToConfirmButton: View {
     }
 }
 
-#Preview("Delete account") {
+#Preview("Delete all data") {
     NavigationStack { DeleteAccountPage(onDeleted: {}).settingsChrome() }
         .environment(\.clock, .preview)
-        .environment(AccountStore.preview())
+        .environment(OnboardingStore.preview())
         .preferredColorScheme(.dark)
 }

@@ -12,7 +12,7 @@
   Functionality - the same as the App Privacy answer in docs/appstore/app-review-answers.md §1.
 
   Required-reason APIs (scan of App/ and Packages/CalKit/Sources, 2026-12-08; CalWeather 2026-12-14):
-  - UserDefaults (CalData PrefsPersistence + LiveStore, FeatureSettings AccountStore, CalWeather
+  - UserDefaults (CalData PrefsPersistence + LiveStore, CalEngine OnboardingStore, CalWeather
     forecast cache): app-only settings, flags and the cached forecast -> CA92.1.
   No file timestamp, system boot time, disk space or active keyboard APIs are used.
   Re-run the scan in docs/appstore/CHECKLIST.md before each release.

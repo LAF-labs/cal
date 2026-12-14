@@ -13,7 +13,7 @@ Source of truth is the code in `Packages/CalKit/Sources/{CalCore,CalDesign}`; th
   `String(localized: "…", bundle: .module)` / `Text("…", bundle: .module)`. Own your catalog; never edit another target's.
 - App strings: `App/Localizable.xcstrings`. Product: bundle id `com.laflabs.cal`, iPhone only, portrait, dark.
 - Info.plist has `NSCalendarsFullAccessUsageDescription` / `NSCalendarsWriteOnlyAccessUsageDescription`.
-  Entitlements (iCloud CloudKit `iCloud.com.laflabs.cal`, Sign in with Apple) are wired but no team is set.
+  Entitlements (iCloud CloudKit `iCloud.com.laflabs.cal`) are wired. (Sign in with Apple was dropped for v1, 2026-12-14.)
 - Fonts: Wix Madefor NOT bundled yet (not downloaded). `CalFont` falls back to SF with the same sizes/weights.
   Drop static OTF/TTF + OFL.txt into `Sources/CalDesign/Resources/Fonts/` and it just works (`CalFonts.register()` runs at launch).
 - Build a scheme: `xcodebuild -scheme <Target> -destination 'generic/platform=iOS Simulator' -derivedDataPath .build/dd-<target> -quiet build`
@@ -29,13 +29,12 @@ Source of truth is the code in `Packages/CalKit/Sources/{CalCore,CalDesign}`; th
 - **Errors:** LiveStore `onError` → toast (`StoreErrorBridge` in RootView).
 - **Notifications:** `NotificationRouter` is the `UNUserNotificationCenter` delegate: banners in the foreground, taps on
   `userInfo["item"] = "event:<uuid>" | "task:<uuid>"` open the editor.
-- **Entitlements/Info.plist:** iCloud CloudKit `iCloud.com.laflabs.cal`, KVS, `aps-environment`, SIWA; `UIBackgroundModes`
+- **Entitlements/Info.plist:** iCloud CloudKit `iCloud.com.laflabs.cal`, KVS, `aps-environment` (no SIWA: dropped 2026-12-14); `UIBackgroundModes`
   remote-notification; calendar usage strings EN in project.yml, KO in `App/InfoPlist.xcstrings`.
 - `RootView`: tabs Today/Calendar/Tasks under `GlassDock`; gear `CornerGlassButton` top-right on Today;
   Settings (`SettingsView(onClose:)` from FeatureSettings, its own back button) slides in over the tabs; `.toastHost()`;
   `.itemEditorSheet`. Root modifiers: `.environment(\.settingsServices, .live(data))` (App/SettingsServices+Live.swift;
-  `.preview()` in sample mode), `.environment(account)` + `.onboarding(account)` (`AccountStore`), and
-  `account.refreshCredentialState()` on launch and on every `scenePhase == .active`.
+  `.preview()` in sample mode), `.environment(onboarding)` + `.onboarding(onboarding)` (`OnboardingStore`).
 - Installs `\.openEditor`, `\.openSettings`, `\.showToast` (via toastHost). Injects `\.calendarStore` (InMemoryStore around
   the real today), `\.prefsStore`, `\.clock` (= `.live(prefs:)`).
 - Scroll content gets `.safeAreaPadding(.bottom, 118 − safeBottom)` so it clears the island; the island sits 26 pt
@@ -207,5 +206,5 @@ struct Toast: Identifiable, Sendable { text; actionTitle: String?; action: (@Mai
 
 ## Known gaps / for the orchestrator
 - Wix Madefor fonts not bundled (needs the user's OK to download the OFL files).
-- No development team in project.yml; iCloud/SIWA entitlements will need one for device builds.
+- No development team in project.yml; iCloud entitlements will need one for device builds.
 - AppIcon is an empty placeholder.

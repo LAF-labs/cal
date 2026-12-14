@@ -3,8 +3,9 @@ import CalCore
 import CalDesign
 
 /// The four welcome screens (owner-approved, canvas "온보딩 시안" › 모션 명세):
-/// 1. the day in a sentence, 2. the three views, 3. the user's calendars, 4. Sign in with Apple and
-/// notifications. Finishing, or Skip on steps 1–3, calls `account.finishOnboarding()`.
+/// 1. the day in a sentence, 2. the three views, 3. the user's calendars, 4. notifications. (No
+/// Sign in with Apple: dropped for v1, owner 2026-12-14.) Finishing, or Skip on steps 1–3, calls
+/// `onboarding.finishOnboarding()`.
 ///
 /// Fixed chrome: the step dots, Skip and the bottom buttons never move with the page. Only the step
 /// content slides (in from +28 pt with a fade, out to −28 pt) or follows the finger 1:1 when swiped.
@@ -21,7 +22,7 @@ public struct OnboardingView: View {
     @Environment(\.prefsStore) private var prefsStore
     @Environment(\.clock) private var clock
     @Environment(\.settingsStaticRender) private var staticRender
-    @Environment(AccountStore.self) private var account: AccountStore?
+    @Environment(OnboardingStore.self) private var onboarding: OnboardingStore?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.settingsServices) private var services
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -208,14 +209,8 @@ public struct OnboardingView: View {
 
     private func finish() {
         CalHaptics.success(enabled: prefsStore.prefs.haptics)
-        withAnimation(.smooth(duration: 0.35)) { account?.finishOnboarding() }
+        withAnimation(.smooth(duration: 0.35)) { onboarding?.finishOnboarding() }
     }
-
-    /// Whether plans go to iCloud on this iPhone (an iCloud account with iCloud on for Cal).
-    static func usesICloud(_ status: SyncStatus) -> Bool { OnboardingModel.usesICloud(status) }
-
-    /// The note under Sign in with Apple. Only claims iCloud when it's on.
-    static func appleStepBody(_ copy: Copy, iCloud: Bool) -> String { OnboardingModel.appleStepBody(copy, iCloud: iCloud) }
 }
 
 // MARK: - One step's content
@@ -257,7 +252,7 @@ private struct OnboardingPage: View {
         case .intro: copy("Your day, in a sentence.")
         case .views: copy("Three views. That’s it.")
         case .calendars: copy("Bring your calendars.")
-        case .finish: copy("Two last things.")
+        case .finish: copy("One last thing.")
         }
     }
 
@@ -988,7 +983,7 @@ private struct CalendarsResult: View {
     }
 }
 
-// MARK: - Step 4 · Sign in with Apple and notifications
+// MARK: - Step 4 · Notifications
 
 /// What the switch brings: the 7:30 summary arrives as a banner (ghosted while off; it drops in
 /// when notifications go on).
@@ -1035,28 +1030,12 @@ private struct BannerArt: View {
 private struct FinishControls: View {
     let model: OnboardingModel
     let copy: Copy
-    @Environment(AccountStore.self) private var account: AccountStore?
     @Environment(\.prefsStore) private var prefsStore
     @Environment(\.clock) private var clock
     @Environment(\.settingsServices) private var services
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if let account, !account.isSignedIn {
-                AppleSignInButton(account: account, height: 52)
-            } else {
-                HStack(spacing: 10) {
-                    CalIcon("apple", size: 20)
-                    Text(copy("Signed in with Apple")).calFont(.bodyStrong)
-                    CalIcon("check", size: 18, stroke: 2.4).foregroundStyle(CalColor.sun)
-                }
-                .foregroundStyle(CalColor.text)
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .background(Capsule().fill(CalColor.bg3))
-                .accessibilityElement(children: .combine)
-            }
-            Note(OnboardingModel.appleStepBody(copy, iCloud: OnboardingModel.usesICloud(services.syncStatus())))
-                .padding(.horizontal, 6)
             SwitchRow(icon: "bell", title: copy("Notifications"),
                       subtitle: model.notificationsSubtitle(prefsStore.prefs, clock: clock),
                       isOn: Binding(get: { model.notificationsOn(prefsStore.prefs) },
@@ -1068,7 +1047,6 @@ private struct FinishControls: View {
                 .padding(.vertical, 4)
                 .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(CalColor.bg3))
                 .accessibilityIdentifier(CalA11yID.onboardingNotifications)
-                .padding(.top, 8)
         }
         .padding(.top, 16)
     }
@@ -1090,22 +1068,22 @@ private extension Color {
 // MARK: - Presenting
 
 extension View {
-    /// Shows the welcome screens over the app until `account.hasOnboarded`. Put it on the root view,
+    /// Shows the welcome screens over the app until `onboarding.hasOnboarded`. Put it on the root view,
     /// inside the environment that provides `\.prefsStore`, `\.clock` and `\.settingsServices`.
     /// - Parameter ready: false while the data layer is still opening at launch; onboarding waits
     ///   for it (its permission steps go through the live services).
-    public func onboarding(_ account: AccountStore, ready: Bool = true) -> some View {
+    public func onboarding(_ onboarding: OnboardingStore, ready: Bool = true) -> some View {
         overlay {
-            if ready, !account.hasOnboarded {
+            if ready, !onboarding.hasOnboarded {
                 OnboardingView()
-                    .environment(account)
-                    .modifier(FarewellToast(account: account))
+                    .environment(onboarding)
+                    .modifier(FarewellToast(onboarding: onboarding))
                     // Its own host: the app's toast host sits under this full-screen overlay.
                     .toastHost(bottom: OnboardingToast.bottom, keepsContentSafeArea: true)
                     .transition(.opacity)
             }
         }
-        .animation(.smooth(duration: 0.35), value: account.hasOnboarded)
+        .animation(.smooth(duration: 0.35), value: onboarding.hasOnboarded)
     }
 }
 
@@ -1114,15 +1092,15 @@ enum OnboardingToast {
     static let bottom: CGFloat = 132
 }
 
-/// Shows `AccountStore.farewellMessage` (Delete account) once the welcome screen is up.
+/// Shows `OnboardingStore.farewellMessage` (after erasing all data) once the welcome screen is up.
 private struct FarewellToast: ViewModifier {
-    let account: AccountStore
+    let onboarding: OnboardingStore
     @Environment(\.showToast) private var showToast
 
     func body(content: Content) -> some View {
         content.task {
-            guard let message = account.farewellMessage else { return }
-            account.farewellMessage = nil
+            guard let message = onboarding.farewellMessage else { return }
+            onboarding.farewellMessage = nil
             try? await Task.sleep(for: .milliseconds(450))   // after the cross-fade
             showToast(Toast(message))
         }
@@ -1131,7 +1109,7 @@ private struct FarewellToast: ViewModifier {
 
 #Preview("Onboarding") {
     CalColor.bg
-        .onboarding(.preview(signedIn: false, onboarded: false))
+        .onboarding(.preview(onboarded: false))
         .environment(\.clock, .preview)
         .environment(\.prefsStore, PrefsStore())
         .environment(\.settingsServices, .preview(access: .notDetermined, notifications: nil))
@@ -1140,7 +1118,7 @@ private struct FarewellToast: ViewModifier {
 
 #Preview("Onboarding · 한국어 · light") {
     CalColor.bg
-        .onboarding(.preview(signedIn: false, onboarded: false))
+        .onboarding(.preview(onboarded: false))
         .environment(\.clock, .previewKorean)
         .environment(\.prefsStore, PrefsStore())
         .environment(\.settingsServices, .preview(access: .notDetermined, notifications: nil))

@@ -372,12 +372,6 @@ import CalCore
         SettingsHomeModel.commitName("Bartholomew Montgomery-Fitzwilliam III", prefsStore: prefs)
         #expect(prefs.prefs.name.count <= SettingsHomeModel.nameLimit)
         #expect(prefs.prefs.name == "Bartholomew Montgomery-F")
-
-        let fresh = PrefsStore()
-        SettingsHomeModel.adoptSignInName("Maximilianus-Alexandros Christophoros", prefsStore: fresh)
-        #expect(fresh.prefs.name.count <= SettingsHomeModel.nameLimit)
-        SettingsHomeModel.adoptSignInName("Noor", prefsStore: fresh)
-        #expect(fresh.prefs.name.hasPrefix("Maximilianus"), "a saved name is kept")
     }
 
     // MARK: EL-13
@@ -425,22 +419,21 @@ import CalCore
         #expect(log.items.count == 1)
     }
 
-    /// (b) Delete account resets the account in the engine, whatever view runs it.
-    @Test func el15bDeleteAccountResetsTheAccount() async {
-        let storage = MemoryAccountStorage()
-        storage.appleUserID = "apple.user"
+    /// (b) Delete all data resets onboarding in the engine, whatever view runs it.
+    @Test func el15bDeleteResetsOnboarding() async {
+        let storage = MemoryOnboardingStorage()
         storage.hasOnboarded = true
-        let account = AccountStore(storage: storage) { _ in .authorized }
+        let onboarding = OnboardingStore(storage: storage)
         var services = SettingsServices.placeholder
         services.deleteAllData = {}
         let model = DeleteAccountModel()
         var deleted = false
-        model.delete(services: services, prefsStore: PrefsStore(), account: account, clock: clock,
+        model.delete(services: services, prefsStore: PrefsStore(), onboarding: onboarding, clock: clock,
                      showToast: ShowToastAction { _ in }, onDeleted: { deleted = true })
         for _ in 0..<50 where !deleted { await Task.yield() }
         #expect(deleted)
-        #expect(!account.isSignedIn && !account.hasOnboarded)
-        #expect(account.farewellMessage != nil)
+        #expect(!onboarding.hasOnboarded && !storage.hasOnboarded)
+        #expect(onboarding.farewellMessage != nil)
     }
 
     /// (c) Paging stops at the picker's years.

@@ -19,7 +19,7 @@ TODOS OS SEUS CALENDÁRIOS
 Ative o acesso ao calendário para ver, junto com seus planos, os eventos dos calendários que já estão no seu iPhone (iCloud, Google, Exchange e outros) e editá-los ali mesmo. É opcional.
 
 PRIVACIDADE DE VERDADE
-• Não precisa criar conta. Iniciar sessão com a Apple é opcional.
+• Não precisa criar conta nem iniciar sessão.
 • Seus planos ficam no seu iPhone e sincronizam só pelo seu próprio iCloud.
 • Sem anúncios, sem análises, sem rastreamento.
 • Apague tudo nos Ajustes quando quiser.

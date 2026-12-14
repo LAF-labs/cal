@@ -19,7 +19,7 @@ TODOS TUS CALENDARIOS
 Activa el acceso al calendario para ver junto a tus planes los eventos de los calendarios que ya tienes en tu iPhone (iCloud, Google, Exchange y más) y editarlos ahí mismo. Es opcional.
 
 PRIVADO DESDE EL DISEÑO
-• No necesitas cuenta. Iniciar sesión con Apple es opcional.
+• No necesitas cuenta ni iniciar sesión.
 • Tus planes se quedan en tu iPhone y se sincronizan con tu propio iCloud privado.
 • Sin anuncios, sin analíticas, sin rastreo.
 • Borra todo desde Configuración cuando quieras.

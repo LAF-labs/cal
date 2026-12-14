@@ -11,7 +11,7 @@ import Foundation
 /// - Tasks: `TasksScreenModel`, `TaskList`, `TaskRowModel`, `TasksHeadlineCopy`.
 /// - Editor: `EditorModel` (+ `EditorDraft`), `IconCatalog`, `L` (the sheet's copy).
 /// - Settings: `SettingsHomeModel`, `CalendarsPageModel`, `CategoryEditing`, `DeleteAccountModel`,
-///   `OnboardingModel`, `AccountStore`, `SettingsServices`.
+///   `OnboardingModel`, `OnboardingStore`, `SettingsServices`.
 public enum CalEngineModule {
     /// The engine's resource bundle (string tables: `Localizable` = the editor, `Tasks`).
     public static var bundle: Bundle { .module }

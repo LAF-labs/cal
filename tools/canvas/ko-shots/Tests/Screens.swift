@@ -118,7 +118,7 @@ final class Screens: ShotBase {
         let row = id(CalA11yID.settingsRow("deleteAccount"))
         var n = 0
         while !(row.exists && row.isHittable) && n < 5 { app.swipeUp(velocity: .slow); n += 1 }
-        tap(row, "delete account", settle: 1.2)
+        tap(row, "delete all data", settle: 1.2)
         let hold = id(CalA11yID.deleteAccountHold)
         n = 0
         while !(hold.exists && hold.isHittable) && n < 4 { app.swipeUp(velocity: .slow); n += 1 }

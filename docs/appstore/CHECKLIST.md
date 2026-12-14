@@ -12,8 +12,9 @@ Team **yanggyun kim (Individual), Team ID `JA55KTZH34`** — the LAF-labs accoun
 every target). Xcode's automatic
 signing (`xcodebuild -allowProvisioningUpdates`) registered on that account:
 
-- App ID `com.laflabs.cal` with iCloud (CloudKit), Push Notifications, Sign in with Apple, App Groups, WeatherKit
-  capability (all five are in the generated profile's entitlements);
+- App ID `com.laflabs.cal` with iCloud (CloudKit), Push Notifications, App Groups, WeatherKit capability. (It also
+  has Sign in with Apple ticked from before; the app no longer asks for it since SIWA was dropped on 2026-12-14, so
+  it's harmless; untick it in the portal when convenient.)
 - iCloud container `iCloud.com.laflabs.cal`;
 - App Group `group.com.laflabs.cal`;
 - profile "iOS Team Provisioning Profile: com.laflabs.cal" (development; the 3 devices already on the team).
@@ -44,9 +45,9 @@ The web pages (home, privacy, support) are the static site in `/site` (see E).
 
 - [x] **Pick the app icon** — done 2026-12-14: candidate 2 "day ring" (`icon-candidates/v2/2-day-ring-*`), installed in
       `App/Assets.xcassets/AppIcon.appiconset` (any/dark/tinted 1024). To switch later: `tools/icon/use.sh <n>`, then rebuild.
-- [ ] **Sign in with Apple: keep or drop for v1?** See risk 1 in `app-review-answers.md`. If dropped, remove
-      `com.apple.developer.applesignin` from `project.yml` and the sign-in page from onboarding/settings
-      (FeatureSettings), then `xcodegen`.
+- [x] **Sign in with Apple: keep or drop for v1?** Done 2026-12-14: **dropped** (owner). The entitlement is out of
+      `project.yml` / `App/Cal.entitlements`; onboarding has no sign-in step; Settings has no account rows; sync
+      stays on the user's own iCloud. "Delete account" became "Delete all data" (same erase, no Apple link).
 - [ ] **Contact email** for the web pages and App Store Connect.
 
 ## B. Apple Developer portal (developer.apple.com › Certificates, IDs & Profiles)
@@ -55,7 +56,7 @@ The web pages (home, privacy, support) are the static site in `/site` (see E).
        (Membership details, 10 characters).
 2. [x] (done by Xcode, 2026-12-14) Identifiers › **+ › App IDs › App** — Bundle ID explicit `com.laflabs.cal`, description "Cal".
        Capabilities: **iCloud** (include CloudKit support), **Push Notifications**, **App Groups**,
-       **Sign in with Apple** (unless dropped in A).
+       (Sign in with Apple: not needed, dropped in A.)
 3. [x] (done by Xcode, 2026-12-14) Identifiers › **+ › iCloud Containers** — `iCloud.com.laflabs.cal`. Then edit the App ID › iCloud ›
        Configure › tick this container.
    - [x] (done by Xcode, 2026-12-14) Identifiers › **+ › App Groups** — `group.com.laflabs.cal`. Then edit the App ID › App Groups ›
@@ -78,7 +79,7 @@ The web pages (home, privacy, support) are the static site in `/site` (see E).
        that, so `project.yml` is the durable place).
 2. [ ] Signing & Capabilities shows no red: iCloud (CloudKit, container `iCloud.com.laflabs.cal` ticked,
        Key-value storage), Push Notifications, App Groups (`group.com.laflabs.cal` ticked), Background Modes ›
-       Remote notifications, Sign in with Apple, WeatherKit.
+       Remote notifications, WeatherKit.
    - [ ] **Weather check on a real iPhone** (live WeatherKit verified on a signed simulator build 2026-12-14; the
          location prompt and a real fix still need a device). Open Today: no prompt
          on launch; "내 위치 날씨 보기" sits under the headline. Tap it → the location prompt ("approximate"
@@ -91,7 +92,7 @@ The web pages (home, privacy, support) are the static site in `/site` (see E).
        category, and turn on Settings › Calendars and hide one calendar. This makes SwiftData create every
        record type in the CloudKit **Development** environment.
 4. [ ] Check sync on a second device (or delete and reinstall: data should come back).
-5. [ ] Try Settings › Delete account on the test device; data should vanish there and on the second device.
+5. [ ] Try Settings › Delete all data on the test device; data should vanish there and on the second device.
 6. [ ] Two-device data checks (QA D-6 to D-9, D-16; the code is safe by reasoning, these need real devices).
        Use two iPhones on the same Apple Account, both with Cal and iCloud on:
        a. **First launch close together** (D-6/D-7): erase Cal from both, open it on both within a few
@@ -99,10 +100,10 @@ The web pages (home, privacy, support) are the static site in `/site` (see E).
           on each device (never missing, never twice).
        b. **Deleted built-in stays deleted** (D-7): delete Health on device A. Delete and reinstall Cal
           on device B: Health doesn't come back on B, and doesn't reappear on A.
-       c. **Offline device during Delete account** (D-9): put device B in Airplane Mode. On A, add an
-          event, then Settings › Delete account. Wait a minute, then turn B's network on and open Cal:
+       c. **Offline device during Delete all data** (D-9): put device B in Airplane Mode. On A, add an
+          event, then Settings › Delete all data. Wait a minute, then turn B's network on and open Cal:
           B shows no old items, and A stays empty after a few minutes (nothing re-uploaded from B).
-       d. **Large account, pending erase** (D-8): with ~500 items, start Delete account on A with Wi-Fi
+       d. **Large account, pending erase** (D-8): with ~500 items, start Delete all data on A with Wi-Fi
           off (it says the iCloud copy is pending). Turn Wi-Fi on and relaunch: A stays empty, also
           after the import finishes; B empties too.
        e. **Calendar choices follow the user** (D-16): file an iCloud Calendar event under a category
@@ -213,7 +214,7 @@ sets and confirm in App Store Connect that every iPhone slot shows as filled. 6.
 4. [ ] Wait for processing (email). Encryption question is answered by `ITSAppUsesNonExemptEncryption = NO`.
 5. [ ] **TestFlight**: internal testing with your own Apple Account first. On a device: fresh install,
        onboarding, add items, iCloud sync between two devices (Production schema!), calendar permission,
-       an alert firing, Delete account. Then optionally an external group (needs a short Beta App Review).
+       an alert firing, Delete all data. Then optionally an external group (needs a short Beta App Review).
 6. [ ] On the 1.0 page, select the build, **Add for Review**, Submit.
 
 ## I. After approval

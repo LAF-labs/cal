@@ -42,7 +42,7 @@ TUTTI I TUOI CALENDARI
 Attiva l'accesso al calendario per vedere accanto ai tuoi piani gli eventi dei calendari già presenti sull'iPhone (iCloud, Google, Exchange e altri) e modificarli lì. È facoltativo.
 
 PRIVACY FIN DAL PROGETTO
-• Nessun account richiesto; l'accesso con Apple è facoltativo.
+• Nessun account, nessun accesso richiesto.
 • I tuoi piani restano sull'iPhone e si sincronizzano solo tramite il tuo iCloud.
 • Niente pubblicità, niente analisi, nessun tracciamento.
 • Cancella tutto dalle Impostazioni quando vuoi.
