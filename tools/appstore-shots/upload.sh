@@ -4,7 +4,9 @@
 #
 #   tools/appstore-shots/release.sh          # first: build metadata + screenshots (no upload)
 #   tools/appstore-shots/upload.sh           # then: dry run (fastlane shows an HTML preview, uploads nothing)
-#   tools/appstore-shots/upload.sh --go      # upload metadata, screenshots, age rating (no binary, no review)
+#   tools/appstore-shots/upload.sh --go      # upload metadata, screenshots (no binary, no review)
+#   Age rating is set on the web: fastlane 2.243 can't send Apple's newer required answers (socialMedia, …).
+#   docs/appstore/deliver/app_rating_config.json still lists the answers to give there.
 #   tools/appstore-shots/upload.sh --privacy # App Privacy answers (needs an Apple ID login; API keys can't)
 #
 # Fill in docs/appstore/metadata/copyright.txt (STORE["copyright"] in export_metadata.py) before --go.
@@ -17,12 +19,11 @@ grep -q LEGAL_NAME docs/appstore/metadata/copyright.txt && { echo "copyright.txt
 ARGS=(--app_identifier com.laflabs.cal --platform ios
       --metadata_path docs/appstore/metadata
       --screenshots_path docs/appstore/screenshots/upload
-      --app_rating_config_path docs/appstore/deliver/app_rating_config.json
       --skip_binary_upload true --submit_for_review false --automatic_release false
       --overwrite_screenshots true --run_precheck_before_submit false)
 
 case ${1:-} in
-  --go)      fastlane deliver "${ARGS[@]}" --force true ;;
+  --go)      fastlane deliver "${ARGS[@]}" --force true "${@:2}" ;;   # extra flags pass through, e.g. --skip_metadata true
   --privacy) fastlane run upload_app_privacy_details_to_app_store app_identifier:com.laflabs.cal \
                json_path:docs/appstore/deliver/app_privacy_details.json ;;
   *)         fastlane deliver "${ARGS[@]}" --force false ;;   # asks before upload, shows the HTML preview

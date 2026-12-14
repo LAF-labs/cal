@@ -8,7 +8,8 @@ print -u2 "[heavy] waiting for lock ($LOCK)…"
 exec lockf -t 7200 "$LOCK" zsh -c '
   print -u2 "[heavy] lock acquired: $*"
   "$@"; rc=$?
-  # Shut down every Cal simulator this job may have left booted.
-  xcrun simctl list devices | grep "(Booted)" | grep -E "^ *Cal " | grep -oE "[0-9A-F-]{36}" | xargs -n1 xcrun simctl shutdown 2>/dev/null
+  # Shut down every Cal simulator this job may have left booted, except "Cal iCloud" (the owner signs
+  # in to iCloud there for tools/cloudkit/init-schema.sh; shutting it mid-sign-in would lose that).
+  xcrun simctl list devices | grep "(Booted)" | grep -E "^ *Cal " | grep -v "^ *Cal iCloud " | grep -oE "[0-9A-F-]{36}" | xargs -n1 xcrun simctl shutdown 2>/dev/null
   exit $rc
 ' heavy "$@"

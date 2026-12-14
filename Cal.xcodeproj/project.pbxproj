@@ -23,6 +23,7 @@
 		5C1BB29E9E4F5FC9E9A18B03 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AA8B29057CEEE3794CACBBDD /* Localizable.xcstrings */; };
 		7465971E845917BAAEC8C033 /* TodayWeatherWiringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9A2FC62E6E09AD83AD34FBD /* TodayWeatherWiringTests.swift */; };
 		7549FE14A15170E24C023AFA /* SmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E33409C66E8F6D2522A7FF8D /* SmokeTests.swift */; };
+		769793268DBD0D41B28F52EC /* CloudKitSchemaRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = 939475872CBB82D0F6FE52E1 /* CloudKitSchemaRun.swift */; };
 		840E54F5FA89CD2781886DCC /* FeatureCalendar in Frameworks */ = {isa = PBXBuildFile; productRef = 06B46AE4264BDEAF3995D360 /* FeatureCalendar */; };
 		B62E65D70E94D37DE4BAC384 /* FeatureEditor in Frameworks */ = {isa = PBXBuildFile; productRef = 2DC5CA710D7CE4E70A925468 /* FeatureEditor */; };
 		B853FE9AED6A6F4B9B9454E1 /* CalCore in Frameworks */ = {isa = PBXBuildFile; productRef = 0A1AF47052651128F9E0C1E6 /* CalCore */; };
@@ -66,6 +67,7 @@
 		504A5C5358473BF2372311CD /* LaunchOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchOptions.swift; sourceTree = "<group>"; };
 		7A3EEF0D35269EAA0FB6CFE4 /* Cal.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Cal.entitlements; sourceTree = "<group>"; };
 		7A6E76C1F8A5033085D6CD86 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		939475872CBB82D0F6FE52E1 /* CloudKitSchemaRun.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudKitSchemaRun.swift; sourceTree = "<group>"; };
 		9A288442CDBB6F83774E683A /* Diagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Diagnostics.swift; sourceTree = "<group>"; };
 		A26DDE06FB9936742A4179C7 /* DeviceSizeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceSizeTests.swift; sourceTree = "<group>"; };
 		A89FF28EA71AF8308AEFB6DE /* LaunchMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchMetrics.swift; sourceTree = "<group>"; };
@@ -145,6 +147,7 @@
 				337EFF685CA84348281ED44D /* Assets.xcassets */,
 				7A3EEF0D35269EAA0FB6CFE4 /* Cal.entitlements */,
 				FCF844D61A51233B1F6C183E /* CalApp.swift */,
+				939475872CBB82D0F6FE52E1 /* CloudKitSchemaRun.swift */,
 				9A288442CDBB6F83774E683A /* Diagnostics.swift */,
 				7A6E76C1F8A5033085D6CD86 /* Info.plist */,
 				0E1A040F7C51137ABB60F742 /* InfoPlist.xcstrings */,
@@ -359,6 +362,7 @@
 			files = (
 				4B99849137B1B133DD6F68D1 /* AppNotices.swift in Sources */,
 				283B70A480F39F9364141E70 /* CalApp.swift in Sources */,
+				769793268DBD0D41B28F52EC /* CloudKitSchemaRun.swift in Sources */,
 				349E4681B25E856FAD272F4E /* Diagnostics.swift in Sources */,
 				18012BD2F5A9639FD9BF22F5 /* LaunchMetrics.swift in Sources */,
 				3992A52DC84FDB26D0CAEC2D /* LaunchOptions.swift in Sources */,

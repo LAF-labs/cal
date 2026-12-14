@@ -23,6 +23,9 @@ enum LaunchOptions {
     /// for captures of a free day's headline.
     static let emptyDays: Set<Int> = Set((UserDefaults.standard.string(forKey: "emptyDays") ?? "")
         .split(separator: ",").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) })
+    /// `-initCloudKitSchema`: creates the CloudKit Development schema and exits (App/CloudKitSchemaRun,
+    /// `tools/cloudkit/init-schema.sh`). Needs a signed-in iCloud account on the device.
+    static let initCloudKitSchema = ProcessInfo.processInfo.arguments.contains("-initCloudKitSchema")
     #else
     static let usesSampleData = false
     static let appearanceOverride: Appearance? = nil
@@ -30,6 +33,7 @@ enum LaunchOptions {
     static let mockWeather: String? = nil
     static let mockLocation: String? = nil
     static let emptyDays: Set<Int> = []
+    static let initCloudKitSchema = false
     #endif
 
     /// The appearance the window uses: the run's override, else the saved Settings › Appearance.

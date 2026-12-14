@@ -27,6 +27,10 @@ struct CalApp: App {
     static let usesSampleData = LaunchOptions.usesSampleData
 
     init() {
+        // Debug only: push the CloudKit schema and quit, before the real store opens (never returns).
+        #if DEBUG
+        if LaunchOptions.initCloudKitSchema { CloudKitSchemaRun.runAndExit() }
+        #endif
         LaunchMetrics.mark("init")
         LaunchMetrics.beginLaunch()
         CalFonts.register()
