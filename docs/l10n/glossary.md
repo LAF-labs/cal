@@ -10,7 +10,7 @@ Translations other than English and Korean were written for v1 and still need a 
 | Calendar | 캘린더 | カレンダー | 日历 | 行事曆 | Calendario | Calendrier | Kalender | Calendário | Calendario |
 | Tasks | 할 일 | タスク | 待办 | 待辦事項 | Pendientes | Tâches | Aufgaben | Tarefas | Attività |
 | Task | 할 일 | タスク | 待办 | 待辦 | Pendiente | Tâche | Aufgabe | Tarefa | Attività |
-| Event | 일정 | 予定 | 日程 | 行程 | Evento | Événement | Termin | Compromisso | Impegno |
+| Event | 일정 | 予定 | 日程 | 行程 | Evento | Événement | Termin | Evento | Impegno |
 | Someday | 언젠가 | いつか | 以后再说 | 之後再說 | Algún día | Un jour | Irgendwann | Algum dia | Prima o poi |
 | All day | 종일 | 終日 | 全天 | 整日 | Todo el día | Journée entière | Ganztägig | Dia inteiro | Tutto il giorno |
 | Alert | 알림 | 通知 | 提醒 | 提醒 | Alerta | Alerte | Erinnerung | Alerta | Avviso |
@@ -48,7 +48,9 @@ The app's words win. Where a listing names a screen or control, it uses the term
 5. **Bead**: the UI never names the dot, so the bead words stay store-only.
 
 Other differences between the listings and the UI, for the listings to follow where they name UI:
-- **Event:** fr uses « événement », not « rendez-vous ». es uses evento (es-ES *cita* is store-only).
+- **Event:** fr uses « événement », not « rendez-vous ». es uses evento (es-ES *cita* is store-only). pt-BR uses
+  **evento** (Apple's own word; 2026-12-14: « compromisso » was too long for the Calendar day sentence, which then
+  lost its beads), not « compromisso ».
 - **Morning summary:** es « Resumen de la mañana », fr « Résumé matinal », pt-BR « Resumo da manhã »,
   it « Riepilogo mattutino ».
 - **Weekdays:** ko is 평일마다, not 평일.
@@ -116,8 +118,8 @@ Headlines never start with {day} (the app doesn't capitalise it): day phrases ca
 ### Português (BR) (pt-BR)
 
 - Register: você, warm and everyday Brazilian ("Vamos lá.", "Nada marcado. O dia é todo seu."); Settings is "Ajustes", Sign in with Apple is "Iniciar sessão com a Apple", Screen Time is "Tempo de Uso", Apple Account is "Conta Apple" (Apple pt-BR names).
-Event = "compromisso" and Task = "tarefa", as in the listing; events that live in the user's other (system) calendars are called "eventos" in the calendar-access copy, matching the listing's "eventos dos calendários".
-Counters: "%lld compromisso(s)" / "%lld tarefa(s)" with one/other/many; 0 takes "one" per CLDR. Plural dicts also added for "%lld done," (feita/feitas), "%lld to go." (pendente/pendentes) and the summary's overdue count.
+Event = "evento" (changed from "compromisso" on 2026-12-14, see the Event note above) and Task = "tarefa"; events that live in the user's other (system) calendars are called "eventos" in the calendar-access copy, matching the listing's "eventos dos calendários".
+Counters: "%lld evento(s)" / "%lld tarefa(s)" with one/other/many; 0 takes "one" per CLDR. Plural dicts also added for "%lld done," (feita/feitas), "%lld to go." (pendente/pendentes) and the summary's overdue count.
 Weekday slots: no article before weekdays (bare "segunda-feira"/"sábado", natural in BR speech; the day after tomorrow also uses the weekday, since the validator requires {weekday}) and Calendar weekday sentences use gender-free predicates ("parece leve", "está livre", "foi um dia corrido", "{name}: dia corrido.") so all seven days agree.
 Done/Undo: actions are verbs ("Concluir", "Reabrir", "Desfazer"); task-state words are feminine (concluída, atrasadas) because they always refer to tarefas. Someday = "Algum dia" (listing's "algum dia").
 Durations use "h"/"min" ("1 h 30 min", short "1h 30min"); weather words: sol, nublado, chover, nevar, frio, calor.

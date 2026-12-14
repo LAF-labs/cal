@@ -1,11 +1,11 @@
 import Foundation
 import os
 
-/// Cal's unified-log categories and signpost intervals (subsystem `com.yulmu.cal`), read by the
+/// Cal's unified-log categories and signpost intervals (subsystem `com.laflabs.cal`), read by the
 /// app's diagnostics export. Privacy: only counts, durations, states and error codes are public;
 /// never titles, names, notes or identifiers.
 enum CalLog {
-    static let subsystem = "com.yulmu.cal"
+    static let subsystem = "com.laflabs.cal"
 
     /// Store open, CloudKit import/export, background reloads. Intervals "storeOpen", "reload".
     static let sync = Logger(subsystem: subsystem, category: "sync")

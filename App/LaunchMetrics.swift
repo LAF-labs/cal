@@ -4,7 +4,7 @@ import os
 
 /// Launch timing, logged only with the `-measureLaunch` launch argument (performance checks; costs
 /// nothing otherwise). Read with:
-/// `xcrun simctl spawn <sim> log show --last 2m --style compact --predicate 'subsystem == "com.yulmu.cal"'`
+/// `xcrun simctl spawn <sim> log show --last 2m --style compact --predicate 'subsystem == "com.laflabs.cal"'`
 ///
 /// Always on (cheap): one signpost interval per launch phase (`launch` › `dataOpen`, Instruments ›
 /// os_signpost) and one log line with the time to the first frame with data (diagnostics export).

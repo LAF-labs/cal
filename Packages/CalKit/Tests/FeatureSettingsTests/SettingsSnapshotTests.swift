@@ -134,32 +134,37 @@ import CalDesign
 
     // MARK: Onboarding
 
-    func renderOnboarding(_ name: String, _ step: OnboardingView.Step, typed: String = "", _ env: Env = Env()) throws {
-        let view = OnboardingView(step: step, name: typed)
+    func renderOnboarding(_ name: String, _ step: OnboardingView.Step, _ env: Env = Env()) throws {
+        let view = OnboardingView(step: step)
             .padding(.top, 62).padding(.bottom, 34)
             .frame(width: env.width, height: 874)
             .background(CalColor.bg)
         try render(name, view, env)
     }
 
-    @Test func s15_onboardingName() throws {
-        var env = Env(); env.prefs.name = ""; env.account = .preview(signedIn: false, onboarded: false)
-        try renderOnboarding("15-onboarding-name", .name, typed: "Noor", env)
-    }
-
-    @Test func s16_onboardingApple() throws {
+    @Test func s15_onboardingIntro() throws {
         var env = Env(); env.account = .preview(signedIn: false, onboarded: false)
-        try renderOnboarding("16-onboarding-apple", .apple, typed: "Noor", env)
+        try renderOnboarding("15-onboarding-intro", .intro, env)
+        try renderOnboarding("15b-onboarding-views", .views, env)
     }
 
-    @Test func s17_onboardingPermissions() throws {
-        try renderOnboarding("17-onboarding-permissions", .permissions)
+    @Test func s16_onboardingCalendars() throws {
+        var env = Env(); env.account = .preview(signedIn: false, onboarded: false)
+        env.services = .preview(access: .notDetermined)
+        try renderOnboarding("16-onboarding-calendars", .calendars, env)
+    }
+
+    @Test func s17_onboardingFinish() throws {
+        var env = Env(); env.account = .preview(signedIn: false, onboarded: false)
+        env.services = .preview(notifications: nil)
+        try renderOnboarding("17-onboarding-finish", .finish, env)
     }
 
     @Test func s18_onboardingKorean() throws {
-        var env = Env(); env.clock = .previewKorean; env.prefs.name = ""; env.account = .preview(signedIn: false, onboarded: false)
-        try renderOnboarding("18-onboarding-name-ko", .name, env)
-        try renderOnboarding("18b-onboarding-apple-ko", .apple, typed: "누르", env)
+        var env = Env(); env.clock = .previewKorean; env.account = .preview(signedIn: false, onboarded: false)
+        for step in OnboardingView.Step.allCases {
+            try renderOnboarding("18-onboarding-ko-\(step.rawValue + 1)", step, env)
+        }
     }
 
     // MARK: Launch states (permissions, iCloud problems, account)
@@ -203,7 +208,7 @@ import CalDesign
         env.services = .preview(access: .denied)
         try renderPage("23c-delete-ax3", env) { DeleteAccountPage(onDeleted: {}) }
         env.account = .preview(signedIn: false, onboarded: false)
-        try renderOnboarding("23d-onboarding-apple-ax3", .apple, typed: "Noor", env)
+        try renderOnboarding("23d-onboarding-finish-ax3", .finish, env)
     }
 }
 

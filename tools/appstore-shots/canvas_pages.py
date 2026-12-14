@@ -7,6 +7,7 @@ Pages (added after the existing ones; launch page untouched):
   store-icons  "앱 아이콘 후보"        IC-*.dc.html  overview + one board per icon option
   store-copy   "스토어 문구"          ST-*.dc.html  one text board per locale (from docs/appstore/listings/)
   store-shots  "스토어 스크린샷 시안"  SS-*.dc.html  overview + KO and EN 6.9" sets
+  store-final  "스토어 최종"           SF-*.dc.html  status, App Preview plan, each locale's product page
 Images are the /_blob urls in tools/appstore-shots/canvas-blobs.json (upload_asset, see the README there).
 Writes <root>/project/<board>.dc.html and <root>/project/canvas.json (the live index + these pages/boards; every
 other entry kept). Publish with publish_files, patch mode, ≤ 15 files a call, canvas.json last.
@@ -19,7 +20,7 @@ ROOT = listings.ROOT
 BLOBS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "canvas-blobs.json")))
 ICONS = json.load(open(os.path.join(ROOT, "docs/appstore/icon-candidates/v2/icons.json"), encoding="utf-8"))
 PAGES = [{"id": "store-icons", "name": "앱 아이콘 후보"}, {"id": "store-copy", "name": "스토어 문구"},
-         {"id": "store-shots", "name": "스토어 스크린샷 시안"}]
+         {"id": "store-shots", "name": "스토어 스크린샷 시안"}, {"id": "store-final", "name": "스토어 최종"}]
 e = html.escape
 
 BG, FG, MUTED, DIM, LINE, CARD, SUN = "#0A0A0B", "#F5F5F7", "#B4B4BA", "#8E8E96", "#2A2A2E", "#18181B", "#F2C94C"
@@ -97,7 +98,7 @@ def icon_overview():
               f'<img src="{BLOBS["home-all-" + mode]}" alt="{label}: 후보 1–6과 흔한 색의 자리표시 아이콘" style="display: block; width: 630px; height: 270px; border-radius: 20px">\n'
               f'<figcaption style="font-size: 16px; line-height: 22px; color: {DIM}">{label} · 위: 후보 1–6 · 아래: 흔한 색 자리표시</figcaption>\n</figure>\n')
     s += '</div>\n'
-    s += p("추천: 1번(해와 구슬)을 기본 아이콘으로, 출시 후 App Store 제품 페이지 A/B 테스트로 2번(노란 바탕 하루 고리)과 비교. 조사한 상위 캘린더·할 일 아이콘 28개 중 노란 바탕이나 검정 바탕+노랑은 하나도 없었어요. 3번(달력 종이)·6번(체크)은 흔한 모양이라 차별성이 약해요.", 19, "#E8D9A8")
+    s += p("선택: 2번(노란 바탕 하루 고리) — 대표님 결정, 앱에 적용됨(오른쪽 '선택됨 · 앱 적용' 보드). 처음 추천은 1번이었고, 출시 후 제품 페이지 A/B 테스트로 1번과 비교할 수 있어요. 조사한 상위 캘린더·할 일 아이콘 28개 중 노란 바탕이나 검정 바탕+노랑은 하나도 없었어요. 3번(달력 종이)·6번(체크)은 흔한 모양이라 차별성이 약해요.", 19, "#E8D9A8")
     s += p("각 후보 보드에는 1024px 원본(기본·다크·틴트)과 홈 화면 3종(라이트·다크·틴트, 실제 크기)이 있어요. 원하는 번호를 댓글로 남겨 주세요. 섞기(예: 2의 모양 + 1의 바탕)도 가능해요. 고른 안은 Icon Composer로 리퀴드 글래스 층을 나눠 다시 만들어요.", 18, DIM)
     s += '</div>\n' + tail(w, h)
     return w, h, s
@@ -122,6 +123,28 @@ def icon_board(opt):
     s += (f'<img src="{BLOBS[f"home-{n}-{slug}"]}" alt="후보 {n}을 라이트·다크·틴트 홈 화면에 실제 크기로 놓은 모습" '
           f'style="display: block; width: 1140px; height: 256px; border-radius: 18px">\n'
           f'<figcaption style="font-size: 16px; line-height: 22px; color: {MUTED}">홈 화면 실제 크기(62pt) · 라이트 / 다크 / 틴트 · 둘째 칸이 Cal, 나머지는 흔한 색 자리표시</figcaption>\n</figure>\n')
+    s += '</div>\n' + tail(w, h)
+    return w, h, s
+
+
+SEL_W, SEL_H = 1240, 560
+
+
+def icon_selected_board():
+    """Owner's pick, installed in the app: real simulator home screens (light / dark / tinted)."""
+    w, h = SEL_W, SEL_H
+    s = head("선택됨 · 앱 적용") + root_div(w, h, gap=24)
+    s += '<div style="display: flex; flex-direction: column; gap: 8px">\n'
+    s += (f'<h1 style="margin: 0; font-size: 38px; line-height: 50px; font-weight: 700; color: {FG}">'
+          f'<span style="display: inline-block; padding: 0 16px; height: 50px; border-radius: 25px; background: {SUN}; color: #141413; '
+          f'font-size: 24px; line-height: 50px; margin-right: 14px; vertical-align: 2px">선택됨 · 앱 적용</span>2번 하루 고리 '
+          f'<span style="color: {DIM}; font-weight: 500; font-size: 26px">Day ring</span></h1>\n')
+    s += p("대표님이 고른 아이콘을 앱에 넣고 iPhone 17 Pro Max 시뮬레이터 홈 화면에서 찍었어요 (그림이 아니라 실제 빌드). App Store 1024px도 같은 그림이고, '스토어 최종' 페이지도 이 아이콘으로 바꿨어요.", 20, "#DCDCE0")
+    s += '</div>\n<div style="display: flex; gap: 40px">\n'
+    for mode, label in (("light", "라이트"), ("dark", "다크"), ("tinted", "틴트 (iOS가 색을 입힘)")):
+        s += (f'<figure style="margin: 0; display: flex; flex-direction: column; gap: 10px; width: 340px">\n'
+              f'<img src="{BLOBS["sel-home-" + mode]}" alt="선택된 아이콘이 설치된 시뮬레이터 홈 화면, {label}" style="display: block; width: 340px; height: 232px; border-radius: 20px">\n'
+              f'<figcaption style="font-size: 16px; line-height: 22px; color: {MUTED}">{label} · 오른쪽 아래가 Cal</figcaption>\n</figure>\n')
     s += '</div>\n' + tail(w, h)
     return w, h, s
 
@@ -305,6 +328,101 @@ def shots_overview():
 
 # --------------------------------------------------------------------------------------------- index
 
+# --------------------------------------------------------------------------------------------- final page
+
+GET = {"en-US": "Get", "en-GB": "Get", "ko": "받기", "ja": "入手", "zh-Hans": "获取", "zh-Hant": "取得",
+       "es-MX": "Obtener", "es-ES": "Obtener", "fr": "Obtenir", "de": "Laden", "pt-BR": "Obter", "it": "Ottieni"}
+CATEGORY = {"en-US": "Productivity", "en-GB": "Productivity", "ko": "생산성", "ja": "仕事効率化", "zh-Hans": "效率",
+            "zh-Hant": "生產力工具", "es-MX": "Productividad", "es-ES": "Productividad", "fr": "Productivité",
+            "de": "Produktivität", "pt-BR": "Produtividade", "it": "Produttività"}
+PRIVACY = {"en-US": "Data Not Linked to You", "en-GB": "Data Not Linked to You", "ko": "사용자에게 연결되지 않은 데이터",
+           "ja": "ユーザに関連付けられないデータ", "zh-Hans": "未与你关联的数据", "zh-Hant": "未與你連結的資料",
+           "es-MX": "Datos no vinculados contigo", "es-ES": "Datos no vinculados contigo", "fr": "Données non liées à vous",
+           "de": "Nicht mit dir verknüpfte Daten", "pt-BR": "Dados não vinculados a você", "it": "Dati non collegati a te"}
+FINAL_ICON = "2-day-ring-any"   # owner picked candidate 2 (하루 고리), installed in App/Assets.xcassets/AppIcon
+SF_W, SF_H = 528, 730
+
+
+def final_board(locale, real):
+    d = listings.load(locale)
+    font = FONT_STACK.get(locale, "-apple-system, 'Helvetica Neue', 'Noto Sans KR', sans-serif")
+    label = LOCALE_KO[locale][0].replace(" · 마스터", "")
+    s = head(f"스토어 최종 · {label}", [FONT_LINK[locale]] if locale in FONT_LINK else ()) + root_div(SF_W, SF_H, pad="32px 40px", gap=16)
+    tag = "실제 앱 화면" if real else "임시: 영어 앱 화면"
+    s += (f'<div style="display: flex; justify-content: space-between; align-items: baseline">'
+          f'<h1 style="margin: 0; font-size: 26px; line-height: 34px; font-weight: 700; color: {FG}">{e(label)}</h1>'
+          f'<span style="font-size: 14px; color: {SUN if real else DIM}">{e(tag)} · 6.9"</span></div>\n')
+    shots = "".join(
+        '<img src="' + BLOBS["final-%s-%02d" % (locale, c["n"])] + '" alt="' + e(c["head"].replace(" / ", " ")) + '" '
+        'style="display: block; width: 132px; height: 287px; border-radius: 12px">' for c in d["captions"][:3])
+    s += f"""<div style="background: #FFFFFF; border-radius: 28px; padding: 20px 16px 22px; display: flex; flex-direction: column; gap: 16px; font-family: {font}">
+<div style="display: flex; gap: 14px; align-items: center">
+<img src="{BLOBS[FINAL_ICON]}" alt="앱 아이콘 (선택된 2번 하루 고리)" style="display: block; width: 112px; height: 112px; border-radius: 25px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.12)">
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+<div style="font-size: 21px; line-height: 26px; font-weight: 700; color: #000">{e(d["name"])}</div>
+<div style="font-size: 15px; line-height: 20px; color: #8A8A8E">{e(d["subtitle"])}</div>
+<div style="margin-top: 8px"><span style="display: inline-block; background: #0A84FF; color: #FFF; font-size: 15px; font-weight: 700; padding: 6px 20px; border-radius: 999px">{e(GET[locale])}</span></div>
+</div></div>
+<div style="display: flex; gap: 0; border-top: 0.5px solid #D1D1D6; border-bottom: 0.5px solid #D1D1D6; padding: 8px 0; font-size: 12px; color: #8A8A8E; text-align: center">
+<div style="flex: 1"><div style="font-size: 17px; font-weight: 700; color: #6E6E73">4+</div></div>
+<div style="flex: 1; border-left: 0.5px solid #D1D1D6"><div style="font-size: 14px; font-weight: 600; color: #6E6E73; line-height: 22px">{e(CATEGORY[locale])}</div></div>
+<div style="flex: 1.3; border-left: 0.5px solid #D1D1D6"><div style="font-size: 13px; font-weight: 600; color: #6E6E73; line-height: 18px; word-break: keep-all; padding: 2px 6px 0">{e(PRIVACY[locale])}</div></div>
+</div>
+<div style="display: flex; gap: 8px">{shots}</div>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #1C1C1E">{e(d["promo"])}</p>
+</div>
+"""
+    s += '</div>\n' + tail(SF_W, SF_H)
+    return SF_W, SF_H, s
+
+
+def final_overview(real_locales):
+    w, h = 1800, 560
+    s = head("스토어 최종 · 상태") + root_div(w, h, gap=18)
+    s += h1("스토어 최종 — 12개 언어 제품 페이지", 40)
+    s += p("각 보드는 그 나라 App Store에서 보일 모습이에요: 아이콘 · 이름 · 부제 · 첫 스크린샷 3장 · 홍보 문구. 여기서 승인해 주시면 업로드 파일이 그대로 준비돼 있어요(업로드는 출시 때 대표님 로그인으로).", 19, "#DCDCE0")
+    real = ", ".join(real_locales) if real_locales else "없음"
+    cols = [
+        ("준비 완료", ["문구 12개 언어: 이름·부제·홍보·설명·키워드, 길이·바이트·중복 검사 통과. 앱 용어(l10n 용어집)와 일치.",
+                     "업로드 파일: docs/appstore/metadata/ (fastlane deliver 형식) · 카테고리 생산성/라이프스타일 · 연령 4+ · 개인정보 '사용자에게 연결되지 않은 데이터: 위치'(날씨용 대략적 위치, 승인됨) · 지원/마케팅/개인정보 URL laf-labs.github.io/cal.",
+                     "한 명령으로 전부: tools/appstore-shots/release.sh — 12개 언어를 각 나라 말·지역 설정으로 찍고, 문구를 얹고, 업로드 폴더까지.",
+                     "아이콘: 대표님이 고른 2번(하루 고리)을 앱에 적용 — 라이트·다크·틴트, App Store 1024. 이 페이지에도 반영."]),
+        ("대표님 결정", ["저작권 표기의 법적 이름 (예: '2026 홍길동' 또는 회사명).",
+                       "앱 미리보기 영상: 만들지 (추천: 20초 1편)."]),
+        ("남은 것 (막힘)", [f"최종 캡처: 새 오늘 화면 문구·새 온보딩·기기 크기 수정이 들어온 뒤 release.sh 한 번. 지금 보드의 화면은 {'오늘 찍은 실제 각국 앱 화면' if real_locales else '임시 영어 화면'}이에요 (실제 화면: {real}).",
+                          "오늘 화면 새 문구(날씨+일정 수)는 10개 언어 번역 완료. 레이아웃 수정과 프랑스어 문구 수정 후 12개 언어 모두 두 줄 안에 들어와요.",
+                          "미리보기 영상은 새 온보딩 승인 후 제작.",
+                          "업로드: 대표님 App Store Connect 로그인 필요 (tools/appstore-shots/upload.sh)."]),
+    ]
+    s += '<div style="display: flex; gap: 44px">\n'
+    for t, ls in cols:
+        s += f'<section style="flex: 1; display: flex; flex-direction: column; gap: 10px">\n<h2 style="margin: 0; font-size: 22px; line-height: 30px; font-weight: 700; color: {SUN}">{e(t)}</h2>\n'
+        for l in ls:
+            s += p("• " + l, 17, "#DCDCE0")
+        s += '</section>\n'
+    s += '</div>\n</div>\n' + tail(w, h)
+    return w, h, s
+
+
+def preview_board():
+    w, h = 1200, 560
+    s = head("스토어 최종 · 앱 미리보기 영상 계획") + root_div(w, h, gap=16)
+    s += h1("앱 미리보기 영상 (선택) — 20~25초 1편 추천", 32)
+    s += p("상품 페이지 맨 위에서 소리 없이 자동 재생돼요. 차분한 앱은 '움직임'으로 팔려요: 구슬이 하루를 채우고, 쓰는 동안 아이콘이 골라지고, 할 일이 내일로 밀려나는 모습. 앱 화면 녹화만 허용(손·기기 없음), 886×1920, 15~30초. 언어마다 그 나라 앱 화면으로 녹화해요.", 17, "#DCDCE0")
+    rows = [("0–4초", "새 온보딩 애니메이션 → 오늘", "오늘 하루를 한눈에"), ("4–8초", "오늘: 날씨·일정 수 문구, 구슬 타임라인", "—"),
+            ("8–13초", "+ → '민아랑 저녁' 입력, 아이콘 자동 선택, 7시", "몇 초 만에 계획 추가"), ("13–17초", "캘린더: 날짜 탭, 일정 펼침", "일정과 할 일을 한곳에"),
+            ("17–21초", "할 일: 내일로 밀기, 완료", "밀리지 않는 할 일"), ("21–24초", "라이트↔다크, 아이콘과 'Cal'", "처음부터 개인정보 보호")]
+    s += '<div style="display: flex; flex-direction: column; gap: 0; border-top: 1px solid #2A2A2E">\n'
+    for t, shot, cap in rows:
+        s += (f'<div style="display: flex; gap: 20px; padding: 10px 0; border-bottom: 1px solid #2A2A2E; font-size: 17px; line-height: 26px">'
+              f'<span style="width: 90px; color: {SUN}; font-weight: 700">{e(t)}</span><span style="flex: 1; color: {FG}">{e(shot)}</span>'
+              f'<span style="width: 260px; color: {MUTED}">{e(cap)}</span></div>\n')
+    s += '</div>\n'
+    s += p("제작: 스크린샷과 같은 UI 테스트가 장면을 재생 → simctl 녹화 → ffmpeg로 자르고 문구 얹기. 새 온보딩 승인 뒤 만들어요. 계획: docs/appstore/app-preview-plan.md", 15, DIM)
+    s += '</div>\n' + tail(w, h)
+    return w, h, s
+
+
 def main():
     out_root, live = sys.argv[1], sys.argv[2]
     proj = os.path.join(out_root, "project")
@@ -319,6 +437,9 @@ def main():
         w, h, s = icon_board(opt)
         x, y = (i % 2) * (w + 80), y0 + (i // 2) * (h + 120)
         boards.append((f"IC-{opt['n']}-{opt['slug']}.dc.html", "store-icons", x, y, w, h, f"아이콘 후보 {opt['n']} · {opt['ko']}", s))
+    if all(("sel-home-" + m) in BLOBS for m in ("light", "dark", "tinted")):
+        w, h, s = icon_selected_board()
+        boards.append(("IC-0-selected.dc.html", "store-icons", 2010 + 80, 0, w, h, "선택됨 · 앱 적용", s))
 
     w, h, s = copy_overview()
     boards.append(("ST-00-overview.dc.html", "store-copy", 0, 0, w, h, "스토어 문구 · 원칙과 결정", s))
@@ -338,6 +459,18 @@ def main():
         w, h, s = shots_set(loc, label)
         boards.append((f"SS-{loc}.dc.html", "store-shots", 0, y, w, h, f"스크린샷 시안 · {label}", s))
         y += h + 120
+
+    real = json.load(open(os.path.join(out_root, "final-real.json"))) if os.path.exists(os.path.join(out_root, "final-real.json")) else []
+    if all(f"final-{loc}-01" in BLOBS for loc in ORDER):
+        w, h, s = final_overview(real)
+        boards.append(("SF-00-overview.dc.html", "store-final", 0, 0, w, h, "스토어 최종 · 상태와 남은 것", s))
+        w2, h2, s = preview_board()
+        boards.append(("SF-preview.dc.html", "store-final", w + 80, 0, w2, h2, "스토어 최종 · 앱 미리보기 영상 계획", s))
+        y0 = h + 120
+        for i, loc in enumerate(ORDER):
+            w, h, s = final_board(loc, loc in real)
+            x, y = (i % 6) * (w + 60), y0 + (i // 6) * (h + 100)
+            boards.append((f"SF-{loc}.dc.html", "store-final", x, y, w, h, f"스토어 최종 · {LOCALE_KO[loc][0].replace(' · 마스터', '')}", s))
 
     # Measured heights (content bottom + padding) from a headless render, if present: see README step 4.
     hp = os.path.join(out_root, "heights.json")

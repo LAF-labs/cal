@@ -92,17 +92,27 @@ struct CopySnapshotTests {
         // Today
         out.append("# Today")
         let tc = TodayCopy(clock: clock)
-        for word in WeatherWord.allCases {
-            let forecast = forecastFor(word)
-            for n in [-1, 0, 1, 2, 3, 6, 7, 9] {
-                put("weather(\(word), \(n))", tc.weatherSentence(forecast, day: day(n), today: today))
+        // Every mock day × today (morning, afternoon, night) / tomorrow / 2 / 5 days ahead, full and short.
+        for kind in MockDay.allCases {
+            let snapshot = FixedForecastSource.mock(days: [kind, kind, kind, kind, kind, kind], from: today, clock: clock).snapshot!
+            for n in [0, 1, 2, 5] {
+                let f = kind.forecast(on: day(n), calendar: clock.calendar)
+                let ctx = WeatherContext(forecast: f, previousHighC: n == 0 ? 9 : snapshot.days[n].highC,
+                                         firstSnow: kind == .firstSnow && n == 0)
+                for hour in n == 0 ? [9, 14, 21] : [9] {
+                    put("weather.full(\(kind), \(n), \(hour)h)", tc.weatherFull(ctx, day: day(n), today: today, hour: hour))
+                    put("weather.short(\(kind), \(n), \(hour)h)", tc.weatherShort(ctx, day: day(n), today: today, hour: hour))
+                }
             }
         }
+        for n in [0, 1, 5] {
+            for e in [1, 2, 3, 12] { put("events(\(n), e\(e))", tc.eventsLine(events: e, day: day(n), today: today)) }
+        }
         for n in [-8, -2, -1, 0, 1, 2, 5, 8] {
-            for (e, t) in [(0, 0), (1, 0), (0, 1), (3, 2), (1, 1), (12, 0)] {
-                let pieces = tc.scheduleLine(day: day(n), today: today, events: e, openTasks: t)
-                put("schedule(\(n), e\(e), t\(t))", pieces)
-                put("schedule.plain(\(n), e\(e), t\(t))", TodayCopy.plainText(pieces))
+            for e in [0, 1, 2, 3, 12] {
+                let pieces = tc.scheduleLine(day: day(n), today: today, events: e)
+                put("schedule(\(n), e\(e))", pieces)
+                put("schedule.plain(\(n), e\(e))", TodayCopy.plainText(pieces))
             }
         }
         put("temperatures", tc.temperatures(forecastFor(.cold)))
@@ -231,10 +241,10 @@ struct CopySnapshotTests {
         for a in [Appearance.system, .light, .dark] { put("appearance(\(a))", SettingsHomeModel.appearanceLabel(a, copy: copy)) }
         put("hour(24)", SettingsHomeModel.hourLabel(true, copy: copy))
         put("hour(12)", SettingsHomeModel.hourLabel(false, copy: copy))
-        put("summarySubtitle", SettingsHomeModel(notificationsDenied: false).summarySubtitle(.preview, clock: clock))
-        put("summarySubtitle(denied)", SettingsHomeModel(notificationsDenied: true).summarySubtitle({ var p = Prefs.preview; p.morningSummary = true; return p }(), clock: clock))
         put("appleStepBody(iCloud)", OnboardingModel.appleStepBody(copy, iCloud: true))
         put("appleStepBody(local)", OnboardingModel.appleStepBody(copy, iCloud: false))
+        for n in [0, 1, 3] { put("onboarding.calendarsResult(connected,\(n))", OnboardingModel.calendarsResult(.connected, count: n, copy: copy)) }
+        put("onboarding.calendarsResult(denied)", OnboardingModel.calendarsResult(.denied, count: 0, copy: copy))
         put("farewell(deleted)", DeleteAccountModel.farewell(.deleted, copy: copy))
         put("farewell(later)", DeleteAccountModel.farewell(.deletedCloudPending, copy: copy))
         for n in [1, 3] { put("itemsPhrase(\(n))", CategoryEditing.itemsPhrase(n, copy: copy)) }

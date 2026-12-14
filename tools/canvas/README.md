@@ -41,7 +41,7 @@ Source of truth: the captures in `docs/screens/ko/`. Files (all here):
 ## 2026-12-14 recapture (dark + light pages)
 - Captures: all 26 retaken in both looks into `docs/screens/ko/` (dark) and `docs/screens/ko-light/` (light), 1206×2622,
   iPhone 17 Pro sim (iOS 26.5), status bar 9:41, `-useSampleData -screenshotNow 2026-12-08T15:20 -AppleLanguages (ko)`.
-  Driven by `ko-shots/` (a throw-away UI-test project that launches the installed `com.yulmu.cal`; compiles
+  Driven by `ko-shots/` (a throw-away UI-test project that launches the installed `com.laflabs.cal`; compiles
   CalDesign's AccessibilityIDs.swift): `UDID=… ko-shots/run.sh dark|light <out>`. Gotchas:
   - Xcode 27.2 (installed 12/9) rejects `RepeatGlyphShape: Shape` (EditorHeader.swift:306, ConformanceIsolation) in Swift 6
     mode, so the app was built with `xcodebuild … -derivedDataPath .build/dd-canvas SWIFT_VERSION=5` (no source change).
@@ -67,3 +67,15 @@ Source of truth: the captures in `docs/screens/ko/`. Files (all here):
   `SHOT_ARGS`; week-strip states via `Proposal/testWeekStrip`. Board kinds `weather` (capture + "지금 앱" / "변경안 문구"
   panel; rain-afternoon and big-drop lines are mock text from docs/weather-copy.md, the app can't show them yet) and `bank`
   (parses docs/weather-copy.md tables into KO/EN `<table>`s, one row per line so the owner can comment per line).
+- Boards 16–17 (headline = weather + event count; Settings › Notifications), real captures from the working tree:
+  `Proposal/testHeadlineDays` (today, then Dec 9…12 in the week strip; `SHOT_TAG` suffix) and `Proposal/testNotificationsRow`,
+  with `SHOT_ARGS="-mockWeather rain,clear,colder,snow,mild,cloudy,warmer [-emptyDays 0,1]"` (`-emptyDays` = Debug-only, drops
+  the sample events on those day offsets, for the 0-event headline). Built with a small spec (only the new boards + notes
+  `prop-row7/8`) so the live boards 12–15 and the owner's launch page/page order stay as they are.
+- Boards 12–15 approved (2026-12-14, «나머지 모두 승인»): the mock boards are relabelled "승인됨 · 앱 적용" and the real-app
+  boards `A-12…A-15` (+ `-en`) sit in the last rows (notes `prop-row9/10`). Board kind `row` = any number of labelled phones.
+  Captures: `Proposal/testWeatherSettings` (Settings › Display, the unit menu, Fahrenheit, Settings › Weather, Today in °F;
+  use `-emptyDays 0` so the high/low line shows), `testWeatherPage`, `testLocationButton` (`-mockLocation notAsked`; the
+  fixed source grants on tap), `testNewEventTrack` (`SHOT_NOW` 09:20 overlaps Team sync, 15:20 doesn't), icons via
+  `testHeadlineDays` with `-mockWeather clear,thunderstorm,fog,windy,partlyCloudy,…` and `testToday` at 21:00 (night icons).
+  `-mockLocation notAsked|denied` is Debug-only (default allowed).

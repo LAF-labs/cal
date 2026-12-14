@@ -5,11 +5,11 @@
   collects nothing. Events, tasks and settings live on the device and in the user's own private
   iCloud database / iCloud key-value store, which the developer cannot read.
 
-  Location (2026-12-14, Today's weather): When-In-Use, approximate, rounded to ~1 km and sent only to
-  Apple's WeatherKit for the daily forecast; never stored (only the forecast is cached, in UserDefaults).
-  Not "collected" in Apple's sense (no developer server or third-party partner can access it; Apple:
-  "You are not responsible for disclosing data collected by Apple"), so NSPrivacyCollectedDataTypes
-  stays empty. Reasoning and the conservative alternative: docs/appstore/app-review-answers.md §1.
+  Location (2026-12-14, Today's weather): When-In-Use, approximate, asked only from Today's "See weather
+  here" button or Settings › Weather; rounded to ~1 km and sent only to Apple's WeatherKit for the daily
+  forecast; never stored (only the forecast is cached, in UserDefaults). Strictly not "collected" in
+  Apple's sense, but declared anyway (owner's call): Coarse Location, not linked, not tracking, App
+  Functionality - the same as the App Privacy answer in docs/appstore/app-review-answers.md §1.
 
   Required-reason APIs (scan of App/ and Packages/CalKit/Sources, 2026-12-08; CalWeather 2026-12-14):
   - UserDefaults (CalData PrefsPersistence + LiveStore, FeatureSettings AccountStore, CalWeather
@@ -24,7 +24,20 @@
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
 	<key>NSPrivacyCollectedDataTypes</key>
-	<array/>
+	<array>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeCoarseLocation</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array>
 		<dict>

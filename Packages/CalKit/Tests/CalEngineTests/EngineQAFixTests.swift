@@ -373,10 +373,6 @@ import CalCore
         #expect(prefs.prefs.name.count <= SettingsHomeModel.nameLimit)
         #expect(prefs.prefs.name == "Bartholomew Montgomery-F")
 
-        let onboarding = OnboardingModel(name: String(repeating: "가", count: 40))
-        onboarding.leave(to: .apple, prefsStore: prefs)
-        #expect(prefs.prefs.name.count == SettingsHomeModel.nameLimit)
-
         let fresh = PrefsStore()
         SettingsHomeModel.adoptSignInName("Maximilianus-Alexandros Christophoros", prefsStore: fresh)
         #expect(fresh.prefs.name.count <= SettingsHomeModel.nameLimit)

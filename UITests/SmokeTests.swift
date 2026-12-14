@@ -138,21 +138,45 @@ class SmokeSuite: XCTestCase {
 
     // MARK: Flows
 
+    /// Skip (steps 1–3) goes straight to Today; nothing is asked.
     func testOnboardingSkip() {
         launch(sampleData: false, extra: ["-settings.hasOnboarded", "NO"])
         let skip = id(CalA11yID.onboardingSkip)
         require(skip, "Onboarding › Skip", timeout: 10)
         skip.tap()
-        let notNow = id(CalA11yID.onboardingNotNow)
-        require(notNow, "Onboarding › Not now (Sign in with Apple step)")
-        notNow.tap()
-        let start = id(CalA11yID.onboardingStart)
-        require(start, "Onboarding › Start planning")
-        start.tap()
         // Onboarding is an overlay: Today exists underneath it all along, so check it's gone (RL-6).
-        waitGone(start, timeout: 8, "Onboarding still up after Start planning")
+        waitGone(skip, timeout: 8, "Onboarding still up after Skip")
         requireHittable(tab("today"), "Today tab after onboarding")
         requireHittable(button(L("Settings", "설정")), "Settings button on Today")
+    }
+
+    /// The four steps with Continue, Not now (no calendar prompt) and swipes back and forth; Skip is
+    /// gone on the last step; Start planning ends it.
+    func testOnboardingWalkthrough() {
+        // Step 3 asks for calendar access only while iOS hasn't been asked; an earlier test (or run)
+        // may have granted it, which shows the connected state instead of Connect / Not now.
+        XCUIApplication().resetAuthorizationStatus(for: .calendar)
+        launch(sampleData: false, extra: ["-settings.hasOnboarded", "NO"])
+        let next = id(CalA11yID.onboardingContinue)
+        require(next, "Onboarding › Continue (step 1)", timeout: 10)
+        next.tap()
+        require(button(L("Today", "오늘")), "Step 2 › the three views' tabs")
+        next.tap()
+        let notNow = id(CalA11yID.onboardingNotNow)
+        require(notNow, "Step 3 › Not now")
+        require(id(CalA11yID.onboardingConnect), "Step 3 › Connect calendars")
+        notNow.tap()
+        let start = id(CalA11yID.onboardingStart)
+        require(start, "Step 4 › Start planning")
+        require(id(CalA11yID.onboardingNotifications), "Step 4 › Notifications switch")
+        waitGone(id(CalA11yID.onboardingSkip), timeout: 3, "Skip still shows on the last step")
+        app.swipeRight()
+        require(notNow, "Swipe right › back to step 3")
+        app.swipeLeft()
+        require(start, "Swipe left › step 4 again")
+        start.tap()
+        waitGone(start, timeout: 8, "Onboarding still up after Start planning")
+        requireHittable(tab("today"), "Today tab after onboarding")
     }
 
     func testEventCreateEditDeleteUndo() {

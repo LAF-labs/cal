@@ -1,0 +1,1 @@
+planner,organizador,lembrete,lista,afazeres,compromissos,agenda,rotina,semanal,mensal,todo

@@ -162,7 +162,7 @@ public struct GlassDock<ID: Hashable>: View {
 #Preview("Glass dock") {
     @Previewable @State var tab = 0
     ZStack(alignment: .bottom) {
-        ScreenBackground(glow: true)
+        ScreenBackground()
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(0..<14) { i in

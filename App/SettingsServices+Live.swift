@@ -32,7 +32,7 @@ extension SettingsServices {
                 default: true
                 }
             },
-            requestNotifications: { await data.notifications.requestAuthorization() },
+            requestNotifications: { await data.requestNotifications() },
             deleteAllData: { try data.deleteAccountData() },
             deleteAccount: {
                 switch try await data.deleteAccount() {

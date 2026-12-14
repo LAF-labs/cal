@@ -334,12 +334,18 @@ struct DayTrackWell: View {
         // Colours resolved here, not in the ForEach items (BUILD_PLAN rule 8: items read only values).
         let colors = Dictionary(bars.map { ($0.categoryID, model.store.category(for: $0.categoryID).color) },
                                 uniquingKeysWith: { a, _ in a })
+        // Overlapping the day's other events: the new bar drops to a second line (board 15).
+        let second = EditorModel.DayTrack(bars: bars, range: range).freshOverlaps
         return GeometryReader { g in
             let w = g.size.width
             let span = CGFloat(range.upperBound - range.lowerBound)
             let x = { (m: Int) -> CGFloat in min(w, max(0, CGFloat(m - range.lowerBound) / span * w)) }
             ZStack(alignment: .topLeading) {
                 Capsule().fill(CalColor.bg2).frame(width: w, height: 2).offset(y: 12)
+                if second {
+                    Capsule().fill(CalColor.bg2).frame(width: w, height: 2).offset(y: 12 + Self.lineGap)
+                        .transition(.opacity)
+                }
                 ForEach(bars) { b in
                     let color = colors[b.categoryID] ?? CalColor.text3
                     let width = max(w * 0.015, x(b.end) - x(b.start))
@@ -355,14 +361,17 @@ struct DayTrackWell: View {
                             }
                         }
                         .shadow(color: b.isFresh ? color.opacity(0.55) : .clear, radius: 9)
-                        .offset(x: x(b.start), y: 8)
+                        .offset(x: x(b.start), y: 8 + (b.isFresh && second ? Self.lineGap : 0))
                         .zIndex(b.isFresh ? 1 : 0)
                 }
             }
         }
-        .frame(height: 26)
+        .frame(height: 26 + (second ? Self.lineGap : 0))
         .animation(.timingCurve(0.22, 0.78, 0.19, 1, duration: 0.3), value: bars)
     }
+
+    /// The second line sits this far under the first.
+    static let lineGap: CGFloat = 18
 
     private func axis(_ range: ClosedRange<Int>) -> some View {
         let f = model.clock.format

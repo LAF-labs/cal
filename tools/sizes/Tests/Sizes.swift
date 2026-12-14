@@ -2,7 +2,7 @@ import XCTest
 
 /// Walks the 26 screen states of `docs/screens/ko/` (plus the editor with the on-screen keyboard)
 /// on whatever simulator it runs on, in KO or EN, and writes `<NN>.png` + `<NN>.txt` (the element
-/// tree, for tools/sizes/audit.py). Drives the INSTALLED Debug app (com.yulmu.cal, -useSampleData).
+/// tree, for tools/sizes/audit.py). Drives the INSTALLED Debug app (com.laflabs.cal, -useSampleData).
 /// Env (TEST_RUNNER_ prefix from run.sh): SIZE_DIR, SIZE_LANG ko|en, SIZE_APPEARANCE dark|light,
 /// SIZE_ARGS (extra launch args, space separated), SIZE_ONLY (comma list of state names to keep).
 /// A missing control skips the states that need it instead of stopping the run.
@@ -19,7 +19,7 @@ final class Sizes: XCTestCase {
     // MARK: Plumbing
 
     func launch() {
-        let app = XCUIApplication(bundleIdentifier: "com.yulmu.cal")
+        let app = XCUIApplication(bundleIdentifier: "com.laflabs.cal")
         app.launchArguments = ["-useSampleData", "-uiAppearance", env["SIZE_APPEARANCE"] ?? "dark",
                                "-AppleLanguages", ko ? "(ko)" : "(en)", "-AppleLocale", ko ? "ko_KR" : "en_US",
                                "-screenshotNow", "2026-12-08T15:20"]
@@ -83,10 +83,13 @@ final class Sizes: XCTestCase {
 
     /// A fresh simulator shows the QuickPath intro over the first keyboard: close it.
     func closeKeyboardIntro() {
-        let c = app.buttons["Continue"]
-        if c.exists && app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Speed up your typing'")).count > 0 {
-            c.tap(); settle(0.6)
-        }
+        let intro = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Speed up your typing'")).firstMatch
+        guard intro.exists else { return }
+        // Its own Continue, below the intro text (the English welcome screen has a Continue too).
+        let below = app.buttons.matching(NSPredicate(format: "label == 'Continue'")).allElementsBoundByIndex
+            .first { $0.frame.minY > intro.frame.minY }
+        (below ?? app.buttons["Continue"].firstMatch).tap()
+        settle(0.6)
     }
     var keyboardUp: Bool { app.keyboards.count > 0 && app.keyboards.element.frame.minY < app.frame.maxY - 10 }
     /// Hides the keyboard without the return key: in the editor, opening and closing the date panel
@@ -223,6 +226,18 @@ final class Sizes: XCTestCase {
         }
     }
 
+    /// Settings › Delete account straight away (no keyboard before it): the welcome screen that comes back.
+    func test8DeleteOnly() {
+        launch()
+        guard tap(id(CalA11yID.openSettings).exists ? id(CalA11yID.openSettings) : button(L("Settings", "설정")), "settings", settle: 1.4) else { return }
+        guard tap(id(CalA11yID.settingsRow("deleteAccount")), "delete account", settle: 1.2, swipes: 6) else { return }
+        let hold = id(CalA11yID.deleteAccountHold)
+        guard reach(hold, "hold", swipes: 4) else { return }
+        hold.press(forDuration: 2.8)
+        settle(3.0)
+        shot("29-onboarding-after-delete")
+    }
+
     func test5Settings() {
         launch()
         guard tap(id(CalA11yID.openSettings).exists ? id(CalA11yID.openSettings) : button(L("Settings", "설정")), "settings", settle: 1.4) else { return }
@@ -267,7 +282,7 @@ final class Sizes: XCTestCase {
     /// First launch on the live store: the welcome screen with the keyboard up (name field focused).
     /// System prompts (location for the weather) are answered "Don't Allow" first.
     func test6OnboardingLive() {
-        let app = XCUIApplication(bundleIdentifier: "com.yulmu.cal")
+        let app = XCUIApplication(bundleIdentifier: "com.laflabs.cal")
         app.launchArguments = ["-settings.hasOnboarded", "NO", "-uiAppearance", env["SIZE_APPEARANCE"] ?? "dark",
                                "-AppleLanguages", ko ? "(ko)" : "(en)", "-AppleLocale", ko ? "ko_KR" : "en_US"]
             + (env["SIZE_ARGS"].map { $0.split(separator: " ").map(String.init) } ?? [])

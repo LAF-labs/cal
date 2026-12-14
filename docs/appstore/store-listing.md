@@ -15,7 +15,7 @@ keywords in UTF-8 bytes (Korean is 3 bytes per syllable).
 | Keywords | 100 bytes | 96 bytes (below) | 87 bytes (below) |
 
 The name must be unique on the store. If `Cal — Calendar & Tasks` is taken, fall back in this order:
-`Cal: Calendar & Tasks`, `Cal — Day Planner`, `Cal by Yulmu`. The Home Screen name stays "Cal"
+`Cal: Calendar & Tasks`, `Cal — Day Planner`, `Cal by LAF`. The Home Screen name stays "Cal"
 (`CFBundleDisplayName`) whatever the store name is.
 
 Category: **Productivity** (primary), **Lifestyle** (secondary). Price: Free. No in-app purchases.
@@ -49,12 +49,12 @@ YOUR OTHER CALENDARS, TOO
 Turn on calendar access to show events from your other calendars — iCloud, Google, Exchange and the rest that live on your iPhone — next to your own plans, and edit them in place. It's optional, and Cal only asks when you choose it.
 
 GENTLE REMINDERS
-Alerts for events and tasks, and an optional morning summary. Cal asks for notifications only when you add your first alert.
+Alerts for events and tasks, and a short morning summary of your day. Cal asks for notifications only when you add your first alert.
 
 PRIVATE BY DESIGN
 • No account needed. Sign in with Apple is optional.
 • Your plans live on your iPhone and sync through your own private iCloud.
-• No ads, no analytics, no tracking. We don't collect any data.
+• No ads, no analytics, no tracking. Weather uses your approximate location only if you allow it, and it isn't stored.
 • Delete everything from Settings at any time.
 
 Light and dark appearance. English and Korean.
@@ -72,9 +72,9 @@ planner,todo,to-do,agenda,schedule,reminder,day,week,month,organizer,minimal,sim
 Hello! This is the first version of Cal.
 ```
 
-**Support URL**: `https://<GITHUB_USER>.github.io/cal/support/` · **Marketing URL** (optional):
-`https://<GITHUB_USER>.github.io/cal/` · **Privacy Policy URL**: `https://<GITHUB_USER>.github.io/cal/privacy/`
-(the `site/` folder on GitHub Pages; the same links Settings opens, `SettingsLinks` in FeatureSettings).
+**Support URL**: `https://laf-labs.github.io/cal/support/` · **Marketing URL** (optional):
+`https://laf-labs.github.io/cal/` · **Privacy Policy URL**: `https://laf-labs.github.io/cal/privacy/`
+(the `site/` folder on GitHub Pages; the same links Settings opens, `SettingsLinks` in CalEngine).
 
 **Copyright**: `2026 LEGAL_NAME`
 
@@ -107,12 +107,12 @@ Cal은 일정과 할 일을 조용한 한 화면에 모아, 하루를 한눈에 
 캘린더 접근을 켜면 iPhone에 있는 iCloud, Google, Exchange 등 다른 캘린더의 일정을 내 계획 옆에 보여 주고, 그 자리에서 수정할 수 있어요. 선택 사항이며, 직접 켤 때만 물어봐요.
 
 부드러운 알림
-일정과 할 일 알림, 그리고 선택형 아침 요약. 알림 권한은 첫 알림을 추가할 때만 물어봐요.
+일정과 할 일 알림, 그리고 매일 아침 하루 요약. 알림 권한은 첫 알림을 추가할 때만 물어봐요.
 
 처음부터 개인정보 보호
 • 가입이 필요 없어요. Apple로 로그인은 선택이에요.
 • 계획은 iPhone에 저장되고, 내 iCloud 개인 저장공간으로만 동기화돼요.
-• 광고, 분석, 추적이 없어요. 어떤 데이터도 수집하지 않아요.
+• 광고, 분석, 추적이 없어요. 날씨는 허용할 때만 대략적인 위치를 쓰고, 저장하지 않아요.
 • 설정에서 언제든 모두 삭제할 수 있어요.
 
 라이트·다크 모드, 한국어와 영어 지원.
@@ -155,6 +155,7 @@ Alternates: 1 EN "Plans and tasks, together" / KO "일정과 할 일을 한곳�
 ## Before pasting
 
 - Re-check every claim against the build you upload (e.g. "edit them in place" needs a writable
-  EventKit calendar; "Jump to any month or year" = the month picker; "morning summary" = Settings ›
-  Morning summary). Remove a line rather than ship a claim the build doesn't keep.
+  EventKit calendar; "Jump to any month or year" = the month picker; "morning summary" = the
+  daily 7:30 notification, part of Settings › Notifications; "asks only when you add your first alert" also
+  covers turning that switch on, which the user does). Remove a line rather than ship a claim the build doesn't keep.
 - Screenshots: run `tools/appstore-shots/capture.sh` (see `CHECKLIST.md` § Screenshots); captions above.

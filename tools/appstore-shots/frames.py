@@ -105,6 +105,7 @@ def main():
     ap.add_argument("--locales", default="en-US ko")
     ap.add_argument("--sizes", default="6.9")
     ap.add_argument("--out", default=os.path.join(SHOTS, "framed"))
+    ap.add_argument("--strict", action="store_true", help="fail if a locale has no captures of its own (release)")
     a = ap.parse_args()
     locs = listings.locales() if a.locales == "all" else a.locales.split()
     os.makedirs(SRC, exist_ok=True)
@@ -128,6 +129,8 @@ def main():
                              "width": w, "height": h, "scale": 3})
     if fallbacks:
         print("not captured in their own language yet (capture.sh --locales …):\n  " + "\n  ".join(fallbacks))
+        if a.strict:
+            sys.exit(1)
     if missing:
         print("missing captures (run tools/appstore-shots/capture.sh):\n  " + "\n  ".join(sorted(set(missing))))
     if not jobs:

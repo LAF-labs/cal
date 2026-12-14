@@ -564,7 +564,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tarefa apagada: “%@”"
+            "value" : "Apagada: “%@”"
           }
         },
         "zh-Hans" : {

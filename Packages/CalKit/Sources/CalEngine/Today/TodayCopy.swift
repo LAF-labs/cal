@@ -9,10 +9,13 @@ public struct TodayCopy {
     public let language: CalLanguage
     public let format: CalFormatter
     let l: Localizer
+    /// °F (Settings › Display › Temperature, else the region's unit).
+    let usesFahrenheit: Bool
 
     public init(clock: Clock) {
         format = clock.format
         language = format.language
+        usesFahrenheit = clock.fahrenheit
         l = Localizer(locale: clock.locale, bundle: .module, table: "Today")
     }
 
@@ -28,24 +31,54 @@ public struct TodayCopy {
         case lineBreak
     }
 
-    /// The headline about a day with a forecast: the day's one weather word, then its high and low.
-    ///
-    /// | word | today | another day |
-    /// |---|---|---|
-    /// | clear | 오늘은 맑아요. · It's sunny today. | 내일은 맑아요. · It'll be sunny tomorrow. |
-    /// | cloudy | 흐려요 · cloudy | |
-    /// | rain | 비 와요 · It'll rain today. | 모레는 비 와요. · It'll rain on Sunday. |
-    /// | snow | 눈 와요 · It'll snow … | 28일은 눈 와요. |
-    /// | cold / hot | 추워요 / 더워요 · It's cold / hot … | It'll be cold / hot … |
-    ///
-    /// Templates `headline.weather.<word>.today|later` (`{day}` = `dayPhrase`); second line, muted:
-    /// "최고 4° · 최저 −3°" · "High 39° · Low 27°" (units follow the locale).
-    public func weatherSentence(_ forecast: DayForecast, day: Date, today: Date) -> [Piece] {
+    /// The weather line for a day with no events: the phrase bank's fuller line (a variant that
+    /// stays the same all day), then the high and low, muted, on a line of their own.
+    /// "*오후에 비 소식이 있어요.* 우산 챙기세요. / 최고 7° · 최저 3°" (docs/weather-copy.md).
+    public func weatherFull(_ context: WeatherContext, day: Date, today: Date, hour: Int) -> [Piece] {
         let n = days(from: today, to: day)
-        let key = "headline.weather.\(forecast.word.rawValue).\(n == 0 ? "today" : "later")"
-        let sentence = l.template(key, ["day": dayPhrase(n, day: day)])
-        return pieces(sentence, events: 0, openTasks: 0) + [.lineBreak, .words(temperatures(forecast), muted: true)]
+        let moment = WeatherMoment.resolve(context, daysAhead: n, hour: hour, fahrenheit: usesFahrenheit)
+        let key = WeatherCopy.fullKey(moment, daysAhead: n, hour: hour, day: context.forecast) ?? "weather.full.cloudy.later.1"
+        return weatherPieces(key, moment: moment, n: n, day: day)
+            + [.lineBreak, .words(temperatures(context.forecast), muted: true)]
     }
+
+    /// The weather as one short line (a day with events; the events line follows):
+    /// "오후에 비 소식이 있어요." · "Rain this afternoon."
+    public func weatherShort(_ context: WeatherContext, day: Date, today: Date, hour: Int) -> [Piece] {
+        let n = days(from: today, to: day)
+        let moment = WeatherMoment.resolve(context, daysAhead: n, hour: hour, fahrenheit: usesFahrenheit)
+        let key = WeatherCopy.shortKey(moment, daysAhead: n, hour: hour) ?? "weather.short.cloudy.later"
+        return weatherPieces(key, moment: moment, n: n, day: day)
+    }
+
+    func weatherPieces(_ key: String, moment: WeatherMoment, n: Int, day: Date) -> [Piece] {
+        var values = ["day": dayPhrase(n, day: day)]
+        if let degrees = moment.degrees { values["n"] = "\(degrees)" }
+        return pieces(sentenceStart(l.template(key, values)), events: 0, openTasks: 0)
+    }
+
+    /// A template that opens with `{day}` ("morgen sonnig." · "le 28 déc., pluie probable.") gets
+    /// its first letter capitalised, past a leading `*`. No-op in scripts without case.
+    func sentenceStart(_ sentence: String) -> String {
+        guard sentence.hasPrefix("*") else { return sentence.capitalizingFirst(l.locale) }
+        return "*" + String(sentence.dropFirst()).capitalizingFirst(l.locale)
+    }
+
+    /// Under the weather on a day with events: the count, and a busy-day voice from 3 on.
+    ///
+    /// | events | 한국어 | English |
+    /// |---|---|---|
+    /// | 1–2 | ▬ 일정 2개 있어요. | ▬ 2 events on the calendar. |
+    /// | 3+, today | ▬ 일정 4개, 바쁜 하루예요. | ▬ 4 events — a full day. |
+    /// | 3+, later | ▬ 일정 4개, 바쁜 하루가 되겠어요. | ▬ 4 events — a full day ahead. |
+    public func eventsLine(events: Int, day: Date, today: Date) -> [Piece] {
+        let key = events >= WeatherCopy.busyFrom
+            ? (days(from: today, to: day) == 0 ? "headline.events.busy.today" : "headline.events.busy.later")
+            : "headline.events.few"
+        return pieces(l.template(key), events: events, openTasks: 0)
+    }
+
+    /// The user's unit is Fahrenheit (big-change degrees follow it).
 
     /// "최고 4° · 최저 −3°" · "High 39° · Low 27°" (°F where the locale uses it).
     public func temperatures(_ forecast: DayForecast) -> String {
@@ -54,35 +87,37 @@ public struct TodayCopy {
 
     func degrees(_ celsius: Double) -> String {
         let style = Measurement<UnitTemperature>.FormatStyle(
-            width: .narrow, locale: format.locale, usage: .weather,
+            width: .narrow, locale: format.locale, usage: .asProvided,
             numberFormatStyle: .number.precision(.fractionLength(0)))
-        // The unit follows the locale (and the user's °C/°F setting); the headline shows only "°".
-        return Measurement(value: celsius, unit: UnitTemperature.celsius).formatted(style)
+        // The unit is Settings › Display › Temperature (else the region's); the headline shows only "°".
+        let value = Measurement(value: celsius, unit: UnitTemperature.celsius)
+            .converted(to: usesFahrenheit ? .fahrenheit : .celsius)
+        return value.formatted(style)
             .replacingOccurrences(of: "°C", with: "°").replacingOccurrences(of: "°F", with: "°")
     }
 
     /// The headline without a forecast (no permission, offline, past days, beyond the forecast):
-    /// one short line about the day's events and open tasks.
+    /// one line about the day's events (tasks aren't counted: owner, thread e24acad9).
     ///
-    /// | events | open tasks | Korean | English |
-    /// |---|---|---|---|
-    /// | n | m | 오늘은 ▬ 일정 n개, ○ 할 일 m개 있어요. | ▬ n events and ○ m tasks today. |
-    /// | n | 0 | 오늘은 ▬ 일정 n개 있어요. | ▬ n events today. |
-    /// | 0 | m | 오늘은 ○ 할 일 m개 있어요. | ○ m tasks today. |
-    /// | 0 | 0 | 오늘은 일정이 없어요. | Nothing planned today. |
-    ///
-    /// Templates `headline.schedule.<both|events|tasks|none>[.past]`; past days may change the verb
-    /// (있었어요 / 없었어요), English keeps one form ("… yesterday.").
-    public func scheduleLine(day: Date, today: Date, events: Int, openTasks: Int) -> [Piece] {
+    /// | events | Korean | English |
+    /// |---|---|---|
+    /// | 0, today | 오늘은 비어 있어요. 여유롭게 보내세요. | Nothing on the calendar today — enjoy the breathing room. |
+    /// | 0, later | 내일은 아직 비어 있어요. | Nothing planned tomorrow. |
+    /// | 1–2 | 오늘은 ▬ 일정 2개 있어요. | ▬ 2 events today. |
+    /// | 3+ | 오늘은 ▬ 일정 4개, 바쁜 하루예요. | ▬ 4 events today — a full day. |
+    /// | past | 어제는 ▬ 일정 2개 있었어요. · 어제는 일정이 없었어요. | ▬ 2 events yesterday. |
+    public func scheduleLine(day: Date, today: Date, events: Int) -> [Piece] {
         let n = days(from: today, to: day)
-        let shape = switch (events > 0, openTasks > 0) {
-        case (true, true): "both"
-        case (true, false): "events"
-        case (false, true): "tasks"
-        case (false, false): "none"
+        let key: String = switch (events, n) {
+        case (0, ..<0): "headline.schedule.none.past"
+        case (0, 0): "headline.schedule.none.today"
+        case (0, _): "headline.schedule.none.later"
+        case (_, ..<0): "headline.schedule.events.past"
+        case (WeatherCopy.busyFrom..., 0): "headline.schedule.busy.today"
+        case (WeatherCopy.busyFrom..., _): "headline.schedule.busy.later"
+        default: "headline.schedule.events"
         }
-        let sentence = l.template("headline.schedule.\(shape)" + (n < 0 ? ".past" : ""), ["day": dayPhrase(n, day: day)])
-        return pieces(sentence, events: events, openTasks: openTasks)
+        return pieces(sentenceStart(l.template(key, ["day": dayPhrase(n, day: day)])), events: events, openTasks: 0)
     }
 
     /// A filled template as pieces: muted words, strong words (`*…*`) and the bead groups.
@@ -128,6 +163,9 @@ public struct TodayCopy {
 
     /// Weather credit row under the page: the legal link's label.
     public var weatherLegal: String { l("Weather data sources") }
+    /// The one-time location button under the headline, and its note.
+    public var seeWeatherHere: String { l("See weather here") }
+    public var seeWeatherNote: String { l("Uses only your approximate location, never saved.") }
     /// VoiceOver label of the weather mark.
     public func weatherMark(_ serviceName: String) -> String { l("Weather by %@", serviceName) }
 

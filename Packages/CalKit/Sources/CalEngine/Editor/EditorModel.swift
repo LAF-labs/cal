@@ -336,6 +336,13 @@ public final class EditorModel {
             self.bars = bars
             self.range = range
         }
+
+        /// The event being edited overlaps another bar: it moves to a second line under the
+        /// others (canvas board 15). Other events overlapping each other stay on one line.
+        public var freshOverlaps: Bool {
+            guard let fresh = bars.first(where: \.isFresh) else { return false }
+            return bars.contains { !$0.isFresh && $0.start < fresh.end && fresh.start < $0.end }
+        }
     }
 
     /// The track for a timed event; nil for tasks and all-day events (nothing to place on a timeline).

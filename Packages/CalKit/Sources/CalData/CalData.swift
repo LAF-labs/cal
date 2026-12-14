@@ -242,6 +242,15 @@ public final class CalDataStack {
         store.clock = .live(prefs: prefs.store.prefs)
         store.refreshExternal()
         sync.checkAccount()
+        // Back from iOS Settings with notifications allowed: plan the summary and alerts now.
+        store.refreshNotifications(mayAsk: false)
+    }
+
+    /// Settings › Notifications turned on: asks iOS (the first time), then plans everything.
+    public func requestNotifications() async -> Bool {
+        let allowed = await notifications.requestAuthorization()
+        store.refreshNotifications(mayAsk: false)
+        return allowed
     }
 }
 

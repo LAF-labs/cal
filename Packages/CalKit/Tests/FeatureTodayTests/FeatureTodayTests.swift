@@ -98,27 +98,27 @@ import CalCore
     let en = TodayCopy(clock: .preview)
     let ko = TodayCopy(clock: .previewKorean)
 
-    func text(_ copy: TodayCopy, _ e: Int, _ open: Int) -> String {
-        TodayCopy.plainText(copy.scheduleLine(day: Clock.preview.today, today: Clock.preview.today, events: e, openTasks: open))
+    func text(_ copy: TodayCopy, _ e: Int) -> String {
+        TodayCopy.plainText(copy.scheduleLine(day: Clock.preview.today, today: Clock.preview.today, events: e))
     }
 
-    /// The schedule line is the headline when there's no forecast (owner, 2026-12-14: shorter, no name).
+    /// The schedule line is the headline when there's no forecast: events only (owner, thread
+    /// e24acad9), a busy-day voice from 3 on, a warm line for a free day.
     @Test func englishVariants() {
-        #expect(text(en, 3, 5) == "3 events and 5 tasks today.")
-        #expect(text(en, 1, 1) == "1 event and 1 task today.")
-        #expect(text(en, 2, 0) == "2 events today.")
-        #expect(text(en, 0, 4) == "4 tasks today.")
-        #expect(text(en, 0, 0) == "Nothing planned today.")
+        #expect(text(en, 3) == "3 events today — a full day.")
+        #expect(text(en, 2) == "2 events today.")
+        #expect(text(en, 1) == "1 event today.")
+        #expect(text(en, 0) == "Nothing on the calendar today — enjoy the breathing room.")
     }
 
     @Test func koreanVariants() {
-        #expect(text(ko, 3, 5) == "오늘은 일정 3개, 할 일 5개 있어요.")
-        #expect(text(ko, 2, 0) == "오늘은 일정 2개 있어요.")
-        #expect(text(ko, 0, 0) == "오늘은 일정이 없어요.")
+        #expect(text(ko, 3) == "오늘은 일정 3개, 바쁜 하루예요.")
+        #expect(text(ko, 2) == "오늘은 일정 2개 있어요.")
+        #expect(text(ko, 0) == "오늘은 비어 있어요. 여유롭게 보내세요.")
     }
 
     @Test func scheduleLineIsOneLine() {
-        #expect(!en.scheduleLine(day: Clock.preview.today, today: Clock.preview.today, events: 3, openTasks: 5).contains(.lineBreak))
+        #expect(!en.scheduleLine(day: Clock.preview.today, today: Clock.preview.today, events: 3).contains(.lineBreak))
     }
 
     @Test func greetingWithoutNameHasNoComma() {

@@ -6,10 +6,8 @@ import CalDesign
 /// Owner comments of 2026-12-14 on Today, as wired in App/.
 @MainActor
 struct TodayWeatherWiringTests {
-    /// "배경 그라데이션 삭제": the shell draws one plain background, no sun glow on Today.
-    @Test func backgroundHasNoGlow() {
-        #expect(RootView.background.glow == false)
-    }
+    // "배경 그라데이션 삭제": ScreenBackground no longer has a glow option at all (CalDesign), so the
+    // shell's background is flat by construction.
 
     /// The weather sentence needs When-In-Use location: the purpose string ships in EN and KO, and the
     /// prompt defaults to approximate location.

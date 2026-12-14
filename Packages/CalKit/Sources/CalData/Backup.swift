@@ -10,7 +10,7 @@ import CalCore
 /// "yyyy-MM-dd" strings, so a backup restores to the same days in any time zone; instants are
 /// ISO 8601. Readers accept every version up to `currentVersion` and refuse newer ones.
 public struct CalBackup: Codable, Hashable, Sendable {
-    public static let formatName = "com.yulmu.cal.backup"
+    public static let formatName = "com.laflabs.cal.backup"
     public static let currentVersion = 1
 
     public struct Category: Codable, Hashable, Sendable {

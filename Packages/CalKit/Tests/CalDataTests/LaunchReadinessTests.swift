@@ -350,9 +350,7 @@ struct ScaleTests {
         c.now = { now }
         let horizon = DateInterval(start: c.startOfDay(now), end: c.day(now, plus: 14))
         let events = store.events(in: horizon).map { e -> CalEvent in var e = e; e.alertOffsets = [0, 900]; return e }
-        var prefs = Prefs.preview
-        prefs.morningSummary = true
-        let plan = NotificationPlanner.plan(events: events, tasks: store.tasks, now: now, clock: c, prefs: prefs,
+        let plan = NotificationPlanner.plan(events: events, tasks: store.tasks, now: now, clock: c, prefs: .preview,
                                             eventsOn: { store.events(on: $0) }, tasksOn: { store.tasks(on: $0) })
         #expect(events.count * 2 > 64)
         #expect(plan.count == 60)

@@ -11,10 +11,10 @@
 # Exits 1 when any launch is missing. Leaves the simulator shut down.
 set -u
 U=$1; APP=$2; WARM=${3:-8}; COLD=${4:-3}
-BID=com.yulmu.cal
+BID=com.laflabs.cal
 missing=0
 q() { xcrun simctl spawn $U log show --last 2m --style compact \
-        --predicate 'subsystem == "com.yulmu.cal" AND category == "launch"' 2>/dev/null \
+        --predicate 'subsystem == "com.laflabs.cal" AND category == "launch"' 2>/dev/null \
       | grep -o "launch-ms run=$1 .*" | tail -1; }
 run() {
   local kind=$1 token="$RANDOM$RANDOM$SECONDS" line=""; shift

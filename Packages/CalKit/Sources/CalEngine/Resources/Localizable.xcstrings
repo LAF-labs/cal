@@ -493,7 +493,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adicionar compromisso"
+            "value" : "Adicionar evento"
           }
         },
         "zh-Hans" : {
@@ -957,7 +957,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos os compromissos"
+            "value" : "Todos os eventos"
           }
         },
         "zh-Hans" : {
@@ -1073,7 +1073,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aplicar só a este compromisso, a este e aos próximos, ou à série toda?"
+            "value" : "Aplicar só a este evento, a este e aos próximos, ou à série toda?"
           }
         },
         "zh-Hans" : {
@@ -1827,7 +1827,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alterar compromisso recorrente"
+            "value" : "Alterar evento recorrente"
           }
         },
         "zh-Hans" : {
@@ -1943,7 +1943,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agora é um compromisso"
+            "value" : "Agora é um evento"
           }
         },
         "zh-Hans" : {
@@ -2697,7 +2697,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apagar compromisso recorrente"
+            "value" : "Apagar evento recorrente"
           }
         },
         "zh-Hans" : {
@@ -2755,7 +2755,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apagar compromisso"
+            "value" : "Apagar evento"
           }
         },
         "zh-Hans" : {
@@ -3335,7 +3335,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Editar compromisso"
+            "value" : "Editar evento"
           }
         },
         "zh-Hans" : {
@@ -3567,7 +3567,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compromisso"
+            "value" : "Evento"
           }
         },
         "zh-Hans" : {
@@ -5655,7 +5655,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Novo compromisso"
+            "value" : "Novo evento"
           }
         },
         "zh-Hans" : {
@@ -5713,7 +5713,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Novos compromissos começam com “%@”. Altere nos Ajustes."
+            "value" : "Novos eventos começam com “%@”. Altere nos Ajustes."
           }
         },
         "zh-Hans" : {
@@ -7801,7 +7801,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os compromissos escolhidos saem da série, e uma tarefa fica no lugar deles."
+            "value" : "Os eventos escolhidos saem da série, e uma tarefa fica no lugar deles."
           }
         },
         "zh-Hans" : {
@@ -7917,7 +7917,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este compromisso vem de um calendário somente leitura. Aqui só dá para mudar a categoria e o ícone."
+            "value" : "Este evento vem de um calendário somente leitura. Aqui só dá para mudar a categoria e o ícone."
           }
         },
         "zh-Hans" : {
@@ -7975,7 +7975,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Só este compromisso"
+            "value" : "Só este evento"
           }
         },
         "zh-Hans" : {
@@ -8555,7 +8555,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Transformar compromisso recorrente em tarefa"
+            "value" : "Transformar evento recorrente em tarefa"
           }
         },
         "zh-Hans" : {
@@ -8729,7 +8729,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar a nova repetição a partir deste compromisso ou na série toda?"
+            "value" : "Usar a nova repetição a partir deste evento ou na série toda?"
           }
         },
         "zh-Hans" : {
@@ -9251,7 +9251,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este compromisso é um convite. Aqui só dá para mudar os alertas, a categoria e o ícone."
+            "value" : "Este evento é um convite. Aqui só dá para mudar os alertas, a categoria e o ícone."
           }
         },
         "zh-Hans" : {

@@ -40,7 +40,7 @@ AUFGABEN, DIE MITHALTEN
 Wische eine Aufgabe auf morgen oder ganz durch, um sie abzuhaken. Überfälliges wartet oben in Heute, bis du es erledigst. „Irgendwann"-Aufgaben dürfen ohne Datum bleiben.
 
 WIEDERHOLUNGEN UND ERINNERUNGEN
-Täglich, werktags, wöchentlich, alle zwei Wochen oder monatlich – mit Ende, wenn du willst. Erinnerungen für Termine und Aufgaben, dazu eine optionale Morgenübersicht. Nach Mitteilungen fragt Cal erst, wenn du die erste Erinnerung anlegst.
+Täglich, werktags, wöchentlich, alle zwei Wochen oder monatlich – mit Ende, wenn du willst. Erinnerungen für Termine und Aufgaben, dazu jeden Morgen eine kurze Morgenübersicht. Nach Mitteilungen fragt Cal erst, wenn du die erste Erinnerung anlegst.
 
 ALLE DEINE KALENDER
 Schalte den Kalenderzugriff ein, um Termine aus den Kalendern auf deinem iPhone (iCloud, Google, Exchange und mehr) neben deinen Plänen zu sehen und direkt zu bearbeiten. Ganz optional.

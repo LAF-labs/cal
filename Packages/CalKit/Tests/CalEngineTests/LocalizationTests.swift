@@ -80,28 +80,36 @@ struct LocalizationTests {
             #expect(value("count(\(n), task)").contains("\(n)"), "\(identifier) count(\(n), task)")
         }
         for day in [-8, -1, 0, 1, 2, 5, 8] {
-            let both = value("schedule.plain(\(day), e3, t2)")
-            #expect(both.contains("3") && both.contains("2"), "\(identifier) schedule(\(day)): \(both)")
-            #expect(value("schedule.plain(\(day), e12, t0)").contains("12"), "\(identifier) schedule(\(day), 12 events)")
-            #expect(!value("schedule.plain(\(day), e0, t0)").isEmpty, "\(identifier) schedule(\(day)) empty")
+            #expect(value("schedule.plain(\(day), e3)").contains("3"), "\(identifier) schedule(\(day), 3 events)")
+            #expect(value("schedule.plain(\(day), e12)").contains("12"), "\(identifier) schedule(\(day), 12 events)")
+            #expect(!value("schedule.plain(\(day), e0)").isEmpty, "\(identifier) schedule(\(day)) empty")
         }
-        for word in WeatherWord.allCases {
-            for day in [-1, 0, 1, 2, 3, 9] {
-                #expect(!value("weather(\(word), \(day))").isEmpty, "\(identifier) weather(\(word), \(day))")
+        for kind in MockDay.allCases {
+            for day in [0, 1, 2, 5] {
+                #expect(!value("weather.full(\(kind), \(day), 9h)").isEmpty, "\(identifier) weather.full(\(kind), \(day))")
+                #expect(!value("weather.short(\(kind), \(day), 9h)").isEmpty, "\(identifier) weather.short(\(kind), \(day))")
             }
         }
         #expect(value("movedToToday(4)").contains("4"))
         #expect(value("L.repeatTimes(5)").contains("5"))
     }
 
+    /// Korean must differ from English everywhere. The other 8 hold English placeholders for the new
+    /// weather and events lines (2026-12-14) until l10n translates them: a known issue until then.
     @Test("Headlines differ per language")
     func headlinesAreTranslated() {
         let english = CopySnapshotTests.dump(Locale(identifier: "en_US"))
-        for identifier in Self.otherLocales {
+        func same(_ identifier: String) -> [String] {
             let dump = CopySnapshotTests.dump(Locale(identifier: identifier))
-            let same = zip(english.components(separatedBy: "\n"), dump.components(separatedBy: "\n"))
-                .filter { $0 == $1 && ($0.hasPrefix("schedule.plain") || $0.hasPrefix("weather(") || $0.hasPrefix("dayLine")) }
-            #expect(same.isEmpty, "\(identifier): \(same.prefix(3).map(\.0))")
+            return zip(english.components(separatedBy: "\n"), dump.components(separatedBy: "\n"))
+                .filter { $0 == $1 && ($0.hasPrefix("schedule.plain") || $0.hasPrefix("weather.") || $0.hasPrefix("events(")
+                    || $0.hasPrefix("dayLine")) }
+                .map(\.0)
+        }
+        #expect(same("ko_KR").isEmpty, "ko_KR: \(same("ko_KR").prefix(3))")
+        for identifier in Self.otherLocales {
+            let lines = same(identifier)
+            #expect(lines.isEmpty, "\(identifier): \(lines.prefix(3))")
         }
     }
 }

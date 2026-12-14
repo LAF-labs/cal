@@ -9,12 +9,15 @@ DevTools protocol in `render.mjs`; no npm packages, no PIL).
 | `locales.py` | Store locale → `-AppleLanguages` / `-AppleLocale` (region sets week start, date and time formats) and the editor labels the UI test taps, read from the String Catalogs. One table for capture and frames. |
 | `frames.py` | Marketing frames: caption (from the listing file) + the capture as a rounded screen card. Output `docs/appstore/screenshots/framed/<locale>/<size>in/NN-<screen>.png`, exact size, no alpha. |
 | `make.sh` | One command: check listings → (optional `--capture`) → frames. `--locales all` frames every listing. |
+| `release.sh` | **The whole product page**: check → capture every store locale → frames (`--strict`: no English fallback) → `export_metadata.py --stage-shots`. Default sizes `"6.9 6.3"`. Uploads nothing. |
+| `export_metadata.py` | Listings → fastlane `deliver` files: `docs/appstore/metadata/<asc-locale>/*.txt`, copyright/categories, review notes, `docs/appstore/deliver/{app_rating_config,app_privacy_details}.json`; `--stage-shots` copies framed PNGs to `docs/appstore/screenshots/upload/<asc-locale>/`. `--privacy coarse-location` for the over-disclosure option; `--not-first-version` adds What's New. |
+| `upload.sh` | For the owner, signed in: dry run (HTML preview), `--go` uploads metadata + screenshots + age rating, `--privacy` uploads App Privacy. Never run by an agent. |
 | `listings.py` / `check_listings.py` | Parse / check `docs/appstore/listings/<locale>.md` (name, subtitle ≤ 30, promo ≤ 170, keywords ≤ 100 bytes, no keyword repeating the name/subtitle, 6 captions). |
 | `render.mjs` | HTML/SVG → PNG (or a JS measurement with `"eval"`) for a list of jobs, one Chrome. |
 | `canvas_pages.py` | Writes the canvas pages "앱 아이콘 후보", "스토어 문구", "스토어 스크린샷 시안". |
 | `canvas-blobs.json` | `/_blob` urls of the images uploaded to the canvas. |
 
-Icons live in `tools/icon/icons.py` (same renderer).
+Icons live in `tools/icon/icons.py` (same renderer); `tools/icon/export.py` writes every candidate export-ready (Xcode `AppIcon.appiconset`, App Store 1024, all classic sizes) to `docs/appstore/icon-candidates/v2/export/`; `tools/icon/use.sh <n>` drops the pick into the app. App Preview plan: `docs/appstore/app-preview-plan.md`.
 
 ## Common runs
 

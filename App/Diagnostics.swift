@@ -5,12 +5,12 @@ import UIKit
 
 /// On-device diagnostics, no third parties: MetricKit payloads (crashes, hangs, launch, hitches,
 /// CPU/disk exceptions, daily metrics) saved as JSON in Application Support, plus this run's
-/// `com.yulmu.cal` log. Settings › About › Diagnostics exports one text file the owner can share.
+/// `com.laflabs.cal` log. Settings › About › Diagnostics exports one text file the owner can share.
 ///
 /// Nothing leaves the device unless the user shares the file.
 nonisolated final class Diagnostics: NSObject, MXMetricManagerSubscriber, Sendable {
     static let shared = Diagnostics()
-    static let subsystem = "com.yulmu.cal"
+    static let subsystem = "com.laflabs.cal"
 
     /// Log categories used across the app (CalData uses the same subsystem and names).
     enum Category: String, CaseIterable {

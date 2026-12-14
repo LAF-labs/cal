@@ -33,7 +33,7 @@ Store words in *italics* are marketing-only (name, subtitle, keywords) and need 
 | Today screen/tab | Today | 오늘 | 今日 | 今天 | 今天 | Hoy | Aujourd'hui | Heute | Hoje | Oggi |
 | Calendar screen/tab | Calendar | 캘린더 | カレンダー | 日历 | 行事曆 | Calendario | Calendrier | Kalender | Calendário | Calendario |
 | Tasks screen/tab, a to-do | to-do (tab: Tasks) | 할 일 | タスク (*ToDoリスト* store name only) | 待办 | 待辦 | Pendientes (es-ES prose may say tareas) | tâches | Aufgaben (*To-dos* subtitle only) | tarefas | attività · cose da fare |
-| Event | event (en-GB: appointment) | 일정 | 予定 | 日程 | 行程 | evento / cita | événement (*rendez-vous* keyword only) | Termin | compromisso | impegno |
+| Event | event (en-GB: appointment) | 일정 | 予定 | 日程 | 行程 | evento / cita | événement (*rendez-vous* keyword only) | Termin | evento (*compromissos* store prose and keyword only) | impegno |
 | Someday (no date) | Someday | 언젠가 | いつか | 以后再说 | 之後再說 | algún día | un jour | irgendwann | algum dia | prima o poi |
 | Category | category | 카테고리 | カテゴリー | 分类 | 分類 | categoría | catégorie | Kategorie | categoria | categoria |
 | Icon | icon | 아이콘 | アイコン | 图标 | 圖示 | ícono (both) | icône | Symbol | ícone | icona |

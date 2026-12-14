@@ -36,7 +36,7 @@ COSE DA FARE SEMPRE IN PARI
 Scorri un'attività per spostarla a domani, o fino in fondo per completarla. Quelle in ritardo ti aspettano in cima a Oggi finché non le sistemi. Le idee "prima o poi" possono restare senza data.
 
 RIPETIZIONI E PROMEMORIA
-Ogni giorno, nei giorni feriali, ogni settimana, ogni due settimane o ogni mese, con una fine se vuoi. Avvisi per impegni e attività, e un riepilogo mattutino facoltativo. Cal chiede il permesso per le notifiche solo quando aggiungi il primo avviso.
+Ogni giorno, nei giorni feriali, ogni settimana, ogni due settimane o ogni mese, con una fine se vuoi. Avvisi per impegni e attività, e un riepilogo mattutino della giornata. Cal chiede il permesso per le notifiche solo quando aggiungi il primo avviso.
 
 TUTTI I TUOI CALENDARI
 Attiva l'accesso al calendario per vedere accanto ai tuoi piani gli eventi dei calendari già presenti sull'iPhone (iCloud, Google, Exchange e altri) e modificarli lì. È facoltativo.

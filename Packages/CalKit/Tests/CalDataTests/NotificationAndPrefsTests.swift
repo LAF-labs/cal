@@ -5,12 +5,13 @@ import CalCore
 
 @Suite("Notification planning")
 struct NotificationPlannerTests {
-    func plan(events: [CalEvent] = [], tasks: [CalTask] = [], prefs: Prefs = Prefs(name: "Noor", morningSummary: false)) -> [PlannedAlert] {
+    /// The plan; summaries (always planned) are left out unless `summaries`.
+    func plan(events: [CalEvent] = [], tasks: [CalTask] = [], prefs: Prefs = Prefs(name: "Noor"), summaries: Bool = false) -> [PlannedAlert] {
         NotificationPlanner.plan(
             events: events, tasks: tasks, now: clock.now(), clock: clock, prefs: prefs,
             eventsOn: { d in events.filter { cal.isDate($0.start, inSameDayAs: d) } },
             tasksOn: { d in tasks.filter { $0.dueDay.map { cal.isDate($0, inSameDayAs: d) } ?? false } }
-        )
+        ).filter { summaries || $0.kind != .summary }
     }
 
     @Test func eventAlertsFromOffsets() {
@@ -34,13 +35,20 @@ struct NotificationPlannerTests {
 
     @Test func morningSummaryForUpcomingDays() {
         let standup = CalEvent(title: "Standup", start: at(24, 9), end: at(24, 9, 15), categoryID: "work")
-        let alerts = plan(events: [standup], prefs: Prefs(name: "Noor Haddad", morningSummary: true))
+        // Always on, and no name in the title (like the Today headline), even with a name saved.
+        let alerts = plan(events: [standup], prefs: Prefs(name: "Noor Haddad"), summaries: true)
         let summaries = alerts.filter { $0.kind == .summary }
         // Today's 7:30 has passed (now is 9:28); the next 6 days remain.
         #expect(summaries.count == 6)
         #expect(summaries.first?.fireDate == at(24, 7, 30))
-        #expect(summaries.first?.title == "Good morning, Noor.")
+        #expect(summaries.first?.title == "Good morning.")
         #expect(summaries.first?.body == "1 event today. First up: Standup at 9:00.")
+    }
+
+    @Test func notificationsOffPlansNothing() {
+        let lunch = CalEvent(title: "Lunch", start: at(23, 12), end: at(23, 13), categoryID: "personal", alertOffsets: [0])
+        #expect(!plan(events: [lunch], summaries: true).isEmpty)
+        #expect(plan(events: [lunch], prefs: Prefs(name: "Noor", notifications: false), summaries: true).isEmpty)
     }
 
     @Test func summaryBodyKorean() {
@@ -56,9 +64,10 @@ struct NotificationPlannerTests {
         let many = (0..<100).map { i in
             CalEvent(title: "E\(i)", start: at(24, 9).addingTimeInterval(Double(i) * 600), end: at(24, 9).addingTimeInterval(Double(i) * 600 + 300), categoryID: "work", alertOffsets: [0])
         }
-        let alerts = plan(events: many)
+        let alerts = plan(events: many, summaries: true)
         #expect(alerts.count == 60)
-        #expect(alerts.first?.title == "E0")
+        #expect(alerts.first { $0.kind == .event }?.title == "E0")
+        #expect(alerts.contains { $0.kind == .summary })   // the next summary is kept within the cap
     }
 }
 
@@ -100,12 +109,12 @@ struct PrefsPersistenceTests {
 
     @Test func freshInstallTakesCloudValues() {
         let kvs = FakeKVS()
+        // An old build's summary key is ignored (the summary is always on now).
         kvs.values = ["prefs.name": "Noor", "prefs.defaultAlert": "none", "prefs.morningSummary": NSNumber(value: false)]
         let store = PrefsStore()
         PrefsPersistence(store: store, defaults: defaults(), cloud: kvs).start()
         #expect(store.prefs.name == "Noor")
         #expect(store.prefs.defaultAlert == nil)
-        #expect(store.prefs.morningSummary == false)
     }
 
     @Test func syncStateLabels() {
@@ -152,7 +161,7 @@ struct AppearancePrefsTests {
         let prefs = try JSONDecoder().decode(Prefs.self, from: Data(old.utf8))
         #expect(prefs.name == "Noor" && prefs.weekStart == 2 && prefs.hour24 == nil)
         #expect(prefs.defaultLength == 1800 && prefs.defaultAlert == nil)
-        #expect(!prefs.morningSummary && !prefs.haptics)
+        #expect(!prefs.haptics)
         #expect(prefs.appearance == .system)
 
         var p = Prefs.preview

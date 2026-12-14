@@ -51,7 +51,7 @@ tools/ci.sh --keep-logs     # move the previous logs to .build/ci-<stamp>/ inste
 - **MetricKit.** `MXMetricManagerSubscriber` starts after the first frame, off the main thread.
   - Daily metric payloads and diagnostic payloads (crash, hang, CPU and disk exceptions, app launch, hitches) are saved as JSON in `Application Support/Diagnostics/`.
   - The newest 40 are kept. Past diagnostics (such as the crash that ended the last run) are picked up at launch.
-- **Logging.** `os.Logger`, subsystem `com.yulmu.cal`, categories `launch`, `sync`, `eventkit`, `notifications`, `diagnostics`. Privacy-safe: counts and durations only, never titles, names or ids.
+- **Logging.** `os.Logger`, subsystem `com.laflabs.cal`, categories `launch`, `sync`, `eventkit`, `notifications`, `diagnostics`. Privacy-safe: counts and durations only, never titles, names or ids.
 - **Signposts.** `OSSignposter`, same subsystem and categories, visible in Instruments › os_signpost.
   - The App does `launch` (init → first frame with data) and `dataOpen` (`CalDataStack.make`).
   - CalData adds `storeOpen`, `reload` (sync), `ekRefresh` (eventkit) and `reschedule` (notifications); requested from data-settings.
@@ -59,4 +59,4 @@ tools/ci.sh --keep-logs     # move the previous logs to .build/ci-<stamp>/ inste
   - Always visible in Debug builds.
   - In Release, long-press the version line at the bottom of Settings for 1.2 s.
   - Nothing is sent anywhere unless the user shares the file.
-- **Privacy.** No data leaves the device and nothing personal is collected, so the App Privacy answer ("Data Not Collected") is unchanged. MetricKit data is Apple's on-device aggregate, which the app only reads.
+- **Privacy.** No data leaves the device and nothing personal is collected, so MetricKit adds nothing to the App Privacy answer (which lists only Coarse Location for the weather, `docs/appstore/app-review-answers.md` §1). MetricKit data is Apple's on-device aggregate, which the app only reads.

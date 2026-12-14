@@ -1,6 +1,6 @@
 #!/bin/zsh
 # tools/canvas/ko-shots/run.sh <dark|light> <out_dir> [testName]
-# Drives the INSTALLED Cal app (com.yulmu.cal, Debug, -useSampleData) on the simulator in $UDID and writes
+# Drives the INSTALLED Cal app (com.laflabs.cal, Debug, -useSampleData) on the simulator in $UDID and writes
 # the 26 canvas captures to <out_dir>. See tools/canvas/README.md "2026-12-14 recapture".
 set -u
 HERE=${0:A:h}

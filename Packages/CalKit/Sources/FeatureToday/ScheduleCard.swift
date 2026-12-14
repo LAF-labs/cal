@@ -185,7 +185,7 @@ struct TimelineTextLayout: Layout {
     }
 }
 
-/// An event's title and time (and the Do not disturb chip) on the timeline (`TodayEventText`).
+/// An event's title and time on the timeline (`TodayEventText`).
 struct EventText: View {
     let item: TimelineLayout.Item
     let nowMinute: Double

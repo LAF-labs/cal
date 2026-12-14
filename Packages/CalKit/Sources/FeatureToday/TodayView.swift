@@ -100,6 +100,7 @@ private struct WeatherRefreshKey: Equatable {
     var hour: Int
     var active: Bool
     var onboarded: Bool
+    var showWeather: Bool
 }
 
 /// Global bottom edge of the "Show more" button.
@@ -148,6 +149,15 @@ struct TodayContent: View {
                     .padding(.top, -4)
             }
 
+            if screen.asksForLocation {
+                LocationPromptButton(copy: copy) {
+                    guard let weather else { return }
+                    Task { await weather.requestLocation(now: clock.now(), clock: clock) }
+                }
+                .padding(.top, 16)
+                .transition(.opacity)
+            }
+
             WeekStrip(days: screen.week, copy: copy, colorFor: color, onSelect: { day in
                 if withAnimation(TodayMotion.ease, { model.tapDay(day, today: today, calendar: clock.calendar) }) == .openInCalendar {
                     showDay(day)
@@ -188,15 +198,17 @@ struct TodayContent: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .animation(TodayMotion.toggle, value: screen.headline.openTasks.map(\.id))
+        .animation(TodayMotion.ease, value: screen.asksForLocation)
         .onAppear { model.startSession(day: today, now: now, calendar: clock.calendar) }
         .onChange(of: today) { model.startSession(day: today, now: now, calendar: clock.calendar) }
         // Background refresh, never before the first frame: on appear, each hour, on return to the
         // app. `TodayWeather` decides whether a fetch is due (new day, older than an hour).
-        // Not while onboarding is up: the first fetch asks for location, and onboarding promises
-        // nothing is asked up front. No account in the environment (previews, tests) counts as done.
+        // A fetch never asks for location (only the "See weather here" button does); not while
+        // onboarding is up either. No account in the environment (previews, tests) counts as done.
         .task(id: WeatherRefreshKey(hour: Int(now.timeIntervalSince1970 / 3600), active: scenePhase == .active,
-                                    onboarded: account?.hasOnboarded ?? true)) {
-            guard let weather, scenePhase == .active, account?.hasOnboarded ?? true else { return }
+                                    onboarded: account?.hasOnboarded ?? true, showWeather: prefsStore.prefs.showWeather)) {
+            guard let weather, scenePhase == .active, account?.hasOnboarded ?? true,
+                  prefsStore.prefs.showWeather else { return }
             // Out of the launch window: the saved forecast (or the schedule line) shows meanwhile.
             try? await Task.sleep(for: .seconds(1))
             guard !Task.isCancelled else { return }
@@ -246,4 +258,37 @@ struct TodayContent: View {
         .environment(\.todayWeather, TodayWeather(source: FixedForecastSource.sampleWeek(from: Clock.preview.today, clock: .preview)))
         .toastHost()
         .preferredColorScheme(.light)
+}
+
+/// The one-time "See weather here" button under the headline (canvas board 13): the only place,
+/// with Settings › Weather, that asks for location. Gone once the prompt is answered.
+struct LocationPromptButton: View {
+    let copy: TodayCopy
+    let action: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Button(action: action) {
+                HStack(spacing: 8) {
+                    Image(systemName: "location.fill")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(CalColor.blue)
+                    Text(copy.seeWeatherHere)
+                        .calFont(.bodyStrong)
+                        .foregroundStyle(CalColor.text)
+                }
+                .padding(.horizontal, 16)
+                .frame(minHeight: 44)
+                .background(Capsule().fill(CalColor.bg3))
+                .overlay(Capsule().strokeBorder(CalColor.cardEdge))
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("today.seeWeather")
+            Text(copy.seeWeatherNote)
+                .calFont(.meta)
+                .foregroundStyle(CalColor.text3)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
 }

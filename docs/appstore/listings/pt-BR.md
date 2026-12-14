@@ -36,7 +36,7 @@ TAREFAS EM DIA
 Deslize uma tarefa para amanhã, ou até o fim para concluir. O que ficou atrasado espera no topo de Hoje até você resolver. Ideias para "algum dia" podem ficar sem data.
 
 REPETIÇÕES E LEMBRETES
-Todo dia, dias úteis, toda semana, a cada duas semanas ou todo mês, com data para terminar se quiser. Alertas para compromissos e tarefas, e um «Resumo da manhã» opcional. O Cal só pede permissão de notificações quando você cria o primeiro alerta.
+Todo dia, dias úteis, toda semana, a cada duas semanas ou todo mês, com data para terminar se quiser. Alertas para eventos e tarefas, e um «Resumo da manhã» com o seu dia. O Cal só pede permissão de notificações quando você cria o primeiro alerta.
 
 TODOS OS SEUS CALENDÁRIOS
 Ative o acesso ao calendário para ver, junto com seus planos, os eventos dos calendários que já estão no seu iPhone (iCloud, Google, Exchange e outros) e editá-los ali mesmo. É opcional.
@@ -64,7 +64,7 @@ Olá! Esta é a primeira versão do Cal. Conta pra gente o que você achou.
 ## Screenshot captions
 | # | Screen | Headline | Line 2 |
 |---|---|---|---|
-| 1 | today | Seu dia inteiro, / num relance | Compromissos, tarefas e clima numa tela só |
+| 1 | today | Seu dia inteiro, / num relance | Eventos, tarefas e clima numa tela só |
 | 2 | calendar | Agenda e tarefas, / juntas | Um mês que você lê num segundo |
 | 3 | tasks | Tarefas em dia | Hoje, amanhã ou algum dia |
 | 4 | editor | Um plano em segundos | Digite o título, o Cal faz o resto |

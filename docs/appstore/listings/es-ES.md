@@ -36,7 +36,7 @@ TAREAS AL DÍA
 Desliza una tarea para dejarla para mañana, o hasta el final para darla por hecha. Las atrasadas te esperan arriba en Hoy hasta que las resuelvas. Las de "algún día" pueden quedarse sin fecha.
 
 REPETICIONES Y AVISOS
-Diaria, laborables, semanal, quincenal o mensual, con final si quieres. Avisos para citas y tareas, y un «Resumen de la mañana» opcional. Cal solo pide permiso de notificaciones cuando añades tu primer aviso.
+Diaria, laborables, semanal, quincenal o mensual, con final si quieres. Avisos para citas y tareas, y un «Resumen de la mañana» con tu día. Cal solo pide permiso de notificaciones cuando añades tu primer aviso.
 
 TODOS TUS CALENDARIOS
 Activa el acceso al calendario para ver, junto a tus planes, las citas de los calendarios que ya tienes en el iPhone (iCloud, Google, Exchange…) y editarlas ahí mismo. Es opcional.

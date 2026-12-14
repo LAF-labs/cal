@@ -1037,19 +1037,19 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld compromissos"
+                  "value" : "%lld eventos"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld compromisso"
+                  "value" : "%lld evento"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld compromissos"
+                  "value" : "%lld eventos"
                 }
               }
             }

@@ -8,6 +8,7 @@ with the `proposal` page first, `launch.page = "proposal"`, and the spec's board
 (every other entry kept). Board kinds:
   pair   – caption + "이전 | 이후" phone images (924 × H)
   single – caption + one phone image (482 × H)
+  row    – caption + any number of labelled phone images side by side
   text   – heading + numbered items or free lines (w × h from the spec)
 Images are "/_blob/<id>" urls (ids in proposal-blobs.json / ko-blobs.json).
 """
@@ -150,6 +151,17 @@ def board_html(b):
             body += phone(b["after_label"], b["after"], b["head"] + " · 이후")
         else:
             body += phone(b["after_label"], b["after"], b["head"])
+        body += '</div>\n</div>\n'
+        return w, h, body
+    if kind == "row":
+        n = len(b["phones"])
+        w = 80 + n * PHONE_W + (n - 1) * 40
+        h = b.get("h", H)
+        body = f'<div style="width: {w}px; height: {h}px; box-sizing: border-box; padding: 40px; display: flex; flex-direction: column; gap: 28px; background: #0A0A0B; {FONT}">\n'
+        body += '<div>\n' + caption(b) + '</div>\n'
+        body += '<div style="display: flex; gap: 40px">\n'
+        for label, src in b["phones"]:
+            body += phone(label, src, b["head"] + " · " + label)
         body += '</div>\n</div>\n'
         return w, h, body
     if kind == "weather":

@@ -1,0 +1,1 @@
+planificador,organizador,recordatorio,citas,horario,pendientes,semanal,mensual,rutina,diario,todo

@@ -5,7 +5,7 @@ import XCTest
 /// `SHOT_L10N=ja:ja_JP,de:de_DE,…` (language:locale pairs), files `<lang>-<n>-<screen>.png`.
 final class L10nShots: ShotBase {
     func launch(language: String, locale: String) {
-        let app = XCUIApplication(bundleIdentifier: "com.yulmu.cal")
+        let app = XCUIApplication(bundleIdentifier: "com.laflabs.cal")
         app.launchArguments = ["-useSampleData", "-uiAppearance", appearance,
                                "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
                                "-screenshotNow", env["SHOT_NOW"] ?? "2026-12-08T15:20"]

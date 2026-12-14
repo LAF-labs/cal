@@ -41,8 +41,6 @@ public enum CalColor {
     /// The accent as a fill under an ink glyph: + button, ✓ save, switches, selected dots.
     /// Dark #F5D36C · light #F5C844 (a touch richer so it holds on white).
     public static let sunFill = Color(light: 0xF5C844, dark: 0xF5D36C)
-    /// Today's soft light in the top-left corner (`ScreenBackground(glow:)`).
-    public static let sunGlow = Color(light: Color(hex: 0xF5C844, opacity: 0.22), dark: Color(hex: 0xF5D36C, opacity: 0.12))
 
     public static let blue = Color(light: 0x3B73DB, dark: 0x80ABF7)
     public static let coral = Color(light: 0xCF4E37, dark: 0xF3937F)

@@ -113,5 +113,7 @@ struct LaunchOptionTests {
     @Test func captureOptionsAreOffWithoutArguments() {
         #expect(!LaunchOptions.usesSampleData)
         #expect(LaunchOptions.screenshotNow == nil)
+        #expect(LaunchOptions.emptyDays.isEmpty)
+        #expect(LaunchOptions.mockLocation == nil)
     }
 }

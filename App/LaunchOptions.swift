@@ -16,11 +16,20 @@ enum LaunchOptions {
     /// `-mockWeather clear,cold,rain,cloudy,snow,hot,clear` (one word per day from today) or `none`
     /// (no forecast: the schedule line). With `-useSampleData` only; default = the sample week.
     static let mockWeather = UserDefaults.standard.string(forKey: "mockWeather")
+    /// `-mockLocation notAsked|denied`: the sample forecast's location permission (default allowed);
+    /// `notAsked` shows Today's "See weather here" button, which then grants it.
+    static let mockLocation = UserDefaults.standard.string(forKey: "mockLocation")
+    /// `-emptyDays 0,1`: with `-useSampleData`, no sample events on these days (offsets from today),
+    /// for captures of a free day's headline.
+    static let emptyDays: Set<Int> = Set((UserDefaults.standard.string(forKey: "emptyDays") ?? "")
+        .split(separator: ",").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) })
     #else
     static let usesSampleData = false
     static let appearanceOverride: Appearance? = nil
     static let screenshotNow: String? = nil
     static let mockWeather: String? = nil
+    static let mockLocation: String? = nil
+    static let emptyDays: Set<Int> = []
     #endif
 
     /// The appearance the window uses: the run's override, else the saved Settings › Appearance.

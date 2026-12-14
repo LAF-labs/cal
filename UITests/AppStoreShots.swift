@@ -105,6 +105,48 @@ final class AppStoreShots: XCTestCase {
         RunLoop.current.run(until: Date().addingTimeInterval(seconds))
     }
 
+    /// Home-screen icon check (tools/icon): sets the Home Screen icon style named by SHOT_ICON_STYLE through
+    /// SpringBoard's Customize sheet and saves a home-screen shot. Skipped unless SHOT_ICON_STYLE is set.
+    func testHomeIconStyle() throws {
+        guard let style = env["SHOT_ICON_STYLE"] else { throw XCTSkip("SHOT_ICON_STYLE not set") }
+        // iOS 26+ Customize sheet: 기본 / 다크 / 투명 / 틴트 (Default / Dark / Clear / Tinted).
+        let names: [String: [String]] = ["light": ["기본", "Default"], "dark": ["다크", "Dark"],
+                                         "tinted": ["틴트", "Tinted"], "clear": ["투명", "Clear"]]
+        let sb = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        XCUIDevice.shared.press(.home)
+        sleep(1)
+        func dump(_ step: String) {
+            let dir = URL(fileURLWithPath: env["SHOT_DIR"]!, isDirectory: true)
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            try? sb.debugDescription.write(to: dir.appendingPathComponent("tree-\(step).txt"), atomically: true, encoding: .utf8)
+        }
+        func tapAny(_ labels: [String], _ step: String) -> Bool {
+            for l in labels {
+                for q in [sb.buttons[l], sb.staticTexts[l], sb.otherElements[l]] where q.waitForExistence(timeout: 2) {
+                    q.tap(); sleep(1); return true
+                }
+            }
+            dump(step); return false
+        }
+        sb.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.62)).press(forDuration: 1.6)
+        sleep(1)
+        guard tapAny(["편집", "Edit"], "1-edit") else { XCTFail("no Edit button"); return }
+        guard tapAny(["사용자화", "Customize"], "2-customize") else { XCTFail("no Customize"); return }
+        guard tapAny(names[style] ?? [style], "3-style") else { XCTFail("no style \(style)"); return }
+        if style == "tinted" { _ = tapAny(["배경화면 색상 사용", "Use Wallpaper Color"], "3b-tint") }   // a visible tint
+        sleep(2)
+        dump("4-after")
+        sb.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
+        sleep(1)
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        for _ in 0..<5 where !(sb.icons["Cal"].exists && sb.icons["Cal"].isHittable) {
+            sb.swipeLeft(); sleep(1)
+        }
+        sleep(1)
+        try shot("home-\(style)")
+    }
+
     private func shot(_ name: String) throws {
         let dir = URL(fileURLWithPath: env["SHOT_DIR"]!, isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)

@@ -7,7 +7,23 @@ build adds a network call, an SDK or a new permission, redo the App Privacy sect
 
 ## 1. App Privacy (App Store Connect › App Privacy)
 
-**Answer: "No, we do not collect data from this app."** → the product page shows **Data Not Collected**.
+**Answer (owner's call, 2026-12-14): "Yes, we collect data" → one type only: Location › Coarse Location.**
+
+| Question | Answer |
+|---|---|
+| Data type | **Location › Coarse Location** (approximate location for the weather) |
+| Purpose | **App Functionality** only (the day's weather in Today's headline) |
+| Linked to the user's identity? | **No** |
+| Used for tracking? | **No** |
+
+In words: **coarse location, used only for the weather, not stored and not linked to identity.** Cal asks
+for it only from Today's one-time "See weather here" button or Settings › Weather › Allow now (never on
+launch); it's rounded to ~1 km and sent only to Apple WeatherKit; Cal never stores it (only the forecast is
+cached). Every other data type: not collected. The product page then shows **Data Not Linked to You:
+Location**. `App/PrivacyInfo.xcprivacy` declares the same (`NSPrivacyCollectedDataTypeCoarseLocation`,
+linked false, tracking false, App Functionality).
+
+The rest of this section explains why nothing else counts as collection.
 
 Apple's definition: data is *collected* when it is transmitted off the device in a way that lets the
 developer and/or a third party access it for longer than needed to service the request in real time.
@@ -16,15 +32,16 @@ none of it counts as collection:
 
 | Data | Where it lives | Developer can access? | Collected? |
 |---|---|---|---|
-| Events, tasks, categories | SwiftData on device; synced through the user's **private** CloudKit database (`iCloud.com.yulmu.cal`) | No — the private database belongs to the user's Apple Account; the developer can't read it | No |
+| Events, tasks, categories | SwiftData on device; synced through the user's **private** CloudKit database (`iCloud.com.laflabs.cal`) | No — the private database belongs to the user's Apple Account; the developer can't read it | No |
 | Preferences, the name typed at onboarding | UserDefaults on device + the user's iCloud key-value store | No | No |
 | Other calendars (EventKit) | Read and written on device through EventKit; changes sync through whichever account owns that calendar | No | No |
 | Sign in with Apple | Stable user identifier kept in the device Keychain (this device only); first name, if shared, used only for the greeting. Email is not requested (`requestedScopes = [.fullName]`) | No — nothing is sent anywhere | No |
 | Alerts | Local notifications scheduled on device | — | No |
-| Location (Today's weather, added 2026-12-14) | When-In-Use, approximate by default (`NSLocationDefaultAccuracyReduced`). One fix while Today is open, rounded to 0.01° (~1 km) and sent only to Apple's **WeatherKit** to get the daily forecast. The coordinates are never stored; only the forecast (no location) is cached in UserDefaults | No — no developer server; WeatherKit is an Apple framework | No (see below) |
+| Location (Today's weather, added 2026-12-14) | When-In-Use, approximate by default (`NSLocationDefaultAccuracyReduced`), asked only from the Today button or Settings › Weather. One fix while Today is open, rounded to 0.01° (~1 km) and sent only to Apple's **WeatherKit** to get the daily forecast. The coordinates are never stored; only the forecast (no location) is cached in UserDefaults | No — no developer server; WeatherKit is an Apple framework | Declared as **Coarse Location** (conservative; see below) |
 | Crash logs | Only Apple's own opt-in diagnostics (shared with developers by the user's choice, through Apple) — not something the app collects | — | Not declared (Apple's guidance) |
 
-**Location and WeatherKit — why it stays "Data Not Collected"** (researched 2026-12-14):
+**Location and WeatherKit — strictly not "collected", declared anyway** (researched 2026-12-14; the owner
+chose to declare it):
 - Apple's App Privacy page defines *collect* as transmitting data off the device so that **you and/or your
   third-party partners** can access it longer than needed to service the request in real time
   (https://developer.apple.com/app-store/app-privacy-details/). Cal has no server, and "third-party
@@ -34,17 +51,18 @@ none of it counts as collection:
   frameworks (Cal collects nothing back).
 - WeatherKit's own statement (https://developer.apple.com/weatherkit/get-started/): location is used
   "only to provide weather forecasts" and is "never tracked between requests".
-- So: App Privacy stays **"No, we do not collect data"**, and `NSPrivacyCollectedDataTypes` stays empty.
-- Conservative alternative, only if the owner prefers to over-disclose: Location › **Coarse Location**,
-  purpose **App Functionality**, **not linked** to the user, **not used for tracking**. Then add the
-  same entry to `PrivacyInfo.xcprivacy` (`NSPrivacyCollectedDataTypeCoarseLocation`, linked false,
-  tracking false, purpose `NSPrivacyCollectedDataTypePurposeAppFunctionality`).
-- The privacy policy page (`site/privacy/`) must mention this use of location before submission.
+- So "Data Not Collected" would be defensible, but the owner chose to over-disclose (2026-12-14):
+  Location › **Coarse Location**, purpose **App Functionality**, **not linked** to the user, **not used
+  for tracking**; the same entry is in `PrivacyInfo.xcprivacy` (`NSPrivacyCollectedDataTypeCoarseLocation`,
+  linked false, tracking false, purpose `NSPrivacyCollectedDataTypePurposeAppFunctionality`).
+- The privacy policy page (`site/privacy/`, EN + KO) says this: approximate location, only for the weather,
+  rounded to ~1 km, sent only to WeatherKit, never stored, not linked to identity (done 2026-12-14).
 
 **Tracking**: none. `NSPrivacyTracking = false`, no tracking domains, no IDFA, no App Tracking
 Transparency prompt.
 
-**Privacy manifest** (`App/PrivacyInfo.xcprivacy`): no collected data types; one required-reason API:
+**Privacy manifest** (`App/PrivacyInfo.xcprivacy`): one collected data type (Coarse Location, not linked,
+not tracking, App Functionality); one required-reason API:
 `NSPrivacyAccessedAPICategoryUserDefaults` with reason **CA92.1** (read/write data only accessible to the
 app itself). The scan found no file-timestamp, system-boot-time, disk-space or active-keyboard APIs.
 `FileManager.ubiquityIdentityToken`, Keychain (`SecItem*`), `NSUbiquitousKeyValueStore`, EventKit,
@@ -52,7 +70,7 @@ UserNotifications and AuthenticationServices are not required-reason APIs. CoreL
 (2026-12-14) are not required-reason APIs either; the forecast cache uses UserDefaults (CA92.1, already
 declared).
 
-**Privacy Policy URL**: `https://<GITHUB_USER>.github.io/cal/privacy/` (`site/privacy/index.html` on GitHub Pages).
+**Privacy Policy URL**: `https://laf-labs.github.io/cal/privacy/` (`site/privacy/index.html` on GitHub Pages).
 
 ---
 
@@ -114,10 +132,14 @@ PERMISSIONS (each is requested only when used)
   device's other calendars then appear in Today and Calendar; events in writable calendars can be
   edited, and new events can be saved to a chosen calendar.
 - Notifications: requested the first time you save an event or task with an alert, or when you turn
-  on Settings › Morning summary. Alerts are local notifications.
-- Location (When In Use, approximate): requested the first time Today is shown, only to show the
-  day's weather at the top of Today (Apple WeatherKit). The location is sent only to WeatherKit and
-  is never stored. If you decline, Today shows a short schedule line instead; everything else works.
+  on Settings › Notifications (one switch, on by default, for all of Cal's notifications). Alerts and
+  the daily 7:30 morning summary (part of that switch, no setting of its own) are local
+  notifications, scheduled only once notifications are allowed; turning the switch off removes them.
+- Location (When In Use, approximate): never requested on launch. Requested only when you tap
+  "See weather here" under Today's headline (shown once, until the prompt is answered) or "Allow now"
+  in Settings › Weather, only to show the day's weather at the top of Today (Apple WeatherKit). The
+  location is sent only to WeatherKit and is never stored. If you decline, Today shows a short schedule
+  line instead and never asks again; everything else works. Settings › Weather can turn the weather off.
   Weather data: Apple Weather mark and the legal attribution link are at the bottom of Today.
 
 ICLOUD
@@ -171,9 +193,9 @@ Contact information: the owner's name, phone and email (required by App Store Co
    - Recommendation unchanged: keep SIWA only if the owner wants it for v1 (decided 2026-12-07);
      otherwise option (a).
 2. **Guideline 4.2 (minimum functionality)** — not expected to bite: Cal is a full calendar + tasks app.
-3. **Location prompt on Today (2026-12-14).** The prompt appears the first time Today is shown, without
-   an in-app explainer. The purpose string says why (approximate location for the day's weather, not
-   stored or shared). Declining is handled (schedule line instead). If review asks for context first,
-   add a one-line pre-prompt on Today.
+3. **Location prompt (2026-12-14).** Never shown by itself: only after the user taps "See weather here"
+   on Today (with the note "Uses only your approximate location, never saved.") or "Allow now" in
+   Settings › Weather. The purpose string repeats why. Declining is handled (schedule line instead, no
+   second ask; Settings › Weather links to iOS Settings). Not expected to bite (guideline 5.1.1).
 4. **Fonts** — Pretendard is bundled under SIL OFL 1.1 (redistribution in apps allowed); Settings ›
    Licenses credits it and shows the license text. No issue expected.

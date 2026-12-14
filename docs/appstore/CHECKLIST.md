@@ -1,23 +1,28 @@
 # Cal v1.0 — submission checklist (owner)
 
 Everything in the repo is ready for a signed build except what needs your Apple Developer account. Do these
-in order; each step names where. Bundle ID `com.yulmu.cal`, iCloud container `iCloud.com.yulmu.cal`,
+in order; each step names where. Bundle ID `com.laflabs.cal`, iCloud container `iCloud.com.laflabs.cal`,
+App Group `group.com.laflabs.cal`,
 version 1.0 (1).
 
 ## Signing status (2026-12-14, signing session)
 
-Team **yanggyun kim (Individual), Team ID `JA55KTZH34`**, set in `project.yml` (project-level
-`DEVELOPMENT_TEAM` + `CODE_SIGN_STYLE: Automatic` on every target). Xcode's automatic signing
-(`xcodebuild -allowProvisioningUpdates`) registered on that account:
+Team **yanggyun kim (Individual), Team ID `JA55KTZH34`** — the LAF-labs account (it also holds
+`com.laflabs.haru`), set in `project.yml` (project-level `DEVELOPMENT_TEAM` + `CODE_SIGN_STYLE: Automatic` on
+every target). Xcode's automatic
+signing (`xcodebuild -allowProvisioningUpdates`) registered on that account:
 
-- App ID `com.yulmu.cal` with iCloud (CloudKit), Push Notifications, Sign in with Apple, App Groups, WeatherKit
-  (all five are in the generated profiles' entitlements);
-- iCloud container `iCloud.com.yulmu.cal` (Development + Production environments in the profile);
-- App Group `group.com.yulmu.cal`;
-- profiles "iOS Team Provisioning Profile: com.yulmu.cal" (development; the 3 devices already on the team are
-  in it) and "iOS Team Store Provisioning Profile: com.yulmu.cal" (App Store).
+- App ID `com.laflabs.cal` with iCloud (CloudKit), Push Notifications, Sign in with Apple, App Groups, WeatherKit
+  capability (all five are in the generated profile's entitlements);
+- iCloud container `iCloud.com.laflabs.cal`;
+- App Group `group.com.laflabs.cal`;
+- profile "iOS Team Provisioning Profile: com.laflabs.cal" (development; the 3 devices already on the team).
+  The App Store profile is made at the first export/upload.
 
-Left for you: B.4 (WeatherKit App Services tab), C.2–C.6 on a real iPhone signed in to iCloud (the
+The App ID, iCloud container and App Group registered earlier that day under the previous prefix are still on
+the account, unused (iCloud containers can't be deleted; the App ID can be removed in the portal if you like).
+
+Left for you: C.2–C.6 on a real iPhone signed in to iCloud (the
 simulator had no iCloud account, so CloudKit wasn't exercised: the app opened its store local-only), D.1–D.2
 (deploy the CloudKit schema to Production), F (App Store Connect app record), H (bump build, upload).
 Devices: the development profile already holds the 3 iPhones registered on this team; a new iPhone gets
@@ -25,7 +30,8 @@ added automatically when you run from Xcode with it plugged in (or Devices › +
 
 Verified: signed device Debug build (entitlements via `codesign -d --entitlements`), simulator Debug build,
 Release `archive`, and a local App Store export (`aps-environment` → production, CloudKit → Production;
-nothing uploaded). Not verified: live WeatherKit and CloudKit (see B.4 and D).
+nothing uploaded; done under the previous App ID, the device build repeated on `com.laflabs.cal`). Live WeatherKit
+works on `com.laflabs.cal` (B.4). Not verified: CloudKit (see C.3 and D).
 
 From the terminal (no Xcode UI needed), the first build on a new Mac or after a capability change:
 `xcodebuild -project Cal.xcodeproj -scheme Cal -destination 'generic/platform=iOS' -allowProvisioningUpdates build`.
@@ -36,8 +42,8 @@ The web pages (home, privacy, support) are the static site in `/site` (see E).
 
 ## A. Decide first
 
-- [ ] **Pick the app icon** — open `icon-candidates/contact-sheet.png`. Candidate 1 is wired in now. To switch:
-      `swift tools/icon/render.swift --wire 2` (or 3) from the repo root, then rebuild.
+- [x] **Pick the app icon** — done 2026-12-14: candidate 2 "day ring" (`icon-candidates/v2/2-day-ring-*`), installed in
+      `App/Assets.xcassets/AppIcon.appiconset` (any/dark/tinted 1024). To switch later: `tools/icon/use.sh <n>`, then rebuild.
 - [ ] **Sign in with Apple: keep or drop for v1?** See risk 1 in `app-review-answers.md`. If dropped, remove
       `com.apple.developer.applesignin` from `project.yml` and the sign-in page from onboarding/settings
       (FeatureSettings), then `xcodegen`.
@@ -47,27 +53,21 @@ The web pages (home, privacy, support) are the static site in `/site` (see E).
 
 1. [x] Membership active (Apple Developer Program, individual or organization). Note your **Team ID**
        (Membership details, 10 characters).
-2. [x] (done by Xcode, 2026-12-14) Identifiers › **+ › App IDs › App** — Bundle ID explicit `com.yulmu.cal`, description "Cal".
+2. [x] (done by Xcode, 2026-12-14) Identifiers › **+ › App IDs › App** — Bundle ID explicit `com.laflabs.cal`, description "Cal".
        Capabilities: **iCloud** (include CloudKit support), **Push Notifications**, **App Groups**,
        **Sign in with Apple** (unless dropped in A).
-3. [x] (done by Xcode, 2026-12-14) Identifiers › **+ › iCloud Containers** — `iCloud.com.yulmu.cal`. Then edit the App ID › iCloud ›
+3. [x] (done by Xcode, 2026-12-14) Identifiers › **+ › iCloud Containers** — `iCloud.com.laflabs.cal`. Then edit the App ID › iCloud ›
        Configure › tick this container.
-   - [x] (done by Xcode, 2026-12-14) Identifiers › **+ › App Groups** — `group.com.yulmu.cal`. Then edit the App ID › App Groups ›
+   - [x] (done by Xcode, 2026-12-14) Identifiers › **+ › App Groups** — `group.com.laflabs.cal`. Then edit the App ID › App Groups ›
          Configure › tick it. CalData writes a 14-day snapshot (`upcoming.json`) there for future widgets.
-4. [ ] **WeatherKit — still open (owner).** Xcode enabled the WeatherKit *capability* (it is in both profiles),
-       but on 2026-12-14 the live call from a signed simulator build (Seoul) still got **401** from
-       `weatherkit.apple.com/v3/token` (`WDSJWTAuthenticatorServiceListener` code 2) at 12:18 and again at
-       12:45, 31 minutes after the App ID was created. Xcode can't tick the **App Services** tab, so do it by
-       hand: developer.apple.com › Identifiers › `com.yulmu.cal` › **App Services** › WeatherKit › Save
-       (and check **Capabilities** › WeatherKit is ticked too). Then wait ~30 min and open Today; the headline
-       should read e.g. "오늘은 흐려요." with the Apple Weather mark at the bottom.
-       Original note: **WeatherKit** (Today's weather sentence; added 2026-12-14). Edit the App ID `com.yulmu.cal` and tick
-       **WeatherKit in both tabs**: **Capabilities** *and* **App Services**. Apple's help page says to enable
-       both; enabling only one is the usual cause of WeatherKit auth errors (code 2 / 401). It can take
-       about 30 minutes (sometimes longer) before WeatherKit answers. 500,000 calls a month are included in
-       the membership; Cal makes at most one forecast call per hour while Today is open.
-       The entitlement `com.apple.developer.weatherkit` is already in `project.yml` / `App/Cal.entitlements`.
-       Until this step is done, Today shows the short schedule line instead of the weather (no error).
+4. [x] **WeatherKit on `com.laflabs.cal`** — done 2026-12-14: WeatherKit ticked on the App ID's **App Services**
+       tab (Xcode only sets the Capabilities tab; without it the token call gets 401 and Today shows the schedule
+       line). With the profile regenerated, a signed simulator build at Seoul (13:55) got a JWT and a daily forecast:
+       Today read "오늘은 비 와요. / 최고 7° · 최저 3°" with the Apple Weather mark and "날씨 데이터 출처" link.
+       After changing the App ID's capabilities, rebuild once with `-allowProvisioningUpdates`; Xcode keeps using a
+       cached profile, so delete the stale `com.laflabs.cal` ones from
+       `~/Library/Developer/Xcode/UserData/Provisioning Profiles` first. 500,000 calls a month are included; Cal
+       makes at most one forecast call per hour while Today is open.
 5. [x] Push Notifications needs no certificate or key: CloudKit's silent pushes are delivered by Apple.
 6. [x] Leave profiles to Xcode (automatic signing). Done: development and App Store profiles exist.
 
@@ -76,15 +76,17 @@ The web pages (home, privacy, support) are the static site in `/site` (see E).
 1. [x] (done 2026-12-14, `JA55KTZH34`, project-level) Put the Team ID in `project.yml` → `settings.base.DEVELOPMENT_TEAM` (all targets), then run `xcodegen`
        in the repo root (or set it in Xcode › Cal target › Signing & Capabilities; `xcodegen` would overwrite
        that, so `project.yml` is the durable place).
-2. [ ] Signing & Capabilities shows no red: iCloud (CloudKit, container `iCloud.com.yulmu.cal` ticked,
-       Key-value storage), Push Notifications, App Groups (`group.com.yulmu.cal` ticked), Background Modes ›
+2. [ ] Signing & Capabilities shows no red: iCloud (CloudKit, container `iCloud.com.laflabs.cal` ticked,
+       Key-value storage), Push Notifications, App Groups (`group.com.laflabs.cal` ticked), Background Modes ›
        Remote notifications, Sign in with Apple, WeatherKit.
-   - [ ] **Weather check on a real iPhone** (never verified: WeatherKit needs a signed team). Open Today: the
-         location prompt appears once ("approximate" preselected). Allow → within a few seconds the headline
+   - [ ] **Weather check on a real iPhone** (live WeatherKit verified on a signed simulator build 2026-12-14; the
+         location prompt and a real fix still need a device). Open Today: no prompt
+         on launch; "내 위치 날씨 보기" sits under the headline. Tap it → the location prompt ("approximate"
+         preselected). Allow → the button goes and within a few seconds the headline
          reads e.g. "오늘은 흐려요. / 최고 4° · 최저 −3°", and the Apple Weather mark + "날씨 데이터 출처"
          link sit under the last card (the link opens Apple's legal attribution page). Tap tomorrow in the
-         week strip → "내일은 …"; tap it again → Calendar opens on that day. Don't allow → the headline
-         is the schedule line ("오늘은 ▬ 일정 3개 … 있어요.") and no weather mark shows.
+         week strip → "내일은 …"; tap it again → Calendar opens on that day. Don't allow → the button goes for good, Settings › 날씨 shows "거부됨" with
+         "iPhone 설정에서 켜기", and the headline is the schedule line ("오늘은 ▬ 일정 3개 … 있어요.") and no weather mark shows.
 3. [ ] Run the **Debug** build on a real iPhone signed in to iCloud. Create one event, one task, recolor a
        category, and turn on Settings › Calendars and hide one calendar. This makes SwiftData create every
        record type in the CloudKit **Development** environment.
@@ -112,7 +114,7 @@ The web pages (home, privacy, support) are the static site in `/site` (see E).
 
 ## D. CloudKit Console (icloud.developer.apple.com)
 
-1. [ ] Container `iCloud.com.yulmu.cal` › **Development** › Schema: record types `CD_Event`,
+1. [ ] Container `iCloud.com.laflabs.cal` › **Development** › Schema: record types `CD_Event`,
        `CD_TaskItem`, `CD_Category`, `CD_ExternalMeta` exist (from C.3; SwiftData entity names, `CalSchemaV2`;
        `CD_Event` and `CD_TaskItem` have the `CD_dayFormat` field).
 2. [ ] **Deploy Schema Changes…** to **Production**. Without this, App Store / TestFlight builds (which
@@ -124,53 +126,56 @@ The web pages (home, privacy, support) are the static site in `/site` (see E).
 
 `site/` is the whole site, ready as it is: `index.html` (home), `privacy/`, `support/`, EN + KO, one
 `style.css`, the icon PNGs and `.nojekyll`. No scripts, no web fonts, no CDNs, no trackers.
-URLs (App Store Connect and Settings › Help / Privacy):
-`https://<GITHUB_USER>.github.io/cal/` · `…/cal/support/` · `…/cal/privacy/`
+URLs (App Store Connect and Settings › Help / Privacy), fixed: the LAF-labs GitHub organization, repo `LAF-labs/cal`:
+`https://laf-labs.github.io/cal/` · `…/cal/support/` · `…/cal/privacy/`
+(`SettingsLinks.siteRoot` in `Packages/CalKit/Sources/CalEngine/Settings/SettingsModels.swift`).
 
 1. [ ] Fill the placeholders (one command, from the repo root):
-       `tools/site/fill.sh you@example.com "Your Legal Name" your-github-user`
+       `tools/site/fill.sh you@example.com "Your Legal Name"`
        It replaces, and then checks nothing is left:
        - `CONTACT_EMAIL` — `site/privacy/index.html` (Contact, EN + KO), `site/support/index.html`
          (contact box, EN + KO).
        - `LEGAL_NAME` — the `© 2026` footer of `site/index.html`, `site/privacy/index.html`,
          `site/support/index.html`; `docs/appstore/store-listing.md` (Copyright).
-       - `<GITHUB_USER>` — `Packages/CalKit/Sources/FeatureSettings/SettingsView.swift`
-         (`SettingsLinks.siteRoot`), `docs/appstore/store-listing.md` (Support / Marketing / Privacy
-         URLs), `docs/appstore/app-review-answers.md` (Privacy Policy URL), this file.
-       By hand instead: `grep -rn 'CONTACT_EMAIL\|LEGAL_NAME\|<GITHUB_USER>' site Packages/CalKit/Sources/FeatureSettings docs/appstore`.
-2. [ ] Rebuild the app after step 1 (`SettingsLinks` changed). The app must not ship with `<GITHUB_USER>`.
-3. [ ] On github.com, signed in as that user: **New repository** › name `cal` › **Public** › no README.
-       (A different repo name changes the path: `…github.io/<repo>/`. Then change `/cal/` in
-       `SettingsLinks.siteRoot` and in `store-listing.md` too.)
-4. [ ] Push only the site (the app's source stays private):
+       By hand instead: `grep -rn 'CONTACT_EMAIL\|LEGAL_NAME' site docs/appstore`.
+2. [ ] Nothing to rebuild for the URLs: the app already points at `laf-labs.github.io/cal/`.
+3. [ ] On github.com, in the **LAF-labs** organization: repo `cal`. If `LAF-labs/cal` already holds the app's
+       source and is private, GitHub Pages from a private repo needs a paid organization plan (GitHub Team);
+       otherwise make the Pages source public. A different repo name changes the path (`…github.io/<repo>/`):
+       then change `/cal/` in `SettingsLinks.siteRoot` and `store-listing.md` too.
+4. [ ] Publish only the site, on its own branch `gh-pages` (the app's source never goes to Pages):
        ```
-       cd site && git init -b main && git add -A && git commit -m "Cal site"
-       git remote add origin https://github.com/<GITHUB_USER>/cal.git && git push -u origin main
+       cd site && git init -b gh-pages && git add -A && git commit -m "Cal site"
+       git remote add origin https://github.com/LAF-labs/cal.git && git push -u origin gh-pages
        ```
-5. [ ] Repo › **Settings › Pages** › Source **Deploy from a branch** › Branch `main`, folder `/ (root)` ›
+5. [ ] Repo › **Settings › Pages** › Source **Deploy from a branch** › Branch `gh-pages`, folder `/ (root)` ›
        Save. Wait 1–2 minutes for the first deploy (Actions tab shows it).
 6. [ ] Same page: **Enforce HTTPS** ticked (it is by default for `github.io`).
 7. [ ] Verify, from a Mac:
-       `for p in "" support/ privacy/; do curl -sI "https://<GITHUB_USER>.github.io/cal/$p" | head -1; done`
+       `for p in "" support/ privacy/; do curl -sI "https://laf-labs.github.io/cal/$p" | head -1; done`
        → three `HTTP/2 200`. And the certificate is GitHub's:
-       `curl -svo /dev/null https://<GITHUB_USER>.github.io/cal/ 2>&1 | grep -i "subject:"` → `*.github.io`.
-8. [ ] Open all three on an iPhone in light and dark mode, and tap Settings › Help / Privacy in a build
-       from step 2.
+       `curl -svo /dev/null https://laf-labs.github.io/cal/ 2>&1 | grep -i "subject:"` → `*.github.io`.
+8. [ ] Open all three on an iPhone in light and dark mode, and tap Settings › Help / Privacy in a current build.
 9. [ ] Paste the three URLs into App Store Connect (store-listing.md, App Information › Privacy Policy URL).
 
-A custom domain later (e.g. yulmu.com) needs a valid certificate for that domain (QA R-1 found
-yulmu.com serving `*.gabia.com`); then change `SettingsLinks.siteRoot` and rebuild.
+A custom domain later needs a valid HTTPS certificate for that domain (QA R-1 found the old domain serving
+another host's certificate); then change `SettingsLinks.siteRoot` and rebuild.
 
 ## F. App Store Connect (appstoreconnect.apple.com)
 
 1. [ ] Apps › **+ › New App**: iOS, name from `store-listing.md`, primary language English (U.S.), bundle ID
-       `com.yulmu.cal`, SKU e.g. `cal-ios-1`, full access.
+       `com.laflabs.cal`, SKU e.g. `cal-ios-1`, full access.
 2. [ ] App Information: subtitle, category Productivity / Lifestyle, **Privacy Policy URL**, age rating
        (all None → 4+, `app-review-answers.md` §2), content rights (no third-party content).
        Add **Korean** localization and paste the Korean name/subtitle. Then add the other store localizations
        (en-GB, ja, zh-Hans, zh-Hant, es-MX, es-ES, fr, de, pt-BR, it) from `docs/appstore/listings/<locale>.md`.
 3. [ ] Pricing and Availability: Free, all territories you want.
-4. [ ] **App Privacy**: "Data Not Collected" (`app-review-answers.md` §1). Publish it.
+4. [ ] **App Privacy**: owner's call (2026-12-14) is to list **coarse location (weather)**: Location ›
+       Coarse Location, used for App Functionality, not linked to the user, not used for tracking
+       (`app-review-answers.md` §1, matching `App/PrivacyInfo.xcprivacy`). Enter it, then publish.
+   - [x] **Privacy policy** (`site/privacy/index.html`, EN + KO) says Cal uses **coarse location (weather)**:
+         asked only from the Today button or Settings › Weather, only while the app is open, rounded to about
+         1 km, sent to Apple WeatherKit for the forecast, never stored, not linked to identity (2026-12-14).
 5. [ ] 1.0 page, every localization: promotional text, description, keywords, support URL, marketing URL
        (optional), copyright, screenshots (below).
 6. [ ] App Review Information: no sign-in required; paste the notes from `app-review-answers.md` §4;
@@ -178,6 +183,10 @@ yulmu.com serving `*.gabia.com`); then change `SettingsLinks.siteRoot` and rebui
 7. [ ] Version release: "Manually release" is safest for a first launch.
 
 ## G. Screenshots
+
+**One command** (after the last UI changes land): `tools/appstore-shots/release.sh` → 12 locales × 6.9"/6.3" in
+each locale's own app UI, plus `docs/appstore/metadata/` (fastlane deliver). Then the owner runs
+`tools/appstore-shots/upload.sh` (dry run) and `upload.sh --go` / `--privacy`. Fill in the copyright name first.
 
 Apple's spec page (checked 2026-12-14, market-research.md §1.1) now lists one required iPhone class:
 **Dynamic Island, medium — 1206 × 2622** (6.3"). Upload both **6.9" 1320 × 2868** and **6.3" 1206 × 2622**
@@ -209,7 +218,7 @@ sets and confirm in App Store Connect that every iPhone slot shows as filled. 6.
 
 ## I. After approval
 
-- [ ] Release manually; check the live product page (both languages, privacy label "Data Not Collected").
+- [ ] Release manually; check the live product page (both languages, privacy label "Data Not Linked to You: Location").
 - [ ] Keep the privacy manifest true: if a later version adds any SDK, network call or required-reason API
       (file timestamps, disk space, boot time, keyboards), update `App/PrivacyInfo.xcprivacy` and App Privacy
       before submitting. Quick re-scan from the repo root:

@@ -39,7 +39,7 @@ DES TÂCHES QUI SUIVENT
 Balayez une tâche pour la reporter à demain, ou jusqu'au bout pour la terminer. Les retards restent en haut d'Aujourd'hui jusqu'à ce que vous les traitiez. Les idées « un jour » peuvent rester sans date.
 
 RÉPÉTITIONS ET RAPPELS
-Tous les jours, en semaine, chaque semaine, toutes les deux semaines ou chaque mois, avec une date de fin si besoin. Rappels pour les événements et les tâches, et un résumé matinal facultatif. Cal ne demande l'autorisation des notifications qu'à votre premier rappel.
+Tous les jours, en semaine, chaque semaine, toutes les deux semaines ou chaque mois, avec une date de fin si besoin. Rappels pour les événements et les tâches, et un résumé matinal de votre journée. Cal ne demande l'autorisation des notifications qu'à votre premier rappel.
 
 TOUS VOS CALENDRIERS
 Activez l'accès au calendrier pour afficher, à côté de vos plans, les événements des calendriers déjà présents sur votre iPhone (iCloud, Google, Exchange…) et les modifier sur place. C'est facultatif.

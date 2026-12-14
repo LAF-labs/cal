@@ -68,7 +68,7 @@ Tokens straight from the prototype CSS: bg-6 #0A0A0B, bg #18181A, bg-3 #212124, 
    Tests: `xcodebuild test -scheme CalKit-Package -only-testing:<Target>Tests …` or your own scheme.
 3. Errors in files you don't own: ignore them (another session may be mid-edit); don't fix them.
 4. Swift 6, strict concurrency, main-actor default for UI targets. `@Observable`, no Combine. SwiftUI previews against `InMemoryStore`.
-5. No git operations unless told. Don't run `xcodegen` (foundation/integration only).
+5. Git: the repo is `github.com/LAF-labs/cal` (branch `main`). Sessions never commit, push or switch branches; the orchestrator commits. Don't run `xcodegen` (foundation/integration only).
 6. Finish with: what you built, what's stubbed, build/test status, and anything you need from another target.
 7. Simulators: at most ONE per session, driven headless with `xcrun simctl` (no Simulator.app windows; screenshots via `simctl io <id> screenshot`). Boot only when needed, `simctl shutdown` right after each check, `simctl delete` it when your work is done. Never touch the iPhone 17 Pro (another project).
 8. **Swift 6 runtime isolation.**
@@ -77,3 +77,5 @@ Tokens straight from the prototype CSS: bg-6 #0A0A0B, bg #18181A, bg-3 #212124, 
    - **Rule for view code:** a `ForEach` or `@ViewBuilder` item closure may read only value data captured when `body` runs. It must not read stores, `@Observable` models, singletons or anything else that is only safe on the main thread. Compute the data in `body`, then hand it to the items.
    - **Existing pattern:** CalDesign's `SentenceCell.make` and `BeadCell.make`, and FeatureCalendar's `DaySentenceRung.make`, are nonisolated functions over plain-data models. Keep them.
    - **When to remove it:** remove the flag once Apple builds view items on the main thread again. To check, drop the flag and run `CalUITests` › `testRecurringEditThisEventOnly`, which taps through Calendar days and reproduced the trap, plus `CalDesignTests` › `SentenceHeadlineIsolationTests`. The crash looked like `~/Library/Logs/DiagnosticReports/Cal-2026-12-08-213107.ips`.
+
+9. Heavy work goes through the shared lock: run every build, test, `tools/ci.sh` and simulator capture as `tools/heavy.sh <command>`. Only one heavy job runs on the machine at a time; the rest wait in line. Name simulators `Cal …`; the lock shuts them down after each job. Delete yours when your work is done. Don't keep watchers or servers running after you need them.

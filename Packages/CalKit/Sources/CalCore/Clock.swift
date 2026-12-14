@@ -16,11 +16,18 @@ public struct Prefs: Codable, Hashable, Sendable {
     public var defaultLength: TimeInterval
     /// Default alert for new events, seconds before start. Nil = no alert.
     public var defaultAlert: TimeInterval?
-    /// Morning summary notification at 7:30.
-    public var morningSummary: Bool
     public var haptics: Bool
+    /// Settings › Notifications: alerts and the 7:30 morning summary (always part of it, no switch of
+    /// its own). Off = Cal schedules nothing. Turning it on asks iOS for permission. Per device (the
+    /// permission is), not synced.
+    public var notifications: Bool
     /// System / Light / Dark. Per device (like haptics): saved locally, not synced to iCloud.
     public var appearance: Appearance
+    /// Settings › Display › Temperature: the region's unit, or always °C / °F. Per device.
+    public var temperatureUnit: TemperatureUnit
+    /// Settings › Weather › Show weather: the Today headline's forecast. Off = no location, no
+    /// fetch, the schedule line only. Per device.
+    public var showWeather: Bool
 
     public init(
         name: String = "",
@@ -28,21 +35,26 @@ public struct Prefs: Codable, Hashable, Sendable {
         hour24: Bool? = nil,
         defaultLength: TimeInterval = 3600,
         defaultAlert: TimeInterval? = 900,
-        morningSummary: Bool = false, // off until the user turns it on (that's when permission is asked)
         haptics: Bool = true,
-        appearance: Appearance = .system
+        notifications: Bool = true,
+        appearance: Appearance = .system,
+        temperatureUnit: TemperatureUnit = .system,
+        showWeather: Bool = true
     ) {
         self.name = name
         self.weekStart = weekStart
         self.hour24 = hour24
         self.defaultLength = defaultLength
         self.defaultAlert = defaultAlert
-        self.morningSummary = morningSummary
         self.haptics = haptics
+        self.notifications = notifications
         self.appearance = appearance
+        self.temperatureUnit = temperatureUnit
+        self.showWeather = showWeather
     }
 
     /// Missing keys take their defaults, so prefs saved by older builds (before `appearance`) still load.
+    /// Keys no longer in the struct (`morningSummary`: the summary is always on now) are ignored.
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let d = Prefs()
@@ -52,9 +64,11 @@ public struct Prefs: Codable, Hashable, Sendable {
         defaultLength = try c.decodeIfPresent(TimeInterval.self, forKey: .defaultLength) ?? d.defaultLength
         // Optionals are encoded only when set, so a missing key means nil (as the synthesized decoder did).
         defaultAlert = try c.decodeIfPresent(TimeInterval.self, forKey: .defaultAlert)
-        morningSummary = try c.decodeIfPresent(Bool.self, forKey: .morningSummary) ?? d.morningSummary
         haptics = try c.decodeIfPresent(Bool.self, forKey: .haptics) ?? d.haptics
+        notifications = try c.decodeIfPresent(Bool.self, forKey: .notifications) ?? d.notifications
         appearance = (try? c.decodeIfPresent(Appearance.self, forKey: .appearance)) ?? d.appearance
+        temperatureUnit = (try? c.decodeIfPresent(TemperatureUnit.self, forKey: .temperatureUnit)) ?? d.temperatureUnit
+        showWeather = try c.decodeIfPresent(Bool.self, forKey: .showWeather) ?? d.showWeather
     }
 
     /// The prototype's prefs: Noor, Monday start, 24-hour, 1 h events, 15 min alert.
@@ -68,6 +82,20 @@ public struct Prefs: Codable, Hashable, Sendable {
 }
 
 /// The app's colour scheme choice. `.system` follows the device setting.
+/// Settings › Display › Temperature.
+public enum TemperatureUnit: String, Codable, CaseIterable, Hashable, Sendable {
+    /// The region's unit (Settings › General › Language & Region › Temperature): °C in Korea, °F in the US.
+    case system, celsius, fahrenheit
+
+    public func usesFahrenheit(locale: Locale) -> Bool {
+        switch self {
+        case .system: UnitTemperature(forLocale: locale) == .fahrenheit
+        case .celsius: false
+        case .fahrenheit: true
+        }
+    }
+}
+
 public enum Appearance: String, Codable, CaseIterable, Hashable, Sendable {
     case system, light, dark
 
@@ -107,6 +135,8 @@ public struct Clock: Sendable {
     public var locale: Locale
     /// Resolved 24-hour setting (pref override, else the locale's default).
     public var hour24: Bool
+    /// Resolved temperature unit (Settings › Display › Temperature, else the region's).
+    public var fahrenheit: Bool
 
     public init(
         now: @escaping @Sendable () -> Date = { Date() },
@@ -126,6 +156,7 @@ public struct Clock: Sendable {
         self.calendar = calendar
         self.locale = locale
         self.hour24 = prefs.hour24 ?? Self.localeUses24Hour(locale)
+        self.fahrenheit = prefs.temperatureUnit.usesFahrenheit(locale: locale)
     }
 
     /// Real time, system locale.

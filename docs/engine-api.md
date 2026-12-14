@@ -46,10 +46,12 @@ CalEngine holds what each screen decides, without drawing anything: what the scr
 
 **Output:** `screen(now:store:clock:prefs:weather:) -> TodayScreen`, a value struct:
 - `today`, `selectedDay`, `nowMinute`, `dayMinutes`, `copy`
-- `headline: TodayHeadline` for the selected day (owner, 2026-12-14: short, weather, no name), which has:
-  - `forecast: DayForecast?`; with one, `pieces` = `TodayCopy.weatherSentence` ("오늘은 흐려요. / 최고 4° · 최저 −3°",
-    "It's cloudy today. / High 39° · Low 27°"); without one (no permission, offline, past day, beyond the
-    forecast) `TodayCopy.scheduleLine` ("오늘은 ▬ 일정 3개, ○ 할 일 2개 있어요.", "▬ 3 events and ○ 2 tasks today.")
+- `headline: TodayHeadline` for the selected day: weather plus the number of events, no name, no tasks
+  (rules and phrase bank: docs/weather-copy.md), which has:
+  - `forecast: DayForecast?` (from `TodayWeather.context(for:now:clock:)`, a `WeatherContext` with the day
+    before's high and first-snow flag). No events: `TodayCopy.weatherFull` ("오후에 비 소식이 있어요. 우산 챙기세요. /
+    최고 7° · 최저 3°"); with events: `weatherShort` + line break + `eventsLine` ("오후에 비 소식이 있어요. / ▬ 일정 2개
+    있어요.", 3+ "▬ 일정 4개, 바쁜 하루예요."); without a forecast `scheduleLine` ("오늘은 ▬ 일정 2개 있어요.")
   - `icon`: `.weather(WeatherWord)`, or `.sun` / `.moon` on today's schedule line, nil for other days
   - `events`, `openTasks`; `groups` for bead slots, `countPiece(_:)`, `spoken`, `showsWeatherCredit`
   - `maxMarks = 6`. All-day events count (TC-4).
@@ -83,11 +85,16 @@ CalEngine holds what each screen decides, without drawing anything: what the scr
 type) and its `word: WeatherWord` (`clear` 맑아요 · `cloudy` 흐려요 · `rain` 비 와요 · `snow` 눈 와요 · `cold` 추워요 ·
 `hot` 더워요): snow, then rain when the chance is ≥ 40 %, then cold (high ≤ 3 °C or low ≤ −6 °C) or hot (high ≥ 30 °C),
 then the sky. Relative day words: 오늘/내일/모레/N일 (M월 N일 past a week); today/tomorrow/on Sunday/on Feb 1.
-`TodayWeather` (`@Observable`, one per app, `\.todayWeather` in FeatureToday) starts from `ForecastSource.saved()`
+`TodayWeather` (`@Observable`, one per app, `\.todayWeather` in FeatureToday) reads `ForecastSource.permission()`
+(`LocationPermission` notAsked/allowed/denied) and, when allowed, starts from `ForecastSource.saved()`
 and `refresh(now:clock:)` fetches in the background when the snapshot is from another day, older than an hour or
 missing (10 min back-off after a failure or a "no"; a "no" drops the saved forecast). Snapshots older than 12 h
 aren't shown. `ForecastSource` is implemented by `CalWeather.LiveForecastSource` (WeatherKit + When-In-Use
-location, rounded to ~1 km, never saved) and by `FixedForecastSource` (tests, previews, `-useSampleData`).
+location, rounded to ~1 km, never saved) and by `FixedForecastSource` (tests, previews, `-useSampleData`;
+`-mockLocation notAsked|denied`). `fetch()` never prompts (throws `.notAsked`); only `requestLocation(now:clock:)`
+does, from Today's one-time button (`TodayScreen.asksForLocation`, also needs `Prefs.showWeather`) or Settings ›
+Weather (`SettingsServices.locationPermission` / `requestLocation`, `WeatherSettings`). `checkPermission()` runs
+on return to the app. `Prefs.temperatureUnit` → `Clock.fahrenheit` → `TodayCopy.degrees`.
 
 `TodayActions` (`lateTasks`, `isOverdue`, `moveToToday`, `restore`) holds the rules behind the card, as pure functions. `lateTasks(today:kept:in:calendar:)` also keeps every overdue task ticked off *today* (by `doneAt`), so the struck-through rows survive the model being recreated (EL-4); the screen uses it, and today's ticked tasks stay by the same rule.
 

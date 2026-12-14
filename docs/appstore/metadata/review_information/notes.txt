@@ -1,0 +1,42 @@
+Cal is a calendar and to-do app. No account or sign-in is needed to review it.
+
+FIRST LAUNCH
+1. Type any name (or tap Skip) and tap Continue.
+2. "Sign in, if you like." — Sign in with Apple is optional. Tap "Not now" to continue without it.
+   (If you do sign in, Cal keeps only Apple's user identifier and first name on the device for the
+   greeting. We have no server, and no account is created anywhere.)
+3. Tap "Start planning". No permission is requested during onboarding.
+
+TRY IT
+- Tap + to add an event or a task. The same sheet edits it: tap the title to type, tap the time or
+  date to change it.
+- Tasks tab: swipe a task left to move it to tomorrow, swipe right to complete it.
+- Calendar tab: tap a day to see its agenda; tap the month title to jump to another month or year.
+
+PERMISSIONS (each is requested only when used)
+- Calendars (EventKit, full access): Settings (gear on Today) › Calendars › turn on. Events from the
+  device's other calendars then appear in Today and Calendar; events in writable calendars can be
+  edited, and new events can be saved to a chosen calendar.
+- Notifications: requested the first time you save an event or task with an alert, or when you turn
+  on Settings › Notifications (one switch, on by default, for all of Cal's notifications). Alerts and
+  the daily 7:30 morning summary (part of that switch, no setting of its own) are local
+  notifications, scheduled only once notifications are allowed; turning the switch off removes them.
+- Location (When In Use, approximate): never requested on launch. Requested only when you tap
+  "See weather here" under Today's headline (shown once, until the prompt is answered) or "Allow now"
+  in Settings › Weather, only to show the day's weather at the top of Today (Apple WeatherKit). The
+  location is sent only to WeatherKit and is never stored. If you decline, Today shows a short schedule
+  line instead and never asks again; everything else works. Settings › Weather can turn the weather off.
+  Weather data: Apple Weather mark and the legal attribution link are at the bottom of Today.
+
+ICLOUD
+Data is stored on the device and synced through the user's own private iCloud (CloudKit private
+database) when the device is signed in to iCloud. Without iCloud everything works locally; Settings ›
+iCloud sync shows the status. The developer cannot access this data.
+
+DELETE ACCOUNT
+Settings › Delete account (hold the button for 2 seconds) erases all events, tasks, categories and the
+name from the device and from the user's iCloud (right away, or the next time iCloud is reachable),
+forgets the Sign in with Apple link, and returns to the welcome screen. Events in the user's other
+calendars (EventKit) are not touched — they belong to those calendars.
+
+No ads, no analytics, no tracking, no in-app purchases, no third-party SDKs.

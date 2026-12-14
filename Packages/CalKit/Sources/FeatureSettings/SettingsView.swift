@@ -32,6 +32,7 @@ public struct SettingsView: View {
                         case .calendars: CalendarsPage()
                         case .licences: LicencesPage()
                         case .deleteAccount: DeleteAccountPage(onDeleted: accountDeleted)
+                        case .weather: WeatherPage()
                         }
                     }
                     .settingsChrome()
@@ -141,12 +142,24 @@ struct SettingsHome: View {
                         selection: $prefs.prefs.appearance,
                         valueLabel: SettingsHomeModel.appearanceLabel(prefs.prefs.appearance, copy: copy))
                     .accessibilityIdentifier(CalA11yID.settingsAppearance)
+                // °C / °F for the Today headline (canvas board 12).
+                MenuRow(icon: "sun", title: copy("Temperature"),
+                        options: TemperatureUnit.allCases.map { ($0, SettingsHomeModel.temperatureLabel($0, copy: copy)) },
+                        selection: $prefs.prefs.temperatureUnit,
+                        valueLabel: SettingsHomeModel.temperatureLabel(prefs.prefs.temperatureUnit, copy: copy))
+                    .accessibilityIdentifier("settings.temperature")
+                NavRow(icon: "pin", title: copy("Weather"), value: SettingsRoute.weather) {
+                    RowValue(SettingsHomeModel.weatherValue(prefs.prefs, copy: copy))
+                }
             }
 
+            // One switch for alerts and the 7:30 morning summary; the summary has no switch of its own
+            // (owner: thread a013b976, then "알림권한은 토글 둬야지").
             SettingsGroup(copy("Every day")) {
-                SwitchRow(icon: "sun", title: copy("Morning summary"),
-                          subtitle: model.summarySubtitle(prefs.prefs, clock: clock),
-                          isOn: Binding(get: { prefs.prefs.morningSummary }, set: { setMorningSummary($0) }))
+                SwitchRow(icon: "bell", title: copy("Notifications"),
+                          subtitle: model.notificationsSubtitle(prefs.prefs, clock: clock),
+                          isOn: Binding(get: { model.notificationsOn(prefs.prefs) }, set: { setNotifications($0) }))
+                    .accessibilityIdentifier("settings.notifications")
                 SwitchRow(icon: "pulse", title: copy("Haptics"),
                           isOn: Binding(get: { prefs.prefs.haptics }, set: { on in
                               prefs.prefs.haptics = on
@@ -190,7 +203,7 @@ struct SettingsHome: View {
                 .accessibilityIdentifier(CalA11yID.settingsVersion)
         }
         .sheet(item: $model.exportedFile) { file in ShareSheet(items: [file.url]).ignoresSafeArea() }
-        .task(id: prefs.prefs.morningSummary) { await checkNotifications() }
+        .task(id: prefs.prefs.notifications) { await checkNotifications() }
         // Back from iOS Settings: pick up a changed permission.
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await checkNotifications() } }
@@ -201,16 +214,16 @@ struct SettingsHome: View {
         await model.checkNotifications(services)
     }
 
+    private func setNotifications(_ on: Bool) {
+        model.setNotifications(on, prefsStore: prefsStore, services: services)
+        CalHaptics.tap(enabled: prefsStore.prefs.haptics)
+    }
+
     // MARK: Copy
 
     private var headline: [SentenceToken] {
         let line = SettingsHomeModel.headline(firstName: prefsStore.prefs.firstName, copy: clock.copy)
         return [.words(line.title), .lineBreak, .words(line.detail, .muted)]
-    }
-
-    private func setMorningSummary(_ on: Bool) {
-        model.setMorningSummary(on, prefsStore: prefsStore, services: services)
-        CalHaptics.tap(enabled: prefsStore.prefs.haptics)
     }
 }
 

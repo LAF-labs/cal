@@ -33,6 +33,16 @@ public struct SettingsServices: Sendable {
     /// Shows the system prompt (first time only); returns whether alerts can be delivered.
     public var requestNotifications: @MainActor () async -> Bool
 
+    // MARK: Weather
+
+    /// Location permission for the Today weather (Settings › Weather). The App reads it from
+    /// `TodayWeather`; the default says not asked.
+    public var locationPermission: @MainActor () -> LocationPermission = { .notAsked }
+    /// The system prompt (approximate location), then a forecast; returns the answer.
+    public var requestLocation: @MainActor () async -> LocationPermission = { .notAsked }
+    /// The weather data's legal page (WeatherKit attribution).
+    public var weatherLegalURL: @MainActor () -> URL = { WeatherCredit.apple.legalPageURL }
+
     // MARK: Account
 
     /// Deletes every app-owned record here and in iCloud, synced prefs and pending notifications.

@@ -1,5 +1,5 @@
 import CalCore
-import FeatureToday // re-exports CalEngine (FixedForecastSource, WeatherWord)
+import FeatureToday // re-exports CalEngine (FixedForecastSource, MockDay)
 import Foundation
 
 /// App Store screenshot support (tools/appstore-shots). Inert unless `-screenshotNow` is passed
@@ -28,10 +28,12 @@ enum ScreenshotMode {
     }()
 
     /// The `-useSampleData` store: the prototype's sample data around the clock's today, minus
-    /// "Do not disturb", which no user can set in v1 (App Store 2.3.3: show only what the app does).
-    static func sampleStore(clock: Clock) -> InMemoryStore {
+    /// "Do not disturb", which no user can set in v1 (App Store 2.3.3: show only what the app does),
+    /// and minus the `-emptyDays` days' events.
+    static func sampleStore(clock: Clock, emptyDays: Set<Int> = LaunchOptions.emptyDays) -> InMemoryStore {
         let seed = InMemoryStore(clock: clock, localizedSample: true)
-        let events = seed.events.map { event in
+        let cleared = Set(emptyDays.map { clock.day(clock.today, plus: $0) })
+        let events = seed.events.filter { !cleared.contains(clock.calendar.startOfDay(for: $0.start)) }.map { event in
             var event = event
             event.doNotDisturb = false
             return event
@@ -42,11 +44,15 @@ enum ScreenshotMode {
 
     /// The `-useSampleData` forecast: `-mockWeather` days from today, `none` for no forecast, else the
     /// sample week (today sunny, tomorrow cold, then rain, cloudy, snow, hot, sunny).
-    static func weatherSource(clock: Clock, spec: String? = LaunchOptions.mockWeather) -> (any ForecastSource)? {
-        guard let spec else { return FixedForecastSource.sampleWeek(from: clock.today, clock: clock) }
+    static func weatherSource(clock: Clock, spec: String? = LaunchOptions.mockWeather,
+                              location: LocationPermission = LaunchOptions.mockLocation.flatMap(LocationPermission.init(rawValue:)) ?? .allowed) -> (any ForecastSource)? {
+        guard let spec else { return FixedForecastSource.sampleWeek(from: clock.today, clock: clock, permission: location) }
         if spec == "none" { return nil }
-        let words = spec.split(separator: ",").compactMap { WeatherWord(rawValue: $0.trimmingCharacters(in: .whitespaces)) }
-        return FixedForecastSource.mock(words, from: clock.today, clock: clock)
+        // Names of `MockDay`: clear, mild, cloudy, rain (afternoon), rainMorning, rainEvening, rainAllDay,
+        // rainMaybe, heavyRain, snow, firstSnow, cold, bitter, hot, heatWave, colder, warmer, partlyCloudy,
+        // thunderstorm, fog, windy.
+        let days = spec.split(separator: ",").compactMap { MockDay(rawValue: $0.trimmingCharacters(in: .whitespaces)) }
+        return FixedForecastSource.mock(days: days, from: clock.today, clock: clock, permission: location)
     }
 
     /// The pinned clock in screenshot mode, else the live clock. Drop-in for `Clock.live(prefs:)`.

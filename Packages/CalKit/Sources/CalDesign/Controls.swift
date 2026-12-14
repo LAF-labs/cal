@@ -334,27 +334,13 @@ extension ToggleStyle where Self == CalSwitchStyle {
 
 // MARK: - Backgrounds
 
-/// Screen background. `glow` adds Today's soft sun light in the top-left corner.
+/// Screen background: one flat colour on every screen (Today's sun glow was removed by the owner,
+/// 2026-12-14, "배경 그라데이션 삭제").
 public struct ScreenBackground: View {
-    public var glow: Bool
-
-    public init(glow: Bool = false) { self.glow = glow }
+    public init() {}
 
     public var body: some View {
-        CalColor.bg
-            .overlay(alignment: .topLeading) {
-                if glow {
-                    GeometryReader { proxy in
-                        RadialGradient(colors: [CalColor.sunGlow, CalColor.sunGlow.opacity(0)],
-                                       center: .center, startRadius: 0, endRadius: 308)
-                            .frame(width: 880, height: 880)
-                            .scaleEffect(x: 1, y: 300 / 440)
-                            .position(x: proxy.size.width * 0.06, y: proxy.size.height * 0.03)
-                    }
-                    .allowsHitTesting(false)
-                }
-            }
-            .ignoresSafeArea()
+        CalColor.bg.ignoresSafeArea()
     }
 }
 
@@ -426,5 +412,5 @@ public struct BottomFade: View {
     }
     .padding(20)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    .background(ScreenBackground(glow: true))
+    .background(ScreenBackground())
 }

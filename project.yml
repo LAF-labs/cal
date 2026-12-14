@@ -1,7 +1,7 @@
 # XcodeGen spec for the app target. Owner: foundation / integration. Run `xcodegen` after edits.
 name: Cal
 options:
-  bundleIdPrefix: com.yulmu
+  bundleIdPrefix: com.laflabs
   deploymentTarget:
     iOS: "26.0"
   developmentLanguage: en
@@ -84,19 +84,19 @@ targets:
         # Sign in with Apple. Needs a development team for device builds (simulator builds sign ad hoc).
         # aps-environment stays "development": Xcode rewrites it to "production" (and CloudKit to the
         # Production environment) when the archive is exported/uploaded for App Store distribution.
-        com.apple.developer.icloud-container-identifiers: [iCloud.com.yulmu.cal]
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.laflabs.cal]
         com.apple.developer.icloud-services: [CloudKit]
         com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(CFBundleIdentifier)
         aps-environment: development
         com.apple.developer.applesignin: [Default]
         # App Group: CalData writes a read-only 14-day snapshot (upcoming.json) here for future widgets.
-        com.apple.security.application-groups: [group.com.yulmu.cal]
+        com.apple.security.application-groups: [group.com.laflabs.cal]
         # WeatherKit (Today's weather sentence). Also enable WeatherKit for the App ID in the developer
         # portal (Capabilities and App Services): docs/appstore/CHECKLIST.md.
         com.apple.developer.weatherkit: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.yulmu.cal
+        PRODUCT_BUNDLE_IDENTIFIER: com.laflabs.cal
         PRODUCT_NAME: Cal
         # Swift 6 runtime isolation: iOS 26 SwiftUI builds ForEach/ViewBuilder items on its async
         # renderer thread, where the main-actor runtime check traps. UI code only (docs/BUILD_PLAN.md).
@@ -141,7 +141,7 @@ targets:
       - target: Cal
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.yulmu.cal.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: com.laflabs.cal.uitests
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         CODE_SIGN_STYLE: Automatic
@@ -159,7 +159,7 @@ targets:
       - target: Cal
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.yulmu.cal.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.laflabs.cal.tests
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         CODE_SIGN_STYLE: Automatic

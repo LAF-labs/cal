@@ -64,7 +64,18 @@ struct CalApp: App {
     /// True until the live store is attached (never with sample data).
     private var isLoading: Bool { data == nil && sampleStore == nil }
     private var clock: Clock { data?.store.clock ?? ScreenshotMode.clock(prefs: prefsStore.prefs) }
-    private var settingsServices: SettingsServices { data.map { .live($0) } ?? .preview(locale: clock.locale) }
+    private var settingsServices: SettingsServices {
+        var services: SettingsServices = data.map { .live($0) } ?? .preview(locale: clock.locale)
+        // Settings › Weather reads and asks through the shared forecast.
+        let weather = weather, clock = clock
+        services.locationPermission = { weather.permission }
+        services.requestLocation = {
+            await weather.requestLocation(now: clock.now(), clock: clock)
+            return weather.permission
+        }
+        services.weatherLegalURL = { weather.credit.legalPageURL }
+        return services
+    }
     /// Settings › Appearance, or the run's `-uiAppearance` override (Debug only), which is applied
     /// here and never written into the saved prefs (RL-11).
     private var appearance: Appearance { LaunchOptions.appearance(saved: prefsStore.prefs.appearance) }
@@ -72,9 +83,11 @@ struct CalApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(data: data, isLoading: isLoading, notifications: notifications)
-                .environment(\.settingsServices, settingsServices)
                 .environment(account)
                 .onboarding(account, ready: !isLoading)
+                // Outside the onboarding overlay too: its calendar and notification steps go
+                // through the live services.
+                .environment(\.settingsServices, settingsServices)
                 .environment(\.calendarStore, store)
                 .environment(\.prefsStore, prefsStore)
                 .environment(\.clock, clock)
@@ -93,6 +106,8 @@ struct CalApp: App {
             switch ScenePhaseWork(phase) {
             case .becameActive:
                 data?.becameActive()
+                // Location may have changed in iOS Settings (Settings › Weather, the Today button).
+                weather.checkPermission()
                 Task { await account.refreshCredentialState() }
             case .wentToBackground:
                 // The debounced snapshot write may be suspended with the app: write it now (RL-13).

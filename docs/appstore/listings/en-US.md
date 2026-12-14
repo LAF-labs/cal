@@ -40,7 +40,7 @@ TO-DOS THAT KEEP UP
 Swipe a task to tomorrow, or all the way to done. Late tasks wait at the top of Today until you deal with them. Keep "someday" ideas without a date.
 
 REPEATS AND REMINDERS
-Daily, weekdays, weekly, every two weeks or monthly, ending when you like. Alerts for events and tasks, and an optional morning summary. Cal asks for notifications only when you add your first alert.
+Daily, weekdays, weekly, every two weeks or monthly, ending when you like. Alerts for events and tasks, and a short morning summary of your day. Cal asks for notifications only when you add your first alert.
 
 ALL YOUR CALENDARS
 Turn on calendar access to see events from the calendars already on your iPhone — iCloud, Google, Exchange and more — next to your own plans, and edit them in place. It's optional.

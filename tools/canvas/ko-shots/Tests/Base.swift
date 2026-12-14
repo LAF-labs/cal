@@ -10,7 +10,7 @@ class ShotBase: XCTestCase {
     override func setUp() async throws { continueAfterFailure = false }
 
     func launch() {
-        let app = XCUIApplication(bundleIdentifier: "com.yulmu.cal")
+        let app = XCUIApplication(bundleIdentifier: "com.laflabs.cal")
         let en = env["SHOT_LANG"] == "en"
         app.launchArguments = ["-useSampleData", "-uiAppearance", appearance,
                                "-AppleLanguages", en ? "(en)" : "(ko)", "-AppleLocale", en ? "en_US" : "ko_KR",

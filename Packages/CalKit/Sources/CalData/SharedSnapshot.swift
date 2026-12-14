@@ -9,7 +9,7 @@ import CalCore
 /// store (which only the app may write, and which CloudKit mirrors).
 public enum CalSharedContainer {
     /// Must match the App Group entitlement of the app and its extensions.
-    public static let appGroupIdentifier = "group.com.yulmu.cal"
+    public static let appGroupIdentifier = "group.com.laflabs.cal"
     static let snapshotFileName = "upcoming.json"
 
     /// The shared directory; nil without the App Group entitlement (then nothing is written).

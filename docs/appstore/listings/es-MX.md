@@ -37,7 +37,7 @@ PENDIENTES QUE NO SE QUEDAN ATRÁS
 Desliza un pendiente para pasarlo a mañana, o hasta el final para terminarlo. Lo atrasado te espera arriba en Hoy hasta que lo resuelvas. Y lo de "algún día" puede quedarse sin fecha.
 
 REPETICIONES Y RECORDATORIOS
-Diario, entre semana, semanal, cada dos semanas o mensual, con fecha de fin si quieres. Alertas para eventos y pendientes, y un «Resumen de la mañana» opcional. Cal pide permiso de notificaciones solo cuando agregas tu primera alerta.
+Diario, entre semana, semanal, cada dos semanas o mensual, con fecha de fin si quieres. Alertas para eventos y pendientes, y un «Resumen de la mañana» con tu día. Cal pide permiso de notificaciones solo cuando agregas tu primera alerta.
 
 TODOS TUS CALENDARIOS
 Activa el acceso al calendario para ver junto a tus planes los eventos de los calendarios que ya tienes en tu iPhone (iCloud, Google, Exchange y más) y editarlos ahí mismo. Es opcional.

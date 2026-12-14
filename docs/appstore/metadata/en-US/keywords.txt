@@ -1,0 +1,1 @@
+agenda,schedule,reminder,organizer,daily,weekly,monthly,event,todo,checklist,manager,simple,icloud

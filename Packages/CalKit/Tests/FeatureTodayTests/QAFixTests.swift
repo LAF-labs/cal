@@ -127,7 +127,7 @@ import CalDesign
                                 isAllDay: true, categoryID: CalCategory.homeID)
         let counted = TodayHeadline.counted([birthday])
         #expect(counted.count == 1)
-        let text = TodayCopy.plainText(TodayCopy(clock: clock).scheduleLine(day: today, today: today, events: counted.count, openTasks: 0))
+        let text = TodayCopy.plainText(TodayCopy(clock: clock).scheduleLine(day: today, today: today, events: counted.count))
         #expect(text == "1 event today.")
     }
 

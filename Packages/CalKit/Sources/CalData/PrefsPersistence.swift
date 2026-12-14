@@ -36,6 +36,7 @@ public final class PrefsPersistence {
         static let hour24 = "prefs.hour24"
         static let defaultLength = "prefs.defaultLength"
         static let defaultAlert = "prefs.defaultAlert"
+        /// Written by builds that had the summary switch. Only erased now (the summary is always on).
         static let morningSummary = "prefs.morningSummary"
         /// Sentinel stored for "nil" so a cleared value syncs too.
         static let none = "none"
@@ -132,7 +133,6 @@ public final class PrefsPersistence {
         put(p.hour24, default: d.hour24, CloudKey.hour24)
         put(p.defaultLength, default: d.defaultLength, CloudKey.defaultLength)
         put(p.defaultAlert, default: d.defaultAlert, CloudKey.defaultAlert)
-        put(p.morningSummary, default: d.morningSummary, CloudKey.morningSummary)
     }
 
     /// Cloud values win for keys that exist there; missing keys keep the local value.
@@ -148,7 +148,6 @@ public final class PrefsPersistence {
         if let v = value(CloudKey.hour24) { p.hour24 = (v as? NSNumber)?.boolValue }
         if case let n as NSNumber = value(CloudKey.defaultLength) ?? nil { p.defaultLength = n.doubleValue }
         if let v = value(CloudKey.defaultAlert) { p.defaultAlert = (v as? NSNumber)?.doubleValue }
-        if case let n as NSNumber = value(CloudKey.morningSummary) ?? nil { p.morningSummary = n.boolValue }
         return p
     }
 

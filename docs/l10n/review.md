@@ -182,3 +182,63 @@ Abbreviated dates no longer double the sentence's period, and CJK headlines no l
 | `Sign out of Apple?` | Vuoi scollegarti da Apple? | “Vuoi scollegarti da Apple?” for “Sign out of Apple?” – check against Apple's wording. |
 | `Team check-in` | Punto con il team | Sample titles lightly localised (Sara, Matteo, permesso ZTL, Aperitivo icon name); “Punto con il team” for Team check-in – natural? |
 | `At` | Ora | “At” (panel label, Korean uses “time”) rendered as “Ora”; Hour picker is also “Ora” and the Time chip “Orario” – check these don’t clash on screen. |
+
+## Today weather headline (added 2026-12-14)
+
+The new weather + event-count headline (`weather.full.*`, `weather.short.*`, `headline.events.*`, `headline.schedule.*`) and the Notifications row. Rules: docs/weather-copy.md. `weather.short.*` must fit one line at 375 pt.
+
+### Japanese (ja)
+- `weather.short.colder.later` = '*{day}は{n}度ダウン。*': Used 「{n}度ダウン／アップ」 (weather-news style) for later days so it fits one line with a date; 「下がります」 would be ~12 chars. OK in tone?
+- `headline.events.busy.today` = '{events}、充実した一日です。': Busy day rendered as 「充実した一日」 (warm, positive) rather than 「忙しい一日」; confirm it reads naturally after 予定4件.
+- `weather.short.rain.maybe.later` = '*{day}は雨かも。*': 「{day}は雨かも。」 is casual (not です/ます) to fit one line; today's version is fully polite.
+- `weather.short.rain.evening.today` = '*夜から雨の予報です。*': Evening (18–24 h) rendered as 夜から; tonight line is 今夜. Check the two don't feel redundant.
+- `Today’s plan every morning at %@, plus your alerts` = '毎朝%@に今日の予定と、通知をお届け': Subtitle wording 「毎朝%@に今日の予定と、通知をお届け」; alternative 「毎朝%@の朝のまとめと通知」 if 朝のまとめ should appear.
+
+### Chinese (Simplified) (zh-Hans)
+- `headline.events.few` = '安排了 {events}。': “安排了 {events}。” chosen over “有 {events}。” for a calmer feel; check it reads naturally under the weather line.
+- `weather.short.heatWave.today` = '*今天高温酷热。*': Heat wave rendered as 高温酷热 to stay distinct from Hot (很热); 热浪 felt too literal for mainland users.
+- `weather.full.warmNight.today.1` = '*今晚闷热*，睡前让房间凉快些。': KO 열대야 has no everyday mainland equivalent; used 今晚闷热.
+- `weather.short.colder.later` = '*{day}降温 {n} 度。*': Degrees written as “{n} 度” (not °) to read naturally in both °C and °F; confirm.
+- `Today’s plan every morning at %@, plus your alerts` = '每天 %@ 推送今日安排及你的提醒': Dropped 早上 because %@ already shows 上午7:30 in 12-hour time.
+
+### Chinese (Traditional) (zh-Hant)
+- `weather.full.bitterCold.today.1` = '*寒流來襲。*今天記得多穿幾層。': Bitter cold rendered with 寒流來襲 (Taiwan's everyday word for a cold snap); also used in short/tomorrow/later lines.
+- `weather.short.warmNight.today` = '*今晚很悶熱。*': Warm night = 今晚很悶熱 rather than 熱帶夜; check it reads natural for Taiwan.
+- `weather.short.heatWave.today` = '*今天熱浪來襲。*': Heat wave = 熱浪來襲; CWA wording is 高溫, but 熱浪 is common in everyday Taiwanese usage.
+- `headline.events.busy.today` = '{events}，充實的一天。': 'A full day' = 充實的一天 (warm, not 忙碌) — confirm tone.
+
+### Spanish (es)
+- `weather.short.firstSnow.later` = '*Primera nevada {day}.*': "Primera nevada pasado mañana." runs ~29 chars; may wrap to two lines on 375 pt. No shorter natural phrasing kept the meaning.
+- `weather.short.heatWave.later` = '*Calorón {day}.*': Used colloquial "Calorón" to fit one line ("Ola de calor pasado mañana" is 27 chars). Check it is not too casual for a heat warning.
+- `weather.short.rain.heavy.later` = '*Aguacero {day}.*': "Aguacero" (downpour) chosen for length instead of "Lluvias fuertes"; confirm it reads right for a whole day of heavy rain.
+- `weather.short.rain.evening.today` = '*Lluvia por la noche.*': Evening (18–24 h) and tonight both land on "noche" in Spanish: "Lluvia por la noche" vs "Lluvia esta noche".
+- `Today’s plan every morning at %@, plus your alerts` = 'El plan del día a las %@ y tus alertas': Dropped "every morning" to stay short; the row sits under "Todos los días" so the daily sense is kept.
+
+### French (fr)
+- `weather.short.firstSnow.later` = '*Première neige {day}.*': « Première neige après-demain. » is 28 chars, over one line; fine for demain/weekday. Shorter option needed if it wraps.
+- `weather.short.rain.maybe.later` = '*Pluie possible {day}.*': Same: 27 chars with « après-demain »; « Pluie possible samedi. » fits.
+- `weather.short.colder.later` = '*{n}° de moins {day}.*': « 8° de moins après-demain. » is ~25 chars; if it wraps, « Chute de {n}° {day}. » is the fallback.
+- `headline.events.busy.later` = '{events}, journée bien remplie en vue.': « ●●● 3 événements, journée bien remplie en vue. » may run to two lines; « en vue » marks the future day.
+- `Today’s plan every morning at %@, plus your alerts` = 'Résumé matinal à %@ et vos alertes': Used the glossary term « Résumé matinal » (morning summary) instead of a literal « Le programme du jour chaque matin à… » to stay short.
+
+### German (de)
+- `weather.short.firstSnow.later` = '*{day} erster Schnee.*': „Am Donnerstag erster Schnee.“ ≈ 28 chars, may overflow one line; dropping „erster“ would fit but reads like plain snow.
+- `weather.short.rain.maybe.later` = '*{day} Regen möglich.*': „Am Donnerstag Regen möglich.“ ≈ 28 chars; shortest natural German for ‘might rain’. Alternative: „{day} Regen?“
+- `weather.short.mild.later` = '*{day} herrlich.*': „Morgen herrlich.“ is clipped telegram style; „schönes Wetter“/„Traumwetter“ were too long for one line.
+- `weather.short.clear.later` = '*{day} sonnig.*': All {day} templates put {day} first: German short dates end in a period („am 28. Dez.“), so ending on {day}. would print „Dez..“.
+- `headline.schedule.events.past` = '{day} hattest du {events}.': Rephrased with past tense („Gestern hattest du ●● 2 Termine.“) instead of EN’s „2 Termine gestern.“
+- `Today’s plan every morning at %@, plus your alerts` = 'Tagesplan um %@ und deine Erinnerungen': ‘every morning’ dropped to stay ≤ 40 chars; the time already implies it.
+
+### Portuguese (Brazil) (pt-BR)
+- `weather.short.rain.maybe.later` = '*Pode chover {day}.*': pt-BR headline.day.in2 is 'depois de amanhã' (16 chars), so with it the short later lines run ~25–29 chars (Pode chover / Chuva forte / Muito frio / Esquenta {n}° / Tempo bom + depois de amanhã) and may wrap. Suggest pt-BR in2 = '{weekday}' like EN; then every short line is ≤ 26 chars (EN parity).
+- `weather.short.clear.later` = '*Sol {day}.*': {day} far = 'em {date}' and pt-BR {date} is '28 de dez.', so every '{day}.' template ends 'dez..' (double period). Same in other langs with abbreviated months (es/fr/de); best fixed in code (collapse '..').
+- `weather.short.firstSnow.later` = '*1ª neve {day}.*': '1ª neve' to fit one line ('Primeira neve' + weekday/date is ~28 chars). OK in a headline?
+- `weather.short.heatWave.later` = '*Calorão {day}.*': 'Calorão' (colloquial) for heat wave because 'Onda de calor {day}' is too long; today line keeps 'Onda de calor hoje.'
+- `weather.full.rain.allDay.today.1` = '*Chove e para o dia todo.*': 'Chove e para o dia todo' = colloquial for 'rain on and off all day'.
+
+### Italian (it)
+- `weather.short.heatWave.later` = '*Gran caldo {day}.*': Short lines use “Gran caldo” for heat wave (“Ondata di caldo” does not fit one line); full lines keep “Ondata di caldo”. OK?
+- `weather.short.rain.afternoon.tomorrow` = '*Domani pomeriggio piove.*': 24–25 chars, same length as EN; fits only if 28 pt allows it. Alternative: “Pioggia domani pom.” (abbreviation, avoided).
+- `weather.short.rain.heavy.later` = '*Piove forte {day}.*': With {day} = a long date (“il 28 dicembre”) this may exceed one line; depends on how {date} is formatted.
+- `headline.schedule.events.past` = '{events} {day}.': No past-tense verb (“c’erano” would agree with the count after the slot); reads “● 2 impegni ieri.” like EN.
+- `Today’s plan every morning at %@, plus your alerts` = 'Riepilogo ogni mattina alle %@ e avvisi': Uses the glossary term “Riepilogo” (morning summary) instead of a literal “piano di oggi” to stay ≤ 40 chars.

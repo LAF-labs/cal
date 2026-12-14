@@ -61,6 +61,8 @@ public enum NotificationPlanner {
         overdueCount: (Date) -> Int = { _ in 0 },
         limit: Int = 60
     ) -> [PlannedAlert] {
+        // Settings › Notifications off: nothing (the scheduler then clears what's pending).
+        guard prefs.notifications else { return [] }
         let cal = clock.calendar
         let fmt = clock.format
         let l = Localizer(locale: clock.locale, bundle: .module, table: "Data")
@@ -93,20 +95,20 @@ public enum NotificationPlanner {
             ))
         }
 
-        if prefs.morningSummary {
-            for i in 0..<min(horizonDays, 7) {
-                let day = cal.date(byAdding: .day, value: i, to: cal.startOfDay(for: now))!
-                let fire = clock.date(on: day, minutes: summaryMinutes)
-                guard fire > now else { continue }
-                let dayEvents = eventsOn(day)
-                let openTasks = tasksOn(day).filter { !$0.isDone }
-                out.append(PlannedAlert(
-                    id: "summary.\(Int(day.timeIntervalSince1970))", kind: .summary, fireDate: fire,
-                    title: fmt.greeting(.morning, name: prefs.firstName),
-                    body: summaryBody(events: dayEvents, tasks: openTasks, overdue: overdueCount(day), clock: clock),
-                    itemLink: nil
-                ))
-            }
+        // The morning summary comes with notifications (Settings › Notifications), no switch of its own.
+        for i in 0..<min(horizonDays, 7) {
+            let day = cal.date(byAdding: .day, value: i, to: cal.startOfDay(for: now))!
+            let fire = clock.date(on: day, minutes: summaryMinutes)
+            guard fire > now else { continue }
+            let dayEvents = eventsOn(day)
+            let openTasks = tasksOn(day).filter { !$0.isDone }
+            out.append(PlannedAlert(
+                id: "summary.\(Int(day.timeIntervalSince1970))", kind: .summary, fireDate: fire,
+                // No name, like the Today headline.
+                title: fmt.greeting(.morning, name: nil),
+                body: summaryBody(events: dayEvents, tasks: openTasks, overdue: overdueCount(day), clock: clock),
+                itemLink: nil
+            ))
         }
 
         return Array(out.sorted { $0.fireDate == $1.fireDate ? $0.id < $1.id : $0.fireDate < $1.fireDate }.prefix(limit))
@@ -136,8 +138,9 @@ public enum NotificationPlanner {
 }
 
 /// Keeps `UNUserNotificationCenter` in step with the plan. Asks for permission only when an
-/// alert is first needed (`mayAsk` from a save with an alert, or `requestAuthorization()` from
-/// Settings when the user turns the morning summary on).
+/// alert is first needed (`mayAsk` from a save with an alert) or from Settings › Notifications. The
+/// morning summary never asks by itself: it's scheduled whenever permission is granted and the
+/// Settings switch is on.
 @MainActor
 public final class NotificationScheduler {
     public let center: UNUserNotificationCenter
@@ -182,7 +185,7 @@ public final class NotificationScheduler {
         )
         let wantsUserAlerts = plan.contains { $0.kind != .summary }
         var status = await authorizationStatus()
-        if status == .notDetermined, mayAsk, wantsUserAlerts {
+        if status == .notDetermined, mayAsk, wantsUserAlerts, prefs.notifications {
             _ = await requestAuthorization()
             status = await authorizationStatus()
         }

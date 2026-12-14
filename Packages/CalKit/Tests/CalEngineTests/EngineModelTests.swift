@@ -400,28 +400,65 @@ import CalCore
         #expect(SettingsHomeModel.nameLimit == 24)
         SettingsHomeModel.commitName("  Noor   Haddad ", prefsStore: prefs)
         #expect(prefs.prefs.name == "Noor Haddad")
-        let onboarding = OnboardingModel(name: "  Ana  Lima ")
-        #expect(onboarding.trimmedName == "Ana Lima")
-        #expect(onboarding.firstName == "Ana")
-        #expect(onboarding.canContinue)
-        onboarding.leave(to: .apple, prefsStore: prefs)
-        #expect(prefs.prefs.name == "Ana Lima")
-        #expect(onboarding.forward)
-        onboarding.apply(.apple)
-        onboarding.leave(to: .name, prefsStore: prefs)
-        #expect(!onboarding.forward)
     }
 
-    /// Skipping with an empty name keeps an empty saved name empty, and clears a saved one.
-    @Test func skipName() {
-        let prefs = PrefsStore(.preview)
-        prefs.prefs.name = "Old"
+    /// The four welcome steps in order; Skip on all but the last; moves record their direction.
+    @Test func onboardingSteps() {
+        #expect(OnboardingStep.allCases == [.intro, .views, .calendars, .finish])
+        #expect(OnboardingStep.intro.next == .views)
+        #expect(OnboardingStep.finish.next == nil)
+        #expect(OnboardingStep.intro.previous == nil)
+        #expect(OnboardingStep.allCases.filter(\.showsSkip) == [.intro, .views, .calendars])
         let model = OnboardingModel()
-        model.appear(prefs: prefs.prefs)
-        #expect(model.name == "Old")
-        model.skipName()
-        model.leave(to: .apple, prefsStore: prefs)
-        #expect(prefs.prefs.name == "")
+        #expect(model.step == .intro)
+        model.go(to: .calendars)
+        #expect(model.step == .calendars && model.forward)
+        model.aim(at: .views)
+        #expect(!model.forward && model.step == .calendars, "aim only sets the direction")
+        model.go(to: .views)
+        #expect(model.step == .views && !model.forward)
+    }
+
+    /// "Connect calendars" asks once; the answer turns the buttons into Continue.
+    @Test func onboardingConnectCalendars() async {
+        let model = OnboardingModel(step: .calendars)
+        #expect(model.calendars == .idle && !model.calendars.isAnswered)
+        await model.connectCalendars(.preview(access: .notDetermined))
+        #expect(model.calendars == .connected && model.calendars.isAnswered)
+
+        var denied = SettingsServices.preview(access: .notDetermined)
+        denied.requestCalendarAccess = { .denied }
+        let refused = OnboardingModel(step: .calendars)
+        await refused.connectCalendars(denied)
+        #expect(refused.calendars == .denied)
+        await refused.connectCalendars(.preview(access: .notDetermined))
+        #expect(refused.calendars == .denied, "asked once only")
+
+        let again = OnboardingModel()
+        await again.appear(.preview(access: .fullAccess))
+        #expect(again.calendars == .connected, "already connected (welcome screen after Delete account)")
+
+        let en = Clock.preview.copy
+        #expect(OnboardingModel.calendarsResult(.idle, count: 3, copy: en) == nil)
+        #expect(OnboardingModel.calendarsResult(.connected, count: 3, copy: en) == "3 calendars connected.")
+        #expect(OnboardingModel.calendarsResult(.connected, count: 1, copy: en) == "1 calendar connected.")
+        #expect(OnboardingModel.calendarsResult(.connected, count: 0, copy: en) == "Calendars connected.")
+        #expect(OnboardingModel.calendarsResult(.denied, count: 0, copy: en) == "You can turn this on in Settings any time.")
+        #expect(OnboardingModel.calendarsResult(.connected, count: 3, copy: Clock.previewKorean.copy) == "캘린더 3개를 연결했어요.")
+    }
+
+    /// The notifications switch is Settings › Notifications: off until iOS allows, asks when turned on.
+    @Test func onboardingNotificationsSwitch() async {
+        let prefs = PrefsStore(.preview)
+        prefs.prefs.notifications = true
+        let model = OnboardingModel(step: .finish)
+        #expect(!model.notificationsOn(prefs.prefs), "reads off until iOS allows")
+        await model.appear(.preview(notifications: true))
+        #expect(model.notificationsOn(prefs.prefs))
+        model.setNotifications(false, prefsStore: prefs, services: .preview(notifications: true))
+        #expect(!prefs.prefs.notifications && !model.notificationsOn(prefs.prefs))
+        let clock = Clock.preview
+        #expect(model.notificationsSubtitle(prefs.prefs, clock: clock) == SettingsHomeModel().notificationsSubtitle(prefs.prefs, clock: clock))
     }
 
     /// D-18 / D-19: the Apple step only claims iCloud when it's on; KO keeps "Apple로" together.
@@ -440,12 +477,18 @@ import CalCore
         let model = SettingsHomeModel(notificationsDenied: false, showsDiagnostics: false)
         await model.checkNotifications(.preview(notifications: false))
         #expect(model.notificationsDenied)
-        prefs.prefs.morningSummary = true
+        // Settings › Notifications on (the default) but refused: the notice and the subtitle say so.
         #expect(model.showsNotificationsNotice(prefs.prefs))
-        #expect(model.summarySubtitle(prefs.prefs, clock: clock) == "Notifications are off for Cal.")
-        model.setMorningSummary(false, prefsStore: prefs, services: .preview())
-        #expect(!model.notificationsDenied)
-        #expect(!prefs.prefs.morningSummary)
+        #expect(!model.notificationsOn(prefs.prefs))
+        #expect(model.notificationsSubtitle(prefs.prefs, clock: clock) == "Notifications are off for Cal.")
+        prefs.prefs.notifications = false
+        #expect(!model.showsNotificationsNotice(prefs.prefs))
+        #expect(model.notificationsSubtitle(prefs.prefs, clock: clock) == "Today’s plan every morning at 7:30, plus your alerts")
+        // Turning it on asks iOS; allowed → on.
+        model.setNotifications(true, prefsStore: prefs, services: .preview(notifications: true))
+        #expect(prefs.prefs.notifications)
+        for _ in 0..<100 where !model.notificationsOn(prefs.prefs) { await Task.yield() }
+        #expect(model.notificationsOn(prefs.prefs))
         model.revealDiagnostics()
         #expect(model.showsDiagnostics)
 

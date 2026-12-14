@@ -47,7 +47,7 @@ struct DataCopySnapshotTests {
         var alarmed = e1; alarmed.alertOffsets = [0, 900]
         var allDayAlarmed = allDay; allDayAlarmed.start = clock.day(today, plus: 1); allDayAlarmed.end = clock.day(today, plus: 2); allDayAlarmed.alertOffsets = [-32_400]
         var task = t1; task.dueTime = DateComponents(hour: 18, minute: 0); task.alertOffset = 600
-        var prefs = Prefs.preview; prefs.morningSummary = true; prefs.name = "Noor"
+        var prefs = Prefs.preview; prefs.name = "Noor"
         let plan = NotificationPlanner.plan(events: [alarmed, allDayAlarmed], tasks: [task], now: soon.now(), clock: soon, prefs: prefs,
                                             eventsOn: { _ in [e1] }, tasksOn: { _ in [t1] })
         for a in plan.prefix(6) { put("plan(\(a.kind))", "\(a.title) | \(a.body)") }

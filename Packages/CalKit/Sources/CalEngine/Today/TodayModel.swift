@@ -20,6 +20,9 @@ public struct TodayScreen {
     public var tasks: TodayTasksCard?
     /// The weather mark and legal link, while the headline shows weather (WeatherKit attribution).
     public var weatherCredit: WeatherCredit?
+    /// The one-time "See weather here" button under the headline (location not asked yet and
+    /// Settings › Weather › Show weather on; canvas board 13).
+    public var asksForLocation = false
 }
 
 /// One day of the week strip.
@@ -211,8 +214,10 @@ public final class TodayModel {
         // A picked day outside this week (the week moved on) falls back to today.
         let selected = selectedDay.flatMap { day in days.first { clock.isSameDay($0, day) } } ?? today
         let isTodaySelected = clock.isSameDay(selected, today)
+        // Settings › Weather › Show weather off: no forecast, no button, the schedule line.
+        let weather = prefs.showWeather ? weather : nil
         let headline = TodayHeadline(
-            day: selected, now: now, forecast: weather?.forecast(for: selected, now: now, clock: clock),
+            day: selected, now: now, weather: weather?.context(for: selected, now: now, clock: clock),
             dayEvents: isTodaySelected ? dayEvents : (week.events(on: selected) ?? store.events(on: selected)),
             dayTasks: isTodaySelected ? todayTasks : store.tasks(on: selected),
             clock: clock, copy: copy)
@@ -235,7 +240,8 @@ public final class TodayModel {
             schedule: TodaySchedule(events: dayEvents, dayStart: today, dayMinutes: dayMinutes, copy: copy),
             tasks: late.isEmpty && shown.isEmpty ? nil
                 : TodayTasksCard(late: late, today: shown, todayDate: today, isExpanded: isExpanded, copy: copy),
-            weatherCredit: headline.showsWeatherCredit ? (weather?.credit ?? .apple) : nil)
+            weatherCredit: headline.showsWeatherCredit ? (weather?.credit ?? .apple) : nil,
+            asksForLocation: weather?.asksForLocation ?? false)
     }
 
     // MARK: Intents

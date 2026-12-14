@@ -19,5 +19,11 @@ iPhone 13 mini 375×812 · iPhone 13 390×844 (notch) · iPhone 16 393×852 (Dyn
 iPhone 17 Pro 402×874 · iPhone 11 414×896 · iPhone Air 420×912 · iPhone 14 Plus 428×926 ·
 iPhone 16 Plus 430×932 · iPhone 17 Pro Max 440×956.
 
-The regression UI test that runs in CI-style on the smallest and largest phone is
-`UITests/DeviceSizeTests.swift` (see its header for how to run it on both).
+One test only: `TESTS=test8DeleteOnly tools/sizes/sweep.sh …` (Shots/Sizes test name; `REBUILD=1` after editing
+the harness). The 24-hour combo passes `-AppleLocale <ko_KR|en_US>@hours=h23` (`-AppleICUForce24HourTime` does nothing).
+
+The regression UI test for the smallest and largest phone is `UITests/DeviceSizeTests.swift`:
+`tools/sizes/uitest.sh` builds it from a project generated into `.build/sizes-proj` (Cal.xcodeproj is left alone)
+and runs it on iPhone SE (3rd generation), then iPhone 17 Pro Max, one simulator at a time.
+
+The canvas page "기기 크기별 점검" is built from these runs by `tools/canvas/make_sizes_spec.py` + `build_sizes.py`.

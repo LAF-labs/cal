@@ -6,11 +6,12 @@ import CalEngine
 
 /// The Today headline's forecast from Apple Weather (WeatherKit) for where the phone is.
 ///
-/// - Location: When-In-Use, asked the first time a forecast is fetched (Today on screen). One fix,
-///   then location stops. Approximate is enough (`NSLocationDefaultAccuracyReduced`), and the
+/// - Location: When-In-Use, asked only from Today's one-time "See weather here" button or
+///   Settings › Weather (`requestPermission`); `fetch` never asks. One fix, then location stops. Approximate is enough (`NSLocationDefaultAccuracyReduced`), and the
 ///   coordinates are rounded to 0.01° (about 1 km) before they reach WeatherKit. They're never saved.
 /// - Saved: the last daily forecast (no location) in UserDefaults, so the next launch shows it at
-///   once while a fresh one loads.
+///   once while a fresh one loads, with the date of the last snowy day (for "first snow").
+/// - One request: daily from yesterday for ten days, hourly for three (rain timing).
 /// - Needs the WeatherKit capability (App/Cal.entitlements) and WeatherKit enabled for the App ID;
 ///   without them `fetch` throws `.unavailable` and the headline says the schedule instead.
 public final class LiveForecastSource: ForecastSource {
@@ -33,26 +34,61 @@ public final class LiveForecastSource: ForecastSource {
         UserDefaults.standard.removeObject(forKey: defaultsKey)
     }
 
+    public func permission() -> LocationPermission {
+        Self.permission(CLLocationManager().authorizationStatus)
+    }
+
+    public func requestPermission() async -> LocationPermission {
+        Self.permission(await LocationAsker().ask())
+    }
+
+    static func permission(_ status: CLAuthorizationStatus) -> LocationPermission {
+        switch status {
+        case .notDetermined: .notAsked
+        case .authorizedWhenInUse, .authorizedAlways: .allowed
+        case .denied, .restricted: .denied
+        @unknown default: .denied
+        }
+    }
+
     @concurrent
     public func fetch() async throws -> ForecastSnapshot {
+        switch permission() {
+        case .notAsked: throw ForecastError.notAsked
+        case .denied: throw ForecastError.notAllowed
+        case .allowed: break
+        }
         let location = WeatherMapping.coarse(try await Self.currentLocation())
         let service = WeatherService.shared
-        let daily: Forecast<DayWeather>
+        let calendar = Calendar.autoupdatingCurrent
+        let now = Date()
+        let today = calendar.startOfDay(for: now)
+        // From yesterday ("8° colder than yesterday"), ten days; hourly for three days (rain timing).
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: today)!
+        let dailyEnd = calendar.date(byAdding: .day, value: 10, to: today)!
+        let hourlyEnd = calendar.date(byAdding: .day, value: 3, to: today)!
+        let daily: Forecast<DayWeather>, hourly: Forecast<HourWeather>
         do {
-            daily = try await service.weather(for: location, including: .daily)
+            (daily, hourly) = try await service.weather(
+                for: location,
+                including: .daily(startDate: yesterday, endDate: dailyEnd), .hourly(startDate: today, endDate: hourlyEnd))
         } catch {
             throw ForecastError.unavailable
         }
         let credit = (try? await service.attribution).map(WeatherMapping.credit) ?? .apple
-        let calendar = Calendar.autoupdatingCurrent
+        let parts = WeatherMapping.partChances(hourly.forecast.map { ($0.date, $0.precipitationChance) }, calendar: calendar)
         let days = daily.forecast.map { day in
-            WeatherMapping.day(date: day.date, condition: day.condition,
-                               high: day.highTemperature, low: day.lowTemperature,
-                               chance: day.precipitationChance, precipitation: day.precipitation,
-                               calendar: calendar)
+            var forecast = WeatherMapping.day(date: day.date, condition: day.condition,
+                                              high: day.highTemperature, low: day.lowTemperature,
+                                              chance: day.precipitationChance, precipitation: day.precipitation,
+                                              calendar: calendar)
+            forecast.partChances = parts[forecast.stamp]
+            forecast.rainMM = day.precipitationAmountByType.rainfall.converted(to: .millimeters).value
+            return forecast
         }
         guard !days.isEmpty else { throw ForecastError.unavailable }
-        let snapshot = ForecastSnapshot(days: days, fetchedAt: Date(), credit: credit)
+        let snapshot = ForecastSnapshot(days: days, fetchedAt: now, credit: credit)
+            .carryingHistory(from: saved(), now: now, calendar: calendar)
         if let data = try? JSONEncoder().encode(snapshot) {
             UserDefaults.standard.set(data, forKey: defaultsKey)
         }
@@ -64,7 +100,7 @@ public final class LiveForecastSource: ForecastSource {
     @concurrent
     static func currentLocation() async throws -> CLLocation {
         #if os(iOS)
-        // Keeps When-In-Use in force (and asks for it the first time) while the fix comes in.
+        // Keeps When-In-Use in force while the fix comes in (it was granted before `fetch`).
         let session = CLServiceSession(authorization: .whenInUse)
         defer { session.invalidate() }
         #endif
@@ -89,16 +125,41 @@ public final class LiveForecastSource: ForecastSource {
     }
 }
 
+/// Shows the When-In-Use prompt and waits for the answer (the manager lives on the main actor).
+@MainActor
+final class LocationAsker: NSObject, @preconcurrency CLLocationManagerDelegate {
+    private let manager = CLLocationManager()
+    private var answer: CheckedContinuation<CLAuthorizationStatus, Never>?
+
+    func ask() async -> CLAuthorizationStatus {
+        guard manager.authorizationStatus == .notDetermined else { return manager.authorizationStatus }
+        return await withCheckedContinuation { continuation in
+            answer = continuation
+            manager.delegate = self
+            manager.requestWhenInUseAuthorization()
+        }
+    }
+
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        let status = manager.authorizationStatus
+        guard status != .notDetermined, let answer else { return }
+        self.answer = nil
+        answer.resume(returning: status)
+    }
+}
+
 /// WeatherKit values → CalEngine's `DayForecast` (pure, tested in CalWeatherTests).
 public enum WeatherMapping {
     public static func sky(_ condition: WeatherCondition) -> DayForecast.Sky {
         switch condition {
-        case .clear, .mostlyClear, .hot, .frigid, .breezy, .windy: .clear
+        case .clear, .mostlyClear, .hot, .frigid: .clear
+        case .breezy, .windy: .windy
         case .partlyCloudy: .partlyCloudy
-        case .cloudy, .mostlyCloudy, .foggy, .haze, .smoky, .blowingDust: .cloudy
+        case .cloudy, .mostlyCloudy, .blowingDust: .cloudy
+        case .foggy, .haze, .smoky: .fog
         case .drizzle, .rain, .heavyRain, .sunShowers, .freezingDrizzle, .freezingRain, .hail,
-             .isolatedThunderstorms, .scatteredThunderstorms, .thunderstorms, .strongStorms,
              .tropicalStorm, .hurricane: .rain
+        case .isolatedThunderstorms, .scatteredThunderstorms, .thunderstorms, .strongStorms: .thunderstorm
         case .snow, .heavySnow, .flurries, .sunFlurries, .blizzard, .blowingSnow, .sleet, .wintryMix: .snow
         @unknown default: .cloudy
         }
@@ -120,6 +181,21 @@ public enum WeatherMapping {
                     highC: high.converted(to: .celsius).value, lowC: low.converted(to: .celsius).value,
                     precipitationChance: min(max(chance, 0), 1),
                     precipitation: self.precipitation(precipitation))
+    }
+
+    /// Hourly chances → each day's highest chance per part (morning 6–12, afternoon 12–18, evening
+    /// 18–24), keyed by `DayForecast.stamp`. Days the hours don't fully reach get what they cover.
+    public static func partChances(_ hours: [(date: Date, chance: Double)], calendar: Calendar) -> [Int: [Double]] {
+        var out: [Int: [Double]] = [:]
+        for (date, chance) in hours {
+            let hour = calendar.component(.hour, from: date)
+            guard let part = DayPart.allCases.first(where: { $0.hours.contains(hour) }) else { continue }
+            let key = DayForecast.stamp(date, calendar: calendar)
+            var parts = out[key] ?? Array(repeating: 0, count: DayPart.allCases.count)
+            parts[part.rawValue] = max(parts[part.rawValue], min(max(chance, 0), 1))
+            out[key] = parts
+        }
+        return out
     }
 
     static func credit(_ attribution: WeatherAttribution) -> WeatherCredit {

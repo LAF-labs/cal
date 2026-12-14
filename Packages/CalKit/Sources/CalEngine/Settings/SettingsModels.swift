@@ -4,7 +4,7 @@ import CalCore
 
 /// Pages inside Settings.
 public enum SettingsRoute: Hashable, Sendable {
-    case categories, calendars, licences, deleteAccount
+    case categories, calendars, licences, deleteAccount, weather
 }
 
 /// Cal's web pages: the static site in `site/`, served by GitHub Pages. The one place to change
@@ -91,8 +91,10 @@ public enum SyncCopy {
 /// row, the name in the account card. Lives as `@State` in `SettingsHome`.
 @Observable
 public final class SettingsHomeModel {
-    /// Notification permission was refused (checked on appear, on return, and when the summary flips).
+    /// Notification permission was refused (checked on appear, on return, and when the switch flips).
     public var notificationsDenied: Bool
+    /// Notification permission is granted (false while iOS hasn't asked yet, or refused).
+    public var notificationsAllowed = false
     /// Diagnostics row: always in Debug builds; in Release after a long press on the version line.
     public var showsDiagnostics: Bool
     public private(set) var isExporting = false
@@ -124,30 +126,43 @@ public final class SettingsHomeModel {
 
     // MARK: State
 
-    /// Alerts or the summary are on, so a denied permission matters.
-    public static func needsNotifications(_ prefs: Prefs) -> Bool {
-        prefs.morningSummary || prefs.defaultAlert != nil
+    /// The "Notifications are off" card shows: the switch is on but iOS refuses.
+    public func showsNotificationsNotice(_ prefs: Prefs) -> Bool {
+        notificationsDenied && prefs.notifications
     }
 
-    /// The "Notifications are off" card shows.
-    public func showsNotificationsNotice(_ prefs: Prefs) -> Bool {
-        notificationsDenied && Self.needsNotifications(prefs)
+    /// Settings › Notifications shows on: the user wants them and iOS allows them.
+    public func notificationsOn(_ prefs: Prefs) -> Bool {
+        prefs.notifications && notificationsAllowed
     }
 
     // MARK: Intents
 
     public func checkNotifications(_ services: SettingsServices) async {
-        notificationsDenied = await services.notificationsAllowed() == false
+        let status = await services.notificationsAllowed()
+        notificationsDenied = status == false
+        notificationsAllowed = status == true
     }
 
-    /// The summary switch: saves at once; turning it on asks for permission.
-    public func setMorningSummary(_ on: Bool, prefsStore: PrefsStore, services: SettingsServices) {
-        prefsStore.prefs.morningSummary = on
-        guard on else { notificationsDenied = false; return }
+    /// Settings › Notifications (alerts and the morning summary): saves at once; turning it on asks
+    /// iOS for permission (the first time; after a refusal the notice links to iOS Settings).
+    public func setNotifications(_ on: Bool, prefsStore: PrefsStore, services: SettingsServices) {
+        prefsStore.prefs.notifications = on
+        guard on else { return }
         Task {
             let allowed = await services.requestNotifications()
+            notificationsAllowed = allowed
             notificationsDenied = !allowed
         }
+    }
+
+    /// Under "Notifications": what it brings (the 7:30 summary and alerts), or that iOS has them off.
+    public func notificationsSubtitle(_ prefs: Prefs, clock: Clock) -> String {
+        let copy = clock.copy
+        if notificationsDenied && prefs.notifications {
+            return copy("Notifications are off for Cal.")
+        }
+        return copy("Today’s plan every morning at %@, plus your alerts", clock.format.time(minutes: 450))
     }
 
     /// "Export diagnostics": builds the file once at a time, then raises the share sheet.
@@ -215,6 +230,20 @@ public final class SettingsHomeModel {
         return weekdayName(day, clock: clock)
     }
 
+    /// Settings › Display › Temperature: System / Celsius (°C) / Fahrenheit (°F).
+    public static func temperatureLabel(_ unit: TemperatureUnit, copy: Copy) -> String {
+        switch unit {
+        case .system: copy("System")
+        case .celsius: copy("Celsius (°C)")
+        case .fahrenheit: copy("Fahrenheit (°F)")
+        }
+    }
+
+    /// The Weather row's value: On / Off.
+    public static func weatherValue(_ prefs: Prefs, copy: Copy) -> String {
+        prefs.showWeather ? copy("On") : copy("Off")
+    }
+
     public static func appearanceLabel(_ appearance: Appearance, copy: Copy) -> String {
         switch appearance {
         case .system: copy("System")
@@ -225,16 +254,6 @@ public final class SettingsHomeModel {
 
     public static func hourLabel(_ is24: Bool, copy: Copy) -> String {
         is24 ? copy("24-hour") : copy("12-hour")
-    }
-
-    /// Under "Morning summary": the time and what it is, or that notifications are off.
-    public func summarySubtitle(_ prefs: Prefs, clock: Clock) -> String {
-        let copy = clock.copy
-        if notificationsDenied && prefs.morningSummary {
-            return copy("Notifications are off for Cal.")
-        }
-        let time = clock.format.time(minutes: 450)
-        return copy("%@ · today’s plan in one line", time)
     }
 
     /// The Calendars row's value: the access state, or the first two shown calendars.
@@ -308,46 +327,98 @@ public final class CalendarsPageModel {
 
 // MARK: - Onboarding
 
-/// The three welcome screens.
-public enum OnboardingStep: Int, CaseIterable, Sendable { case name, apple, permissions }
+/// The four welcome screens (owner-approved design, canvas "온보딩 시안", 2026-12-14): the day in a
+/// sentence, the three views, the user's calendars, then Sign in with Apple and notifications.
+/// No name step: Today no longer greets by name, and Sign in with Apple fills it in.
+public enum OnboardingStep: Int, CaseIterable, Sendable {
+    case intro, views, calendars, finish
 
-/// Welcome screens' state: the step, the typed name, the direction of the last move.
+    public var next: OnboardingStep? { OnboardingStep(rawValue: rawValue + 1) }
+    public var previous: OnboardingStep? { OnboardingStep(rawValue: rawValue - 1) }
+    /// Steps 1–3 show Skip (straight to Today, nothing asked); the last one ends with Start planning.
+    public var showsSkip: Bool { self != .finish }
+}
+
+/// The calendars step: what happened to "Connect calendars".
+public enum OnboardingCalendars: Equatable, Sendable {
+    /// Not asked yet (or the user moved on with Not now).
+    case idle
+    /// The system prompt is up.
+    case asking
+    /// Full access: the user's calendars show in Cal.
+    case connected
+    /// Refused (now or before): Settings can turn it on later.
+    case denied
+
+    /// After an answer the buttons become Continue.
+    public var isAnswered: Bool { self == .connected || self == .denied }
+}
+
+/// Welcome screens' state: the step, the direction of the last move, the calendar answer and the
+/// notifications switch. Permissions are asked only from their own controls (calendar access from
+/// "Connect calendars", notifications from the switch); location is never asked here.
 @Observable
 public final class OnboardingModel {
     public var step: OnboardingStep
-    public var name: String
     /// The last move went forward (the slide direction).
     public private(set) var forward = true
+    public private(set) var calendars: OnboardingCalendars = .idle
+    /// The notifications switch is Settings › Notifications itself: same pref, same permission
+    /// state, same request (today-weather's decision, 2026-12-14).
+    public let notifications = SettingsHomeModel(showsDiagnostics: false)
 
-    public init(step: OnboardingStep = .name, name: String = "") {
+    public init(step: OnboardingStep = .intro) {
         self.step = step
-        self.name = name
     }
 
-    /// The name with spaces collapsed, capped at `SettingsHomeModel.nameLimit` (EL-11).
-    public var trimmedName: String { SettingsHomeModel.cleanName(name) }
-    public var firstName: String { trimmedName.split(separator: " ").first.map(String.init) ?? "" }
-    /// "Continue" on the name step needs a name ("Skip" doesn't).
-    public var canContinue: Bool { !trimmedName.isEmpty }
-
-    /// On appear: start from the saved name.
-    public func appear(prefs: Prefs) {
-        if name.isEmpty { name = prefs.name }
+    /// Records the direction of the coming move, before it animates: the leaving page reads it.
+    public func aim(at next: OnboardingStep) {
+        forward = next.rawValue >= step.rawValue
     }
 
-    /// "Skip" on the name step: forget the typed name.
-    public func skipName() { name = "" }
+    /// Moves to `next`; run it inside the view's animation.
+    public func go(to next: OnboardingStep) {
+        aim(at: next)
+        step = next
+    }
 
-    /// Leaves the current step. From the name step the name is saved (an empty one only clears a
-    /// saved name). Run the step change itself in the view's animation: `apply(next)`.
-    public func leave(to next: OnboardingStep, prefsStore: PrefsStore) {
-        if step == .name, !trimmedName.isEmpty || prefsStore.prefs.name.isEmpty == false {
-            prefsStore.prefs.name = trimmedName
+    /// On appear: whether calendars are already connected (welcome screen again after Delete
+    /// account), and the notification permission, so the switch shows what Settings shows.
+    public func appear(_ services: SettingsServices) async {
+        if services.calendarAccess() == .fullAccess { calendars = .connected }
+        await notifications.checkNotifications(services)
+    }
+
+    /// "Connect calendars": the system prompt (first time only), then the answer. A second tap
+    /// while the prompt is coming does nothing.
+    public func connectCalendars(_ services: SettingsServices) async {
+        guard calendars == .idle else { return }
+        calendars = .asking
+        let access = await services.requestCalendarAccess()
+        calendars = access == .fullAccess ? .connected : .denied
+    }
+
+    /// The switch reads on only when the user wants notifications and iOS allows them.
+    public func notificationsOn(_ prefs: Prefs) -> Bool { notifications.notificationsOn(prefs) }
+
+    /// The switch: saves at once; turning it on asks iOS (the first time).
+    public func setNotifications(_ on: Bool, prefsStore: PrefsStore, services: SettingsServices) {
+        notifications.setNotifications(on, prefsStore: prefsStore, services: services)
+    }
+
+    /// Under the switch: the 7:30 summary and alerts, or that iOS has them off.
+    public func notificationsSubtitle(_ prefs: Prefs, clock: Clock) -> String {
+        notifications.notificationsSubtitle(prefs, clock: clock)
+    }
+
+    /// Under the calendars step's buttons once answered. `count`: the user's calendars Cal can show.
+    public static func calendarsResult(_ state: OnboardingCalendars, count: Int, copy: Copy) -> String? {
+        switch state {
+        case .idle, .asking: nil
+        case .connected: count > 0 ? copy("%lld calendars connected.", count) : copy("Calendars connected.")
+        case .denied: copy("You can turn this on in Settings any time.")
         }
-        forward = next.rawValue > step.rawValue
     }
-
-    public func apply(_ next: OnboardingStep) { step = next }
 
     /// Whether plans go to iCloud on this iPhone (an iCloud account with iCloud on for Cal).
     public static func usesICloud(_ status: SyncStatus) -> Bool {
@@ -357,12 +428,12 @@ public final class OnboardingModel {
         }
     }
 
-    /// "Sign in, if you like." body. Only claims iCloud when it's on (D-18/D-19). "Apple\u{2060}로": a word
-    /// joiner keeps the Korean particle on the same line as the word (no "Apple / 로" break).
+    /// Under Sign in with Apple: it's optional. Only claims iCloud when it's on (D-18/D-19).
+    /// "Apple\u{2060}로": a word joiner keeps the Korean particle with the word (no "Apple / 로" break).
     public static func appleStepBody(_ copy: Copy, iCloud: Bool) -> String {
         iCloud
-            ? copy("Your plans live in your own iCloud either way. Signing in with Apple links Cal to your Apple Account; your email stays private.")
-            : copy("Your plans stay on this iPhone either way, and sync with iCloud once it’s on. Signing in with Apple links Cal to your Apple Account; your email stays private.")
+            ? copy("Optional. Your plans live in your own iCloud either way, and your email stays private.")
+            : copy("Optional. Your plans stay on this iPhone either way, and sync with iCloud once it’s on. Your email stays private.")
     }
 }
 
@@ -415,6 +486,42 @@ public final class DeleteAccountModel {
                 isDeleting = false
                 showToast(Toast(copy("Couldn’t delete. Try again.")))
             }
+        }
+    }
+}
+
+/// Settings › Weather (canvas board 13): show weather, the location permission and what to do about it.
+public enum WeatherSettings {
+    public enum LocationAction: Equatable, Sendable {
+        /// Not asked yet: "Allow now" shows the system prompt.
+        case ask
+        /// Denied: "Turn on in iPhone Settings".
+        case openSettings
+        case none
+    }
+
+    public static func permissionLabel(_ permission: LocationPermission, copy: Copy) -> String {
+        switch permission {
+        case .notAsked: copy("Not asked")
+        case .allowed: copy("Allowed")
+        case .denied: copy("Denied")
+        }
+    }
+
+    /// The line under the permission row.
+    public static func permissionDetail(_ permission: LocationPermission, copy: Copy) -> String {
+        switch permission {
+        case .notAsked: copy("Today shows a “See weather here” button once. Allowing here asks the same question.")
+        case .allowed: copy("Approximate location, only while you use Cal. Used only to fetch the weather, never saved.")
+        case .denied: copy("Location is off for Cal, so the weather can’t show.")
+        }
+    }
+
+    public static func action(_ permission: LocationPermission) -> LocationAction {
+        switch permission {
+        case .notAsked: .ask
+        case .denied: .openSettings
+        case .allowed: .none
         }
     }
 }

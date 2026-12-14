@@ -3,8 +3,8 @@ import Testing
 import CalCore
 @testable import CalEngine
 
-// The Today headline's weather sentence (owner, 2026-12-14: "오늘은 흐려요, 내일은 비와요, 28일은
-// 눈와요나 추워요", no name) and its schedule-line fallback. Live WeatherKit isn't reachable from
+// The Today headline: weather plus the number of events (owner, 2026-12-14, threads 99d51697,
+// 162b8d42, e24acad9; phrase bank in docs/weather-copy.md) and its schedule-line fallback. Live WeatherKit isn't reachable from
 // tests; everything here runs on fixed forecasts.
 
 @Suite struct WeatherWordTests {
@@ -48,78 +48,184 @@ import CalCore
     }
 }
 
-@Suite struct WeatherSentenceTests {
-    let en = TodayCopy(clock: .preview)          // Fri 23 Jan 2026, en_US
+@Suite struct WeatherMomentTests {
+    func day(_ kind: MockDay) -> DayForecast { kind.forecast(on: Clock.preview.today, calendar: Clock.preview.calendar) }
+    func moment(_ kind: MockDay, ahead: Int = 0, hour: Int = 9, before: Double? = nil, first: Bool = false,
+                fahrenheit: Bool = false) -> WeatherMoment {
+        WeatherMoment.resolve(WeatherContext(forecast: day(kind), previousHighC: before, firstSnow: first),
+                              daysAhead: ahead, hour: hour, fahrenheit: fahrenheit)
+    }
+
+    /// First match wins: first snow, snow, rain (timed), big change, extremes, mild, the sky.
+    @Test func order() {
+        #expect(moment(.firstSnow, first: true) == .firstSnow)
+        #expect(moment(.snow) == .snow)
+        #expect(moment(.rain, before: -10) == .rain(.afternoon))   // rain beats a big change
+        #expect(moment(.colder, before: 9) == .colder(8))
+        #expect(moment(.warmer, before: 9) == .warmer(8))
+        #expect(moment(.warmer, before: 9, fahrenheit: true) == .warmer(14))
+        #expect(moment(.bitter) == .bitterCold)
+        #expect(moment(.cold) == .cold)
+        #expect(moment(.heatWave) == .heatWave)
+        #expect(moment(.hot) == .hot)
+        #expect(moment(.mild) == .mild)
+        #expect(moment(.clear) == .clear)
+        #expect(moment(.cloudy) == .cloudy)
+    }
+
+    /// Rain timing from the hourly parts; today drops windows that are over.
+    @Test func rainTiming() {
+        #expect(moment(.rainMorning) == .rain(.morning))
+        #expect(moment(.rain) == .rain(.afternoon))
+        #expect(moment(.rainEvening) == .rain(.evening))
+        #expect(moment(.rainEvening, hour: 20) == .rain(.night))
+        #expect(moment(.rainAllDay) == .rain(.allDay))
+        #expect(moment(.rainAllDay, hour: 19) == .rain(.night))     // only the evening is left
+        #expect(moment(.rainMorning, hour: 13) == .rain(.over))
+        #expect(moment(.rainMaybe) == .rain(.maybe))
+        #expect(moment(.heavyRain) == .rain(.heavy))
+        #expect(moment(.rain, ahead: 1) == .rain(.afternoon))   // tomorrow keeps its timing
+        #expect(moment(.rain, ahead: 3) == .rain(.day))         // later days: no timing
+    }
+
+    /// Night lines today only.
+    @Test func nightToday() {
+        #expect(moment(.clear, hour: 21) == .clearNight)
+        #expect(moment(.cloudy, hour: 23) == .cloudyNight)
+        #expect(moment(.clear, ahead: 1, hour: 21) == .clear)
+    }
+
+    @Test func firstSnowNeedsAWatchedSeason() {
+        let clock = Clock.preview
+        let cal = clock.calendar
+        let snow = MockDay.snow.forecast(on: clock.today, calendar: cal)   // 23 Jan 2026
+        var snap = ForecastSnapshot(days: [snow], fetchedAt: clock.now(), lastSnow: nil, trackingSince: 20250901)
+        #expect(WeatherContext.isFirstSnow(snow, in: snap, now: clock.now(), calendar: cal, southern: false))
+        snap.lastSnow = 20251220
+        #expect(!WeatherContext.isFirstSnow(snow, in: snap, now: clock.now(), calendar: cal, southern: false))
+        snap.lastSnow = 20250301   // last season
+        #expect(WeatherContext.isFirstSnow(snow, in: snap, now: clock.now(), calendar: cal, southern: false))
+        snap.trackingSince = 20251215   // set up in midwinter: never "first"
+        #expect(!WeatherContext.isFirstSnow(snow, in: snap, now: clock.now(), calendar: cal, southern: false))
+    }
+
+    @Test func historyCarriesOver() {
+        let clock = Clock.preview
+        let cal = clock.calendar
+        let yesterday = MockDay.snow.forecast(on: clock.day(clock.today, plus: -1), calendar: cal)
+        let today = MockDay.snow.forecast(on: clock.today, calendar: cal)
+        let fresh = ForecastSnapshot(days: [yesterday, today], fetchedAt: clock.now())
+        let carried = fresh.carryingHistory(from: ForecastSnapshot(days: [], fetchedAt: clock.now(), trackingSince: 20251001),
+                                            now: clock.now(), calendar: cal)
+        #expect(carried.trackingSince == 20251001)
+        #expect(carried.lastSnow == 20260122)   // yesterday counts, today doesn't yet
+        #expect(fresh.carryingHistory(from: nil, now: clock.now(), calendar: cal).trackingSince == 20260123)
+    }
+
+    /// Every reachable moment × day has a full and a short template.
+    @Test func everyCellHasLines() {
+        let moments: [WeatherMoment] = [.firstSnow, .snow, .colder(8), .warmer(8), .bitterCold, .cold, .heatWave, .hot,
+                                        .mild, .clear, .cloudy] + [.morning, .afternoon, .evening, .allDay, .maybe, .heavy, .day].map { .rain($0) }
+        let f = MockDay.clear.forecast(on: Clock.preview.today, calendar: Clock.preview.calendar)
+        for m in moments {
+            for ahead in [0, 1, 2, 6] {
+                if ahead > 1, case .rain(let r) = m, [.morning, .afternoon, .evening, .allDay].contains(r) { continue }
+                #expect(WeatherCopy.fullKey(m, daysAhead: ahead, hour: 9, day: f) != nil, "\(m) +\(ahead)")
+                #expect(WeatherCopy.shortKey(m, daysAhead: ahead, hour: 9) != nil, "\(m) +\(ahead)")
+            }
+        }
+        for m: WeatherMoment in [.clearNight, .cloudyNight, .warmNight, .rain(.night), .rain(.over)] {
+            #expect(WeatherCopy.fullKey(m, daysAhead: 0, hour: 21, day: f) != nil)
+            #expect(WeatherCopy.shortKey(m, daysAhead: 0, hour: 21) != nil)
+        }
+    }
+
+    /// The same day and cell always pick the same variant.
+    @Test func variantIsStable() {
+        let f = MockDay.clear.forecast(on: Clock.preview.today, calendar: Clock.preview.calendar)
+        let a = WeatherCopy.variant(of: 3, cell: "clear.today", day: f)
+        #expect((0..<20).allSatisfy { _ in WeatherCopy.variant(of: 3, cell: "clear.today", day: f) == a })
+        #expect((0..<3).contains(a))
+    }
+}
+
+@Suite struct WeatherLineTests {
+    let en = TodayCopy(clock: .preview)          // Fri 23 Jan 2026, en_US (°F)
     let ko = TodayCopy(clock: .previewKorean)
     let clock = Clock.preview
     var today: Date { clock.today }
 
-    func forecast(_ sky: DayForecast.Sky, high: Double = 12, low: Double = 4, chance: Double = 0,
-                  _ precipitation: DayForecast.Precipitation = .none) -> DayForecast {
-        DayForecast(year: 2026, month: 1, day: 23, sky: sky, highC: high, lowC: low,
-                    precipitationChance: chance, precipitation: precipitation)
+    func ctx(_ kind: MockDay, plus days: Int = 0, before: Double? = nil, first: Bool = false) -> WeatherContext {
+        WeatherContext(forecast: kind.forecast(on: clock.day(today, plus: days), calendar: clock.calendar),
+                       previousHighC: before, firstSnow: first)
+    }
+    func short(_ copy: TodayCopy, _ c: WeatherContext, plus days: Int = 0, hour: Int = 9) -> String {
+        TodayCopy.plainText(copy.weatherShort(c, day: clock.day(today, plus: days), today: today, hour: hour))
+    }
+    func full(_ copy: TodayCopy, _ c: WeatherContext, plus days: Int = 0, hour: Int = 9) -> String {
+        let pieces = copy.weatherFull(c, day: clock.day(today, plus: days), today: today, hour: hour)
+        return TodayCopy.plainText(Array(pieces.prefix { $0 != .lineBreak }))
     }
 
-    var samples: [(WeatherWord, DayForecast)] {
-        [(.clear, forecast(.clear)), (.cloudy, forecast(.cloudy)), (.rain, forecast(.rain, chance: 0.8, .rain)),
-         (.snow, forecast(.snow, high: 1, low: -3, chance: 0.7, .snow)), (.cold, forecast(.clear, high: 0, low: -8)),
-         (.hot, forecast(.clear, high: 32, low: 24))]
+    /// The owner's favourite, word for word (thread 162b8d42).
+    @Test func rainThisAfternoon() {
+        #expect(full(ko, ctx(.rain)) == "오후에 비 소식이 있어요. 우산 챙기세요.")
+        #expect(full(en, ctx(.rain)) == "Rain this afternoon — bring an umbrella.")
+        #expect(short(ko, ctx(.rain)) == "오후에 비 소식이 있어요.")
+        #expect(short(en, ctx(.rain)) == "Rain this afternoon.")
     }
 
-    /// Line 1 only (line 2 is the temperatures).
-    func firstLine(_ copy: TodayCopy, _ f: DayForecast, plus days: Int) -> String {
-        let pieces = copy.weatherSentence(f, day: clock.day(today, plus: days), today: today)
-        let line = Array(pieces.prefix { $0 != .lineBreak })
-        return TodayCopy.plainText(line)
+    @Test func shortLinesKorean() {
+        #expect(short(ko, ctx(.clear)) == "오늘은 맑아요.")
+        #expect(short(ko, ctx(.cloudy, plus: 1), plus: 1) == "내일은 흐려요.")
+        #expect(short(ko, ctx(.rain, plus: 2), plus: 2) == "모레는 비가 와요.")
+        #expect(short(ko, ctx(.snow, plus: 5), plus: 5) == "28일은 눈이 와요.")
+        #expect(short(ko, ctx(.colder, before: 9)) == "어제보다 8도 낮아요.")
+        #expect(short(ko, ctx(.firstSnow, first: true)) == "첫눈이 와요!")
+        #expect(short(ko, ctx(.clear), hour: 21) == "맑은 밤이에요.")
     }
 
-    @Test func koreanEachWordToday() {
-        let expected: [WeatherWord: String] = [
-            .clear: "오늘은 맑아요.", .cloudy: "오늘은 흐려요.", .rain: "오늘은 비 와요.",
-            .snow: "오늘은 눈 와요.", .cold: "오늘은 추워요.", .hot: "오늘은 더워요.",
-        ]
-        for (word, f) in samples { #expect(firstLine(ko, f, plus: 0) == expected[word]) }
+    @Test func shortLinesEnglish() {
+        #expect(short(en, ctx(.clear)) == "Sunny today.")
+        #expect(short(en, ctx(.cloudy, plus: 1), plus: 1) == "Cloudy tomorrow.")
+        #expect(short(en, ctx(.rain, plus: 2), plus: 2) == "Rain on Sunday.")
+        #expect(short(en, ctx(.colder, before: 9)) == "14° colder than yesterday.")   // °F
+        #expect(short(en, ctx(.rainMorning, plus: 1), plus: 1) == "Rain tomorrow morning.")
     }
 
-    @Test func englishEachWordToday() {
-        let expected: [WeatherWord: String] = [
-            .clear: "It’s sunny today.", .cloudy: "It’s cloudy today.", .rain: "It’ll rain today.",
-            .snow: "It’ll snow today.", .cold: "It’s cold today.", .hot: "It’s hot today.",
-        ]
-        for (word, f) in samples { #expect(firstLine(en, f, plus: 0) == expected[word]) }
+    @Test func fullLinesKorean() {
+        #expect(full(ko, ctx(.colder, before: 9)) == "어제보다 8도 낮아요. 겉옷 챙기세요.")
+        #expect(full(ko, ctx(.firstSnow, first: true)) == "첫눈이 와요!")
+        #expect(full(ko, ctx(.snow, plus: 1), plus: 1).hasPrefix("내일"))
+        #expect(full(ko, ctx(.heatWave)) == "폭염이에요. 한낮엔 무리하지 마세요.")
+        #expect(full(ko, ctx(.rain, plus: 5), plus: 5).hasPrefix("28일은"))
     }
 
-    /// 오늘 / 내일 / 모레 / N일 (within the week), M월 N일 beyond; today / tomorrow / weekday / date.
-    @Test func relativeDays() {
-        let rain = forecast(.rain, chance: 0.8, .rain), cloudy = forecast(.cloudy)
-        #expect(firstLine(ko, cloudy, plus: 1) == "내일은 흐려요.")
-        #expect(firstLine(ko, rain, plus: 2) == "모레는 비 와요.")
-        #expect(firstLine(ko, rain, plus: 5) == "28일은 비 와요.")      // Wed 28 Jan
-        #expect(firstLine(ko, rain, plus: 9) == "2월 1일은 비 와요.")
-        #expect(firstLine(en, cloudy, plus: 1) == "It’ll be cloudy tomorrow.")
-        #expect(firstLine(en, rain, plus: 2) == "It’ll rain on Sunday.")
-        #expect(firstLine(en, cloudy, plus: 5) == "It’ll be cloudy on Wednesday.")
-        #expect(firstLine(en, cloudy, plus: 9) == "It’ll be cloudy on Feb 1.")
+    /// Strong first sentence, muted rest; the full line ends with the high and low.
+    @Test func fullLineShape() {
+        let pieces = ko.weatherFull(ctx(.rain), day: today, today: today, hour: 9)
+        #expect(pieces.first == .words("오후에 비 소식이 있어요.", muted: false))
+        #expect(pieces.contains(.lineBreak))
+        #expect(pieces.last == .words(ko.temperatures(ctx(.rain).forecast), muted: true))
     }
 
-    /// The condition word is the one primary piece; the rest is muted.
-    @Test func onlyTheWeatherWordIsPrimary() {
-        for copy in [en, ko] {
-            let pieces = copy.weatherSentence(forecast(.cloudy), day: today, today: today)
-            let primary = pieces.compactMap { if case .words(let t, false) = $0 { t } else { nil } }
-            #expect(primary.count == 1)
-            #expect(primary[0].contains("흐려요") || primary[0] == "cloudy")
+    @Test func eventsLines() {
+        func line(_ copy: TodayCopy, _ n: Int, plus days: Int = 0) -> String {
+            TodayCopy.plainText(copy.eventsLine(events: n, day: clock.day(today, plus: days), today: today))
         }
+        #expect(line(ko, 2) == "일정 2개 있어요.")
+        #expect(line(ko, 3) == "일정 3개, 바쁜 하루예요.")
+        #expect(line(ko, 4, plus: 1) == "일정 4개, 바쁜 하루가 되겠어요.")
+        #expect(line(en, 1) == "1 event on the calendar.")
+        #expect(line(en, 5) == "5 events — a full day.")
+        #expect(line(en, 5, plus: 2) == "5 events — a full day ahead.")
     }
 
-    /// Line 2: high and low in the locale's unit (°C in Korea, °F in the US).
+    /// Line 2 of the full line: high and low in the locale's unit (°C in Korea, °F in the US).
     @Test func temperatureLine() {
-        let f = forecast(.cloudy, high: 4, low: -3)
+        let f = DayForecast(year: 2026, month: 1, day: 23, sky: .cloudy, highC: 4, lowC: -3)
         #expect(ko.temperatures(f) == "최고 4° · 최저 -3°" || ko.temperatures(f) == "최고 4° · 최저 −3°")
         #expect(en.temperatures(f) == "High 39° · Low 27°")
-        let pieces = ko.weatherSentence(f, day: today, today: today)
-        #expect(pieces.firstIndex(of: .lineBreak) == 2)
-        #expect(pieces.last == .words(ko.temperatures(f), muted: true))
     }
 }
 
@@ -129,38 +235,37 @@ import CalCore
     let clock = Clock.preview
     var today: Date { clock.today }
 
-    func text(_ copy: TodayCopy, plus days: Int = 0, _ events: Int, _ tasks: Int) -> String {
-        TodayCopy.plainText(copy.scheduleLine(day: clock.day(today, plus: days), today: today, events: events, openTasks: tasks))
+    func text(_ copy: TodayCopy, plus days: Int = 0, _ events: Int) -> String {
+        TodayCopy.plainText(copy.scheduleLine(day: clock.day(today, plus: days), today: today, events: events))
     }
 
     @Test func korean() {
-        #expect(text(ko, 3, 2) == "오늘은 일정 3개, 할 일 2개 있어요.")
-        #expect(text(ko, 3, 0) == "오늘은 일정 3개 있어요.")
-        #expect(text(ko, 0, 2) == "오늘은 할 일 2개 있어요.")
-        #expect(text(ko, 0, 0) == "오늘은 일정이 없어요.")
-        #expect(text(ko, plus: 1, 1, 0) == "내일은 일정 1개 있어요.")
-        #expect(text(ko, plus: 2, 0, 0) == "모레는 일정이 없어요.")
-        #expect(text(ko, plus: -1, 2, 0) == "어제는 일정 2개 있었어요.")
-        #expect(text(ko, plus: -3, 0, 0) == "20일은 일정이 없었어요.")
+        #expect(text(ko, 4) == "오늘은 일정 4개, 바쁜 하루예요.")
+        #expect(text(ko, 2) == "오늘은 일정 2개 있어요.")
+        #expect(text(ko, 0) == "오늘은 비어 있어요. 여유롭게 보내세요.")
+        #expect(text(ko, plus: 1, 1) == "내일은 일정 1개 있어요.")
+        #expect(text(ko, plus: 1, 3) == "내일은 일정 3개, 바쁜 하루가 되겠어요.")
+        #expect(text(ko, plus: 2, 0) == "모레는 아직 비어 있어요.")
+        #expect(text(ko, plus: -1, 2) == "어제는 일정 2개 있었어요.")
+        #expect(text(ko, plus: -3, 0) == "20일은 일정이 없었어요.")
     }
 
     @Test func english() {
-        #expect(text(en, 3, 2) == "3 events and 2 tasks today.")
-        #expect(text(en, 1, 0) == "1 event today.")
-        #expect(text(en, 0, 1) == "1 task today.")
-        #expect(text(en, 0, 0) == "Nothing planned today.")
-        #expect(text(en, plus: 1, 2, 0) == "2 events tomorrow.")
-        #expect(text(en, plus: -1, 0, 0) == "Nothing planned yesterday.")
-        #expect(text(en, plus: 3, 0, 4) == "4 tasks on Monday.")
+        #expect(text(en, 3) == "3 events today — a full day.")
+        #expect(text(en, 1) == "1 event today.")
+        #expect(text(en, 0) == "Nothing on the calendar today — enjoy the breathing room.")
+        #expect(text(en, plus: 1, 2) == "2 events tomorrow.")
+        #expect(text(en, plus: -1, 0) == "Nothing planned yesterday.")
+        #expect(text(en, plus: 3, 0) == "Nothing planned on Monday — wide open.")
     }
 
-    /// Short: one line of pieces, beads stay with their counts.
+    /// One line; the bead group stays with its count.
     @Test func keepsBeadsWithCountsAndHasNoBreak() {
         for copy in [en, ko] {
-            let pieces = copy.scheduleLine(day: today, today: today, events: 3, openTasks: 5)
+            let pieces = copy.scheduleLine(day: today, today: today, events: 3)
             #expect(!pieces.contains(.lineBreak))
             let groups = TodayHeadline.grouped(pieces)
-            #expect(groups.filter { if case .pair = $0 { true } else { false } }.count == 2)
+            #expect(groups.filter { if case .pair = $0 { true } else { false } }.count == 1)
         }
     }
 }
@@ -180,8 +285,22 @@ import CalCore
                               clock: clock, copy: copy)
         #expect(h.icon == .weather(.cloudy))
         #expect(h.showsWeatherCredit)
-        #expect(h.spoken.hasPrefix("It’s cloudy today."))
+        // No events: the fuller cloudy line (one of the day's variants), then the high and low.
+        #expect(["Cloudy today.", "Gray skies all day.", "Not much sun today."].contains { h.spoken.hasPrefix($0) })
         #expect(!h.spoken.contains("Noor") && !h.spoken.contains("Good morning"))
+    }
+
+    /// With events: one short weather line, then the count (no tasks).
+    @Test func eventsDayIsShortWeatherThenCount() {
+        let store = InMemoryStore(clock: clock)
+        let events = store.events(on: today)
+        let h = TodayHeadline(day: today, now: clock.now(), forecast: cloudy(on: today), dayEvents: events,
+                              dayTasks: store.tasks(on: today), clock: clock, copy: copy)
+        #expect(!events.isEmpty)
+        #expect(h.spoken.hasPrefix("Cloudy today."))
+        #expect(h.pieces.filter { $0 == .lineBreak }.count == 1)
+        #expect(!h.pieces.contains(.taskRings))
+        #expect(h.countPiece("events") != nil && h.countPiece("tasks") == nil)
     }
 
     @Test func noForecastFallsBackToTheScheduleLine() {
@@ -190,7 +309,7 @@ import CalCore
                               dayTasks: store.tasks(on: today), clock: clock, copy: copy)
         #expect(h.forecast == nil && !h.showsWeatherCredit)
         #expect(h.icon == .sun)
-        #expect(h.spoken.hasSuffix("today."))
+        #expect(h.spoken.contains("today"))
         #expect(!h.spoken.contains("Noor"))
     }
 
@@ -302,13 +421,16 @@ import CalCore
         let model = TodayModel()
         model.startSession(day: today, now: clock.now(), calendar: clock.calendar)
         var screen = model.screen(now: clock.now(), store: store, clock: clock, prefs: .preview, weather: weather)
-        #expect(screen.headline.spoken.hasPrefix("It’s sunny today."))
+        // The sample day has events: the short weather line, then the count.
+        #expect(screen.headline.spoken.hasPrefix("Sunny today."))
+        #expect(screen.headline.spoken.contains("event"))
         #expect(screen.weatherCredit != nil)
         #expect(screen.week.filter(\.isSelected).map(\.isToday) == [true])
 
         model.tapDay(clock.day(today, plus: 2), today: today, calendar: clock.calendar)
         screen = model.screen(now: clock.now(), store: store, clock: clock, prefs: .preview, weather: weather)
-        #expect(screen.headline.spoken.hasPrefix("It’ll rain on Sunday."))
+        #expect(screen.headline.spoken.contains("Sunday"))
+        #expect(screen.headline.spoken.localizedCaseInsensitiveContains("rain"))
         #expect(screen.week.first(where: \.isSelected)?.day == clock.day(today, plus: 2))
 
         // A past day: no weather, the schedule line, no credit.
@@ -324,7 +446,7 @@ import CalCore
         let store = InMemoryStore(clock: Clock.previewKorean)
         let screen = TodayModel().screen(now: clock.now(), store: store, clock: .previewKorean, prefs: .preview)
         #expect(screen.headline.spoken.hasPrefix("오늘은"))
-        #expect(screen.headline.spoken.hasSuffix("있어요.") || screen.headline.spoken.hasSuffix("없어요."))
+        #expect(!screen.headline.spoken.contains("할 일"))
         #expect(screen.weatherCredit == nil)
     }
 

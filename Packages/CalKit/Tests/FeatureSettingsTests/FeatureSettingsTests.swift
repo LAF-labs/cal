@@ -234,7 +234,7 @@ import CalCore
         #expect(SyncCopy.explanation(.upToDate, copy) == nil)
     }
 
-    /// QA R-1: the pages are the GitHub Pages site in `site/` (`tools/site/fill.sh` sets the account).
+    /// QA R-1: the pages are the GitHub Pages site in `site/` (LAF-labs org: `https://laf-labs.github.io/cal/`).
     @Test func linksLiveInOnePlace() {
         let root = SettingsLinks.siteRoot
         #expect(root.hasPrefix("https://") && root.hasSuffix(".github.io/cal/"))

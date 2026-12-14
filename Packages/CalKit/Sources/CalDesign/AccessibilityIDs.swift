@@ -25,6 +25,8 @@ public enum CalA11yID {
     public static let onboardingSkip = "onboarding.skip"
     public static let onboardingNotNow = "onboarding.notNow"
     public static let onboardingStart = "onboarding.start"
+    public static let onboardingConnect = "onboarding.connectCalendars"
+    public static let onboardingNotifications = "onboarding.notifications"
 
     // Tasks
     public static let taskRing = "task.ring"

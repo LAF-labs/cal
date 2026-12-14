@@ -30,7 +30,7 @@ public enum CalStoreLocation: Hashable, Sendable {
 /// Builds the app's `ModelContainer`.
 public enum CalDataContainer {
     /// Must match the app's iCloud entitlement.
-    public static let cloudKitContainerIdentifier = "iCloud.com.yulmu.cal"
+    public static let cloudKitContainerIdentifier = "iCloud.com.laflabs.cal"
     /// Same file for iCloud and local-only, so turning iCloud on later uploads what's there.
     public static let storeName = "Cal"
 

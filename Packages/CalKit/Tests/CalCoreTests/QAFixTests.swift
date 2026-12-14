@@ -40,13 +40,13 @@ import Testing
         #expect(IconGuesser.guess(title: title, category: nil) == icon)
     }
 
-    // D-17: off until the user turns it on (Settings asks for permission then).
-    @Test func morningSummaryIsOffByDefault() throws {
-        #expect(Prefs().morningSummary == false)
-        let old = try JSONDecoder().decode(Prefs.self, from: Data(#"{"name":"Noor"}"#.utf8))
-        #expect(old.morningSummary == false)
-        let kept = try JSONDecoder().decode(Prefs.self, from: Data(#"{"name":"Noor","morningSummary":true}"#.utf8))
-        #expect(kept.morningSummary == true)
+    // The morning summary is always on now (owner, thread a013b976): prefs saved with the old
+    // switch still load, and the key isn't written any more.
+    @Test func oldMorningSummaryKeyIsIgnored() throws {
+        let kept = try JSONDecoder().decode(Prefs.self, from: Data(#"{"name":"Noor","morningSummary":false}"#.utf8))
+        #expect(kept.name == "Noor")
+        let written = String(decoding: try JSONEncoder().encode(Prefs.preview), as: UTF8.self)
+        #expect(!written.contains("morningSummary"))
     }
 
     // Sample mode: ticking a task off uses the store's clock (screenshots pin it).

@@ -1,0 +1,29 @@
+#!/bin/zsh
+# Upload the App Store product page with fastlane deliver. Run by the OWNER, signed in to App Store Connect
+# (Apple ID with Admin/App Manager, or an API key in $FASTLANE_API_KEY_PATH). Nothing here runs automatically.
+#
+#   tools/appstore-shots/release.sh          # first: build metadata + screenshots (no upload)
+#   tools/appstore-shots/upload.sh           # then: dry run (fastlane shows an HTML preview, uploads nothing)
+#   tools/appstore-shots/upload.sh --go      # upload metadata, screenshots, age rating (no binary, no review)
+#   tools/appstore-shots/upload.sh --privacy # App Privacy answers (needs an Apple ID login; API keys can't)
+#
+# Fill in docs/appstore/metadata/copyright.txt (STORE["copyright"] in export_metadata.py) before --go.
+set -euo pipefail
+ROOT=${0:A:h:h:h}
+cd "$ROOT"
+command -v fastlane >/dev/null || { echo "fastlane not installed (brew install fastlane)"; exit 1; }
+grep -q LEGAL_NAME docs/appstore/metadata/copyright.txt && { echo "copyright.txt still says LEGAL_NAME"; exit 1; }
+
+ARGS=(--app_identifier com.laflabs.cal --platform ios
+      --metadata_path docs/appstore/metadata
+      --screenshots_path docs/appstore/screenshots/upload
+      --app_rating_config_path docs/appstore/deliver/app_rating_config.json
+      --skip_binary_upload true --submit_for_review false --automatic_release false
+      --overwrite_screenshots true --run_precheck_before_submit false)
+
+case ${1:-} in
+  --go)      fastlane deliver "${ARGS[@]}" --force true ;;
+  --privacy) fastlane run upload_app_privacy_details_to_app_store app_identifier:com.laflabs.cal \
+               json_path:docs/appstore/deliver/app_privacy_details.json ;;
+  *)         fastlane deliver "${ARGS[@]}" --force false ;;   # asks before upload, shows the HTML preview
+esac

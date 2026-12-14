@@ -13,7 +13,11 @@ if [[ ! -d $DD/Build/Products ]] || [[ -n ${REBUILD:-} ]]; then
   xcodebuild build-for-testing -project SizeShots.xcodeproj -scheme Shots -destination "id=$UDID" -derivedDataPath $DD -quiet 2>&1 | grep error
 fi
 mkdir -p $OUT
+# TESTS: one test or several, comma-separated (e.g. TESTS=test1Tabs,test3Sheet); none = all.
+only=(-only-testing:Shots/Sizes)
+[[ -n ${TESTS:-} ]] && only=(${(s:,:)TESTS})
+[[ -n ${TESTS:-} ]] && only=(${only/#/-only-testing:Shots/Sizes/})
 TEST_RUNNER_SIZE_DIR=$OUT TEST_RUNNER_SIZE_LANG=$LANG_ TEST_RUNNER_SIZE_APPEARANCE=$APP_ TEST_RUNNER_SIZE_ARGS="$*" \
 TEST_RUNNER_SIZE_ONLY=${ONLY:-} \
   xcodebuild test-without-building -project SizeShots.xcodeproj -scheme Shots -destination "id=$UDID" \
-  -derivedDataPath $DD -only-testing:Shots/Sizes${TESTS:+/$TESTS} 2>&1 | grep -E "error:|Test Case.*(passed|failed)|Executed"
+  -derivedDataPath $DD $only 2>&1 | grep -E "error:|Test Case.*(passed|failed)|Executed"

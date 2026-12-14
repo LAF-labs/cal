@@ -12,8 +12,8 @@ import CalEngine
 @Suite struct WeatherMappingTests {
     @Test(arguments: [
         (WeatherCondition.clear, DayForecast.Sky.clear), (.mostlyClear, .clear), (.partlyCloudy, .partlyCloudy),
-        (.cloudy, .cloudy), (.mostlyCloudy, .cloudy), (.foggy, .cloudy), (.haze, .cloudy),
-        (.drizzle, .rain), (.rain, .rain), (.heavyRain, .rain), (.thunderstorms, .rain), (.freezingRain, .rain),
+        (.cloudy, .cloudy), (.mostlyCloudy, .cloudy), (.foggy, .fog), (.haze, .fog), (.windy, .windy), (.breezy, .windy),
+        (.drizzle, .rain), (.rain, .rain), (.heavyRain, .rain), (.thunderstorms, .thunderstorm), (.freezingRain, .rain),
         (.snow, .snow), (.flurries, .snow), (.blizzard, .snow), (.sleet, .snow), (.wintryMix, .snow),
     ])
     func sky(_ condition: WeatherCondition, _ expected: DayForecast.Sky) {

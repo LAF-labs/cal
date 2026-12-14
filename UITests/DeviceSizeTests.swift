@@ -49,7 +49,12 @@ final class DeviceSizeTests: XCTestCase {
     /// A fresh simulator puts the QuickPath intro over the first keyboard.
     func closeKeyboardIntro() {
         let intro = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Speed up your typing'")).firstMatch
-        if intro.exists { app.buttons["Continue"].firstMatch.tap(); wait(0.6) }
+        guard intro.exists else { return }
+        // Its own Continue, below the intro text (the welcome screen has a Continue too).
+        let below = app.buttons.matching(NSPredicate(format: "label == 'Continue'")).allElementsBoundByIndex
+            .first { $0.frame.minY > intro.frame.minY }
+        (below ?? app.buttons["Continue"].firstMatch).tap()
+        wait(0.6)
     }
 
     func assertInside(_ e: XCUIElement, _ what: String, file: StaticString = #filePath, line: UInt = #line) {
@@ -194,28 +199,42 @@ final class DeviceSizeTests: XCTestCase {
 
     // MARK: Onboarding
 
-    /// First launch: with the name field focused and the keyboard up, Continue and Skip ride above
-    /// the keyboard (they used to stay behind it, so an empty name had no way forward).
-    func testOnboardingButtonsClearTheKeyboard() {
-        addUIInterruptionMonitor(withDescription: "Location") { alert in
-            for title in ["Don’t Allow", "Don't Allow"] where alert.buttons[title].exists {
-                alert.buttons[title].tap(); return true
-            }
-            return false
-        }
+    /// The welcome screen's Skip and Continue sit fully on screen and can be tapped: after
+    /// Settings › Delete account brings it back mid-session, and at first launch. (The old name step
+    /// left them under the keyboard; the four-step onboarding has no text field, so this guards the
+    /// fixed bottom chrome on the smallest and largest phone.)
+    func testOnboardingAfterDeleteAccountButtonsReachable() {
+        launch()
+        let settings = button("Settings")
+        XCTAssertTrue(settings.waitForExistence(timeout: 5), "settings button")
+        settings.tap()
+        wait(1.4)
+        let row = id(CalA11yID.settingsRow("deleteAccount"))
+        for _ in 0..<6 where !row.isHittable { app.swipeUp(velocity: .slow) }
+        row.tap()
+        wait(1.2)
+        let hold = id(CalA11yID.deleteAccountHold)
+        for _ in 0..<4 where !hold.isHittable { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(hold.waitForExistence(timeout: 4), "delete hold button")
+        hold.press(forDuration: 2.8)
+        assertWelcomeButtonsReachable()
+    }
+
+    func testOnboardingButtonsReachable() {
         launch(sampleData: false, ["-settings.hasOnboarded", "NO"])
+        assertWelcomeButtonsReachable()
+    }
+
+    private func assertWelcomeButtonsReachable(file: StaticString = #filePath, line: UInt = #line) {
         let skip = id(CalA11yID.onboardingSkip)
-        XCTAssertTrue(skip.waitForExistence(timeout: 15), "onboarding")
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        for _ in 0..<2 where springboard.alerts.firstMatch.waitForExistence(timeout: 2) {
-            let alert = springboard.alerts.firstMatch
-            let no = alert.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Don'")).firstMatch
-            (no.exists ? no : alert.buttons.element(boundBy: alert.buttons.count - 1)).tap()
-            wait(1)
+        let next = id(CalA11yID.onboardingContinue)
+        XCTAssertTrue(skip.waitForExistence(timeout: 15), "welcome screen", file: file, line: line)
+        XCTAssertTrue(next.waitForExistence(timeout: 4), "Continue", file: file, line: line)
+        wait(1)
+        let screen = app.windows.firstMatch.frame
+        for (e, what) in [(skip, "Skip"), (next, "Continue")] {
+            XCTAssertTrue(screen.contains(e.frame), "\(what) \(e.frame) runs off the screen \(screen) on \(size)", file: file, line: line)
+            XCTAssertTrue(e.isHittable, "\(what) not hittable on \(size)", file: file, line: line)
         }
-        guard let top = keyboardTop(timeout: 6) else { return }
-        assertAbove(skip, keyboard: top, "Skip")
-        assertAbove(id(CalA11yID.onboardingContinue), keyboard: top, "Continue")
-        XCTAssertTrue(skip.isHittable, "Skip not hittable with the keyboard up on \(size)")
     }
 }

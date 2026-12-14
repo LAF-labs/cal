@@ -159,7 +159,7 @@ public final class MemoryAccountStorage: AccountStorage {
 /// Apple user id in the Keychain (this device only), onboarding flag in UserDefaults.
 @MainActor
 final class KeychainAccountStorage: AccountStorage {
-    private let service = "com.yulmu.cal.account"
+    private let service = "com.laflabs.cal.account"
     private let account = "appleUserID"
     private let defaults = UserDefaults.standard
     private let onboardedKey = "settings.hasOnboarded"

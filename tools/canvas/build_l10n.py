@@ -53,7 +53,11 @@ if __name__ == '__main__':
     notes['l10n-intro'] = {"x": COL * len(SCREENS) + 40, "y": TOP, "w": 560, "size": "m", "fill": "gray", "page": "l10n",
                            "text": "10개 언어 · 다크 · iPhone 17 Pro (6.3\") · 샘플 데이터, 2026-12-08 15:20. "
                                    "날짜·시간·주 시작은 각 언어의 기본 지역 형식(en_US, ko_KR, ja_JP, zh_CN, zh_TW, es_MX, fr_FR, de_DE, pt_BR, it_IT)을 따릅니다. "
-                                   "한국어·영어 외 8개 언어는 원어민 검토 전입니다(docs/l10n/review.md)."}
+                                   "한국어·영어 외 8개 언어는 원어민 검토 전입니다(docs/l10n/review.md). "
+                                   "375pt(iPhone SE)에서도 10개 언어 모두 잘림 없음을 확인했습니다. 확인 중 바꾼 것: "
+                                   "포르투갈어 '일정'을 compromisso → evento(달력 문장의 점이 사라지던 문제), "
+                                   "독일어 '기본 알림'을 Erinnerung으로(375pt에서 단어 중간 줄바꿈), "
+                                   "중·일 캘린더 이름 구분자를 '、'로."}
     for r, (lang, name) in enumerate(LANGS):
         notes[f'l10n-row-{lang}'] = {"x": 0, "y": r * ROW, "text": f"{name} ({lang})", "kind": "title1",
                                      "maxW": COL * len(SCREENS) - 80, "page": "l10n"}

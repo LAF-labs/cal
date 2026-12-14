@@ -1,19 +1,23 @@
 import Foundation
 import CalCore
 
-/// The Today headline for the selected day, as values (owner, 2026-12-14: short, the day's weather,
-/// no name).
+/// The Today headline for the selected day, as values: the weather and the number of events
+/// (owner, 2026-12-14, thread e24acad9; no name, no tasks).
 ///
-/// With a forecast: "☁ 오늘은 흐려요. / 최고 4° · 최저 −3°" · "☁ It's cloudy today. / High 39° · Low 27°".
-/// Without one (no permission, offline, past days, beyond the forecast): one short schedule line,
-/// "오늘은 ▬ 일정 3개, ○ 할 일 2개 있어요." · "▬ 3 events and ○ 2 tasks today.". Event beads are all
-/// of the day's events, all-day ones included, as Calendar counts them (QA TC-4); rings are its open
-/// tasks. `groups` keeps a bead group with its count so they wrap as one unit. A view draws
-/// `.eventBeads` from `events` and `.taskRings` from `openTasks`, at most `maxMarks` each.
+/// | the day | with a forecast | without one |
+/// |---|---|---|
+/// | no events | the fuller weather line, then the high and low | "오늘은 비어 있어요. 여유롭게 보내세요." |
+/// | 1–2 events | one short weather line / "▬ 일정 2개 있어요." | "오늘은 ▬ 일정 2개 있어요." |
+/// | 3+ events | one short weather line / "▬ 일정 4개, 바쁜 하루예요." | "오늘은 ▬ 일정 4개, 바쁜 하루예요." |
+///
+/// Lines come from `TodayCopy` (phrase bank in docs/weather-copy.md). Event beads are all of the
+/// day's events, all-day ones included, as Calendar counts them (QA TC-4). `groups` keeps a bead
+/// group with its count so they wrap as one unit. A view draws `.eventBeads` from `events`, at most
+/// `maxMarks`.
 public struct TodayHeadline: Equatable {
     public enum Icon: Equatable, Sendable {
         case sun, moon
-        case weather(WeatherWord)
+        case weather(WeatherIcon)
     }
 
     /// A bead group and its count wrap as one unit ("●▬▬ 3 events"), never apart.
@@ -45,18 +49,22 @@ public struct TodayHeadline: Equatable {
     /// included, so it never says "No events" above an all-day chip (Calendar counts them too).
     public static func counted(_ dayEvents: [CalEvent]) -> [CalEvent] { dayEvents }
 
-    public init(day: Date, now: Date, forecast: DayForecast?, dayEvents: [CalEvent], dayTasks: [CalTask],
+    public init(day: Date, now: Date, weather: WeatherContext?, dayEvents: [CalEvent], dayTasks: [CalTask],
                 clock: Clock, copy: TodayCopy) {
         let today = clock.startOfDay(now)
         let day = clock.startOfDay(day)
         self.day = day
         events = Self.counted(dayEvents)
         openTasks = dayTasks.filter { !$0.isDone }
-        let forecast = day >= today ? forecast : nil
-        self.forecast = forecast
-        if let forecast {
-            icon = .weather(forecast.word)
-            pieces = copy.weatherSentence(forecast, day: day, today: today)
+        let weather = day >= today ? weather : nil
+        forecast = weather?.forecast
+        let hour = clock.minutesIntoDay(now) / 60
+        if let weather {
+            icon = .weather(weather.forecast.icon(night: day == today && (hour >= 18 || hour < 5)))
+            pieces = events.isEmpty
+                ? copy.weatherFull(weather, day: day, today: today, hour: hour)
+                : copy.weatherShort(weather, day: day, today: today, hour: hour) + [.lineBreak]
+                    + copy.eventsLine(events: events.count, day: day, today: today)
         } else {
             if day == today {
                 icon = switch Greeting(minutes: clock.minutesIntoDay(now)) {
@@ -66,10 +74,17 @@ public struct TodayHeadline: Equatable {
             } else {
                 icon = nil
             }
-            pieces = copy.scheduleLine(day: day, today: today, events: events.count, openTasks: openTasks.count)
+            pieces = copy.scheduleLine(day: day, today: today, events: events.count)
         }
         groups = Self.grouped(pieces)
         spoken = TodayCopy.plainText(pieces)
+    }
+
+    /// With just a forecast (no history: no big-change or first-snow lines).
+    public init(day: Date, now: Date, forecast: DayForecast?, dayEvents: [CalEvent], dayTasks: [CalTask],
+                clock: Clock, copy: TodayCopy) {
+        self.init(day: day, now: now, weather: forecast.map { WeatherContext(forecast: $0) },
+                  dayEvents: dayEvents, dayTasks: dayTasks, clock: clock, copy: copy)
     }
 
     /// The count piece with this id ("events" / "tasks").

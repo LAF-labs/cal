@@ -11,9 +11,9 @@ Source of truth is the code in `Packages/CalKit/Sources/{CalCore,CalDesign}`; th
   - Upcoming features on all targets: `NonisolatedNonsendingByDefault`, `InferIsolatedConformances`.
 - Each Feature* target has `Resources/Localizable.xcstrings` (en + ko). Look strings up with
   `String(localized: "…", bundle: .module)` / `Text("…", bundle: .module)`. Own your catalog; never edit another target's.
-- App strings: `App/Localizable.xcstrings`. Product: bundle id `com.yulmu.cal`, iPhone only, portrait, dark.
+- App strings: `App/Localizable.xcstrings`. Product: bundle id `com.laflabs.cal`, iPhone only, portrait, dark.
 - Info.plist has `NSCalendarsFullAccessUsageDescription` / `NSCalendarsWriteOnlyAccessUsageDescription`.
-  Entitlements (iCloud CloudKit `iCloud.com.yulmu.cal`, Sign in with Apple) are wired but no team is set.
+  Entitlements (iCloud CloudKit `iCloud.com.laflabs.cal`, Sign in with Apple) are wired but no team is set.
 - Fonts: Wix Madefor NOT bundled yet (not downloaded). `CalFont` falls back to SF with the same sizes/weights.
   Drop static OTF/TTF + OFL.txt into `Sources/CalDesign/Resources/Fonts/` and it just works (`CalFonts.register()` runs at launch).
 - Build a scheme: `xcodebuild -scheme <Target> -destination 'generic/platform=iOS Simulator' -derivedDataPath .build/dd-<target> -quiet build`
@@ -29,7 +29,7 @@ Source of truth is the code in `Packages/CalKit/Sources/{CalCore,CalDesign}`; th
 - **Errors:** LiveStore `onError` → toast (`StoreErrorBridge` in RootView).
 - **Notifications:** `NotificationRouter` is the `UNUserNotificationCenter` delegate: banners in the foreground, taps on
   `userInfo["item"] = "event:<uuid>" | "task:<uuid>"` open the editor.
-- **Entitlements/Info.plist:** iCloud CloudKit `iCloud.com.yulmu.cal`, KVS, `aps-environment`, SIWA; `UIBackgroundModes`
+- **Entitlements/Info.plist:** iCloud CloudKit `iCloud.com.laflabs.cal`, KVS, `aps-environment`, SIWA; `UIBackgroundModes`
   remote-notification; calendar usage strings EN in project.yml, KO in `App/InfoPlist.xcstrings`.
 - `RootView`: tabs Today/Calendar/Tasks under `GlassDock`; gear `CornerGlassButton` top-right on Today;
   Settings (`SettingsView(onClose:)` from FeatureSettings, its own back button) slides in over the tabs; `.toastHost()`;

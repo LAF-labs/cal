@@ -194,7 +194,7 @@ struct QATimeZoneTests {
         let event = CalEvent(title: "Board", start: time(8, 10, in: seoul), end: time(8, 11, in: seoul), categoryID: "work", alertOffsets: [900])
         let task = CalTask(title: "Pills", dueDay: midnight(8, in: seoul), dueTime: DateComponents(hour: 20, minute: 0), categoryID: "home", alertOffset: 0)
         let plan = NotificationPlanner.plan(
-            events: [event], tasks: [task], now: seoul.now(), clock: seoul, prefs: Prefs(morningSummary: false),
+            events: [event], tasks: [task], now: seoul.now(), clock: seoul, prefs: Prefs(),
             eventsOn: { _ in [] }, tasksOn: { _ in [] }
         )
         let eventAlert = try #require(plan.first { $0.kind == .event })
