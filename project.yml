@@ -1,0 +1,165 @@
+# XcodeGen spec for the app target. Owner: foundation / integration. Run `xcodegen` after edits.
+name: Cal
+options:
+  bundleIdPrefix: com.yulmu
+  deploymentTarget:
+    iOS: "26.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+    # Signing: Individual team "yanggyun kim" (JA55KTZH34), automatic signing on every target. Xcode
+    # registers the App ID / iCloud container / App Group and makes the profiles when a build runs with
+    # -allowProvisioningUpdates (or from Xcode with the account signed in).
+    DEVELOPMENT_TEAM: JA55KTZH34
+    CODE_SIGN_STYLE: Automatic
+
+packages:
+  CalKit:
+    path: Packages/CalKit
+
+targets:
+  Cal:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+    dependencies:
+      - package: CalKit
+        product: CalCore
+      - package: CalKit
+        product: CalDesign
+      - package: CalKit
+        product: CalData
+      - package: CalKit
+        product: FeatureToday
+      - package: CalKit
+        product: FeatureCalendar
+      - package: CalKit
+        product: FeatureTasks
+      - package: CalKit
+        product: FeatureEditor
+      - package: CalKit
+        product: FeatureSettings
+      - package: CalKit
+        product: CalWeather
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Cal
+        # Bump MARKETING_VERSION / CURRENT_PROJECT_VERSION in settings below, not here.
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.productivity
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, ko, ja, zh-Hans, zh-Hant, es, fr, de, pt-BR, it]
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIRequiredDeviceCapabilities: [arm64]
+        UIApplicationSupportsIndirectInputEvents: true
+        ITSAppUsesNonExemptEncryption: false
+        # Silent CloudKit pushes keep SwiftData sync current.
+        UIBackgroundModes: [remote-notification]
+        # English source; Korean in App/InfoPlist.xcstrings. CalData only calls
+        # EKEventStore.requestFullAccessToEvents(), so only the full-access key is declared.
+        NSCalendarsFullAccessUsageDescription: Cal shows events from your other calendars alongside your plans and saves changes you make to them.
+        # Today's weather sentence (CalWeather): When-In-Use, approximate by default; Korean in InfoPlist.xcstrings.
+        NSLocationWhenInUseUsageDescription: Cal uses your approximate location to show the day's weather on Today. It isn't stored or shared.
+        NSLocationDefaultAccuracyReduced: true
+    entitlements:
+      path: App/Cal.entitlements
+      properties:
+        # iCloud (CloudKit private DB) for SwiftData sync, iCloud KVS for prefs, CloudKit pushes,
+        # Sign in with Apple. Needs a development team for device builds (simulator builds sign ad hoc).
+        # aps-environment stays "development": Xcode rewrites it to "production" (and CloudKit to the
+        # Production environment) when the archive is exported/uploaded for App Store distribution.
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.yulmu.cal]
+        com.apple.developer.icloud-services: [CloudKit]
+        com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(CFBundleIdentifier)
+        aps-environment: development
+        com.apple.developer.applesignin: [Default]
+        # App Group: CalData writes a read-only 14-day snapshot (upcoming.json) here for future widgets.
+        com.apple.security.application-groups: [group.com.yulmu.cal]
+        # WeatherKit (Today's weather sentence). Also enable WeatherKit for the App ID in the developer
+        # portal (Capabilities and App Services): docs/appstore/CHECKLIST.md.
+        com.apple.developer.weatherkit: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yulmu.cal
+        PRODUCT_NAME: Cal
+        # Swift 6 runtime isolation: iOS 26 SwiftUI builds ForEach/ViewBuilder items on its async
+        # renderer thread, where the main-actor runtime check traps. UI code only (docs/BUILD_PLAN.md).
+        OTHER_SWIFT_FLAGS: $(inherited) -Xfrontend -disable-dynamic-actor-isolation
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_ASSET_PATHS: ""
+      configs:
+        Debug:
+          ENABLE_PREVIEWS: YES
+        Release:
+          ENABLE_PREVIEWS: NO
+          SWIFT_COMPILATION_MODE: wholemodule
+          SWIFT_OPTIMIZATION_LEVEL: -O
+          DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+          VALIDATE_PRODUCT: YES
+          ENABLE_TESTABILITY: NO
+    scheme:
+      testTargets: [CalAppTests, CalUITests]
+      gatherCoverageData: false
+      # Tick in Xcode's scheme editor to run on the prototype's sample data (screenshots).
+      commandLineArguments:
+        "-useSampleData": false
+
+  # UI smoke suite (XCUITest): every core flow in EN/KO, light/dark. Run with:
+  # xcodebuild test -project Cal.xcodeproj -scheme Cal -destination 'platform=iOS Simulator,id=<udid>'
+  CalUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+      # Accessibility identifiers shared with the app (plain strings, no imports).
+      - path: Packages/CalKit/Sources/CalDesign/AccessibilityIDs.swift
+    dependencies:
+      - target: Cal
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yulmu.cal.uitests
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+        TEST_TARGET_NAME: Cal
+        # XCTestCase's initialisers are nonisolated; test classes opt into @MainActor themselves.
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
+
+  # App-level unit tests (notification links, launch options, notices); hosted in Cal.app.
+  CalAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: AppTests
+    dependencies:
+      - target: Cal
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yulmu.cal.tests
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic

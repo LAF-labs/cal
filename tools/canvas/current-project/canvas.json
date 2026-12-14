@@ -1,0 +1,1151 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-07T03:40:00Z"
+ },
+ "title": "Calendar & Tasks v2 전체 화면",
+ "launch": {
+  "view": "canvas",
+  "page": "app"
+ },
+ "pages": [
+  {
+   "id": "app",
+   "name": "실제 앱 · 다크 (한국어)"
+  },
+  {
+   "id": "light",
+   "name": "실제 앱 · 라이트 (한국어)"
+  },
+  {
+   "id": "proto",
+   "name": "구버전 프로토타입 (영문, 12/6)"
+  },
+  {
+   "id": "old",
+   "name": "구버전 (편집용, 12/7)"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 402,
+   "h": 874,
+   "title": "Today",
+   "radius": 56,
+   "page": "proto"
+  },
+  "Today-More.dc.html": {
+   "x": 482,
+   "y": 0,
+   "w": 402,
+   "h": 874,
+   "title": "Today · 태스크 펼침",
+   "radius": 56,
+   "page": "proto"
+  },
+  "Calendar.dc.html": {
+   "x": 964,
+   "y": 0,
+   "w": 402,
+   "h": 874,
+   "title": "Calendar",
+   "radius": 56,
+   "page": "proto"
+  },
+  "Calendar-Months.dc.html": {
+   "x": 1446,
+   "y": 0,
+   "w": 402,
+   "h": 874,
+   "title": "Calendar · 월 선택",
+   "radius": 56,
+   "page": "proto"
+  },
+  "Calendar-February.dc.html": {
+   "x": 1928,
+   "y": 0,
+   "w": 402,
+   "h": 874,
+   "title": "Calendar · 2월로 이동",
+   "radius": 56,
+   "page": "proto"
+  },
+  "Tasks.dc.html": {
+   "x": 2410,
+   "y": 0,
+   "w": 402,
+   "h": 874,
+   "title": "Tasks",
+   "radius": 56,
+   "page": "proto"
+  },
+  "Tasks-Work.dc.html": {
+   "x": 2892,
+   "y": 0,
+   "w": 402,
+   "h": 874,
+   "title": "Tasks · Work 필터 + 완료 Undo",
+   "radius": 56,
+   "page": "proto"
+  },
+  "Sheet-New-Event.dc.html": {
+   "x": 0,
+   "y": 1294,
+   "w": 402,
+   "h": 874,
+   "title": "New event",
+   "radius": 56,
+   "page": "proto"
+  },
+  "Sheet-Date.dc.html": {
+   "x": 482,
+   "y": 1294,
+   "w": 402,
+   "h": 874,
+   "title": "날짜 패널",
+   "radius": 56,
+   "page": "proto"
+  },
+  "Sheet-Time.dc.html": {
+   "x": 964,
+   "y": 1294,
+   "w": 402,
+   "h": 874,
+   "title": "시간 패널",
+   "radius": 56,
+   "page": "proto"
+  },
+  "Sheet-Category.dc.html": {
+   "x": 1446,
+   "y": 1294,
+   "w": 402,
+   "h": 874,
+   "title": "카테고리·아이콘 패널 (제목 앞 동그라미 탭)",
+   "radius": 56,
+   "page": "proto"
+  },
+  "Sheet-Alert.dc.html": {
+   "x": 1928,
+   "y": 1294,
+   "w": 402,
+   "h": 874,
+   "title": "알림 패널",
+   "radius": 56,
+   "page": "proto"
+  },
+  "Sheet-Task-Someday.dc.html": {
+   "x": 2410,
+   "y": 1294,
+   "w": 402,
+   "h": 874,
+   "title": "New task · 날짜 없음",
+   "radius": 56,
+   "page": "proto"
+  },
+  "Edit-Event.dc.html": {
+   "x": 0,
+   "y": 2588,
+   "w": 402,
+   "h": 874,
+   "title": "기존 일정 열기 = 수정",
+   "radius": 56,
+   "page": "proto"
+  },
+  "Edit-Discard.dc.html": {
+   "x": 482,
+   "y": 2588,
+   "w": 402,
+   "h": 874,
+   "title": "변경 후 닫기 · Discard?",
+   "radius": 56,
+   "page": "proto"
+  },
+  "Edit-Task.dc.html": {
+   "x": 964,
+   "y": 2588,
+   "w": 402,
+   "h": 874,
+   "title": "기존 태스크 열기",
+   "radius": 56,
+   "page": "proto"
+  },
+  "Toast-Deleted.dc.html": {
+   "x": 1446,
+   "y": 2588,
+   "w": 402,
+   "h": 874,
+   "title": "삭제 후 Undo 토스트",
+   "radius": 56,
+   "page": "proto"
+  },
+  "Settings.dc.html": {
+   "x": 1928,
+   "y": 2588,
+   "w": 402,
+   "h": 874,
+   "title": "Settings",
+   "radius": 56,
+   "page": "proto"
+  },
+  "Settings-Bottom.dc.html": {
+   "x": 2410,
+   "y": 2588,
+   "w": 402,
+   "h": 874,
+   "title": "Settings · 아래쪽",
+   "radius": 56,
+   "page": "proto"
+  },
+  "KO-01-today.dc.html": {
+   "x": 0,
+   "y": 260,
+   "w": 402,
+   "h": 874,
+   "title": "KO-01 · 오늘",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-01-today-ref.dc.html": {
+   "x": 0,
+   "y": 260,
+   "w": 402,
+   "h": 874,
+   "title": "01 · 오늘 (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-02-today-tasks-open.dc.html": {
+   "x": 482,
+   "y": 260,
+   "w": 402,
+   "h": 874,
+   "title": "KO-02 · 오늘 · 할 일 펼침",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-02-today-tasks-open-ref.dc.html": {
+   "x": 482,
+   "y": 260,
+   "w": 402,
+   "h": 874,
+   "title": "02 · 오늘 · 할 일 펼침 (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-03-calendar.dc.html": {
+   "x": 964,
+   "y": 260,
+   "w": 402,
+   "h": 874,
+   "title": "KO-03 · 캘린더",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-03-calendar-ref.dc.html": {
+   "x": 964,
+   "y": 260,
+   "w": 402,
+   "h": 874,
+   "title": "03 · 캘린더 (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-04-calendar-months.dc.html": {
+   "x": 1446,
+   "y": 260,
+   "w": 402,
+   "h": 874,
+   "title": "KO-04 · 캘린더 · 월 선택",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-04-calendar-months-ref.dc.html": {
+   "x": 1446,
+   "y": 260,
+   "w": 402,
+   "h": 874,
+   "title": "04 · 캘린더 · 월 선택 (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-05-calendar-other-month.dc.html": {
+   "x": 1928,
+   "y": 260,
+   "w": 402,
+   "h": 874,
+   "title": "KO-05 · 캘린더 · 11월 5일 (목)",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-05-calendar-other-month-ref.dc.html": {
+   "x": 1928,
+   "y": 260,
+   "w": 402,
+   "h": 874,
+   "title": "05 · 캘린더 · 11월 5일 (목) (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-06-tasks.dc.html": {
+   "x": 2410,
+   "y": 260,
+   "w": 402,
+   "h": 874,
+   "title": "KO-06 · 할 일",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-06-tasks-ref.dc.html": {
+   "x": 2410,
+   "y": 260,
+   "w": 402,
+   "h": 874,
+   "title": "06 · 할 일 (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-07-tasks-filter-done.dc.html": {
+   "x": 2892,
+   "y": 260,
+   "w": 402,
+   "h": 874,
+   "title": "KO-07 · 할 일 · 업무 필터 + 완료",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-07-tasks-filter-done-ref.dc.html": {
+   "x": 2892,
+   "y": 260,
+   "w": 402,
+   "h": 874,
+   "title": "07 · 할 일 · 업무 필터 + 완료 (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-08-sheet-new-event.dc.html": {
+   "x": 0,
+   "y": 1534,
+   "w": 402,
+   "h": 874,
+   "title": "KO-08 · 새 일정",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-08-sheet-new-event-ref.dc.html": {
+   "x": 0,
+   "y": 1534,
+   "w": 402,
+   "h": 874,
+   "title": "08 · 새 일정 (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-09-sheet-date.dc.html": {
+   "x": 482,
+   "y": 1534,
+   "w": 402,
+   "h": 874,
+   "title": "KO-09 · 새 일정 · 날짜 패널",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-09-sheet-date-ref.dc.html": {
+   "x": 482,
+   "y": 1534,
+   "w": 402,
+   "h": 874,
+   "title": "09 · 새 일정 · 날짜 패널 (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-10-sheet-time.dc.html": {
+   "x": 964,
+   "y": 1534,
+   "w": 402,
+   "h": 874,
+   "title": "KO-10 · 새 일정 · 시간 패널",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-10-sheet-time-ref.dc.html": {
+   "x": 964,
+   "y": 1534,
+   "w": 402,
+   "h": 874,
+   "title": "10 · 새 일정 · 시간 패널 (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-11-sheet-category-icon.dc.html": {
+   "x": 1446,
+   "y": 1534,
+   "w": 402,
+   "h": 874,
+   "title": "KO-11 · 새 일정 · 카테고리·아이콘",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-11-sheet-category-icon-ref.dc.html": {
+   "x": 1446,
+   "y": 1534,
+   "w": 402,
+   "h": 874,
+   "title": "11 · 새 일정 · 카테고리·아이콘 (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-12-sheet-alert.dc.html": {
+   "x": 2410,
+   "y": 1534,
+   "w": 402,
+   "h": 874,
+   "title": "KO-12 · 새 일정 · 알림 패널",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-12-sheet-alert-ref.dc.html": {
+   "x": 2410,
+   "y": 1534,
+   "w": 402,
+   "h": 874,
+   "title": "12 · 새 일정 · 알림 패널 (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-13-sheet-new-task-nodate.dc.html": {
+   "x": 3374,
+   "y": 1534,
+   "w": 402,
+   "h": 874,
+   "title": "KO-13 · 새 할 일 · 날짜 없음",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-13-sheet-new-task-nodate-ref.dc.html": {
+   "x": 3374,
+   "y": 1534,
+   "w": 402,
+   "h": 874,
+   "title": "13 · 새 할 일 · 날짜 없음 (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-14-edit-event.dc.html": {
+   "x": 0,
+   "y": 2808,
+   "w": 402,
+   "h": 874,
+   "title": "KO-14 · 일정 편집",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-14-edit-event-ref.dc.html": {
+   "x": 0,
+   "y": 2808,
+   "w": 402,
+   "h": 874,
+   "title": "14 · 일정 편집 (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-15-edit-discard.dc.html": {
+   "x": 482,
+   "y": 2808,
+   "w": 402,
+   "h": 874,
+   "title": "KO-15 · 변경 사항 버리기 확인",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-15-edit-discard-ref.dc.html": {
+   "x": 482,
+   "y": 2808,
+   "w": 402,
+   "h": 874,
+   "title": "15 · 변경 사항 버리기 확인 (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-16-edit-task.dc.html": {
+   "x": 964,
+   "y": 2808,
+   "w": 402,
+   "h": 874,
+   "title": "KO-16 · 할 일 편집",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-16-edit-task-ref.dc.html": {
+   "x": 964,
+   "y": 2808,
+   "w": 402,
+   "h": 874,
+   "title": "16 · 할 일 편집 (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-17-toast-deleted.dc.html": {
+   "x": 1446,
+   "y": 2808,
+   "w": 402,
+   "h": 874,
+   "title": "KO-17 · 삭제 후 실행 취소 토스트",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-17-toast-deleted-ref.dc.html": {
+   "x": 1446,
+   "y": 2808,
+   "w": 402,
+   "h": 874,
+   "title": "17 · 삭제 후 실행 취소 토스트 (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-18-settings.dc.html": {
+   "x": 0,
+   "y": 4082,
+   "w": 402,
+   "h": 874,
+   "title": "KO-18 · 설정",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-18-settings-ref.dc.html": {
+   "x": 0,
+   "y": 4082,
+   "w": 402,
+   "h": 874,
+   "title": "18 · 설정 (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-19-settings-bottom.dc.html": {
+   "x": 482,
+   "y": 4082,
+   "w": 402,
+   "h": 874,
+   "title": "KO-19 · 설정 · 아래쪽",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-19-settings-bottom-ref.dc.html": {
+   "x": 482,
+   "y": 4082,
+   "w": 402,
+   "h": 874,
+   "title": "19 · 설정 · 아래쪽 (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-20-categories-manager.dc.html": {
+   "x": 964,
+   "y": 4082,
+   "w": 402,
+   "h": 874,
+   "title": "KO-20 · 카테고리 관리",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-20-categories-manager-ref.dc.html": {
+   "x": 964,
+   "y": 4082,
+   "w": 402,
+   "h": 874,
+   "title": "20 · 카테고리 관리 (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-21-onboarding-1.dc.html": {
+   "x": 1446,
+   "y": 4082,
+   "w": 402,
+   "h": 874,
+   "title": "KO-21 · 온보딩 1 · 이름",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-21-onboarding-1-ref.dc.html": {
+   "x": 1446,
+   "y": 4082,
+   "w": 402,
+   "h": 874,
+   "title": "21 · 온보딩 1 · 이름 (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-22-onboarding-2.dc.html": {
+   "x": 1928,
+   "y": 4082,
+   "w": 402,
+   "h": 874,
+   "title": "KO-22 · 온보딩 2 · Apple로 로그인",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-22-onboarding-2-ref.dc.html": {
+   "x": 1928,
+   "y": 4082,
+   "w": 402,
+   "h": 874,
+   "title": "22 · 온보딩 2 · Apple로 로그인 (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-23-swipe-actions.dc.html": {
+   "x": 0,
+   "y": 5356,
+   "w": 402,
+   "h": 874,
+   "title": "KO-23 · 할 일 · 스와이프 동작",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-23-swipe-actions-ref.dc.html": {
+   "x": 0,
+   "y": 5356,
+   "w": 402,
+   "h": 874,
+   "title": "23 · 할 일 · 스와이프 동작 (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-24-context-menu.dc.html": {
+   "x": 482,
+   "y": 5356,
+   "w": 402,
+   "h": 874,
+   "title": "KO-24 · 할 일 · 길게 눌러 메뉴",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-24-context-menu-ref.dc.html": {
+   "x": 482,
+   "y": 5356,
+   "w": 402,
+   "h": 874,
+   "title": "24 · 할 일 · 길게 눌러 메뉴 (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-11b-icon-sheet.dc.html": {
+   "x": 1928,
+   "y": 1534,
+   "w": 402,
+   "h": 874,
+   "title": "KO-11b · 새 일정 · 아이콘 고르기 시트",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-11b-icon-sheet-ref.dc.html": {
+   "x": 1928,
+   "y": 1534,
+   "w": 402,
+   "h": 874,
+   "title": "11b · 새 일정 · 아이콘 고르기 시트 (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-12b-sheet-repeat.dc.html": {
+   "x": 2892,
+   "y": 1534,
+   "w": 402,
+   "h": 874,
+   "title": "KO-12b · 새 일정 · 반복 패널",
+   "page": "old",
+   "radius": 56
+  },
+  "KO-12b-sheet-repeat-ref.dc.html": {
+   "x": 2892,
+   "y": 1534,
+   "w": 402,
+   "h": 874,
+   "title": "12b · 새 일정 · 반복 패널 (현재 앱)",
+   "page": "app",
+   "radius": 56
+  },
+  "KO-L-01-today-ref.dc.html": {
+   "x": 0,
+   "y": 260,
+   "w": 402,
+   "h": 874,
+   "title": "01 · 오늘 (현재 앱)",
+   "page": "light",
+   "radius": 56
+  },
+  "KO-L-02-today-tasks-open-ref.dc.html": {
+   "x": 482,
+   "y": 260,
+   "w": 402,
+   "h": 874,
+   "title": "02 · 오늘 · 할 일 펼침 (현재 앱)",
+   "page": "light",
+   "radius": 56
+  },
+  "KO-L-03-calendar-ref.dc.html": {
+   "x": 964,
+   "y": 260,
+   "w": 402,
+   "h": 874,
+   "title": "03 · 캘린더 (현재 앱)",
+   "page": "light",
+   "radius": 56
+  },
+  "KO-L-04-calendar-months-ref.dc.html": {
+   "x": 1446,
+   "y": 260,
+   "w": 402,
+   "h": 874,
+   "title": "04 · 캘린더 · 월 선택 (현재 앱)",
+   "page": "light",
+   "radius": 56
+  },
+  "KO-L-05-calendar-other-month-ref.dc.html": {
+   "x": 1928,
+   "y": 260,
+   "w": 402,
+   "h": 874,
+   "title": "05 · 캘린더 · 11월 5일 (목) (현재 앱)",
+   "page": "light",
+   "radius": 56
+  },
+  "KO-L-06-tasks-ref.dc.html": {
+   "x": 2410,
+   "y": 260,
+   "w": 402,
+   "h": 874,
+   "title": "06 · 할 일 (현재 앱)",
+   "page": "light",
+   "radius": 56
+  },
+  "KO-L-07-tasks-filter-done-ref.dc.html": {
+   "x": 2892,
+   "y": 260,
+   "w": 402,
+   "h": 874,
+   "title": "07 · 할 일 · 업무 필터 + 완료 (현재 앱)",
+   "page": "light",
+   "radius": 56
+  },
+  "KO-L-08-sheet-new-event-ref.dc.html": {
+   "x": 0,
+   "y": 1534,
+   "w": 402,
+   "h": 874,
+   "title": "08 · 새 일정 (현재 앱)",
+   "page": "light",
+   "radius": 56
+  },
+  "KO-L-09-sheet-date-ref.dc.html": {
+   "x": 482,
+   "y": 1534,
+   "w": 402,
+   "h": 874,
+   "title": "09 · 새 일정 · 날짜 패널 (현재 앱)",
+   "page": "light",
+   "radius": 56
+  },
+  "KO-L-10-sheet-time-ref.dc.html": {
+   "x": 964,
+   "y": 1534,
+   "w": 402,
+   "h": 874,
+   "title": "10 · 새 일정 · 시간 패널 (현재 앱)",
+   "page": "light",
+   "radius": 56
+  },
+  "KO-L-11-sheet-category-icon-ref.dc.html": {
+   "x": 1446,
+   "y": 1534,
+   "w": 402,
+   "h": 874,
+   "title": "11 · 새 일정 · 카테고리·아이콘 (현재 앱)",
+   "page": "light",
+   "radius": 56
+  },
+  "KO-L-12-sheet-alert-ref.dc.html": {
+   "x": 2410,
+   "y": 1534,
+   "w": 402,
+   "h": 874,
+   "title": "12 · 새 일정 · 알림 패널 (현재 앱)",
+   "page": "light",
+   "radius": 56
+  },
+  "KO-L-13-sheet-new-task-nodate-ref.dc.html": {
+   "x": 3374,
+   "y": 1534,
+   "w": 402,
+   "h": 874,
+   "title": "13 · 새 할 일 · 날짜 없음 (현재 앱)",
+   "page": "light",
+   "radius": 56
+  },
+  "KO-L-14-edit-event-ref.dc.html": {
+   "x": 0,
+   "y": 2808,
+   "w": 402,
+   "h": 874,
+   "title": "14 · 일정 편집 (현재 앱)",
+   "page": "light",
+   "radius": 56
+  },
+  "KO-L-15-edit-discard-ref.dc.html": {
+   "x": 482,
+   "y": 2808,
+   "w": 402,
+   "h": 874,
+   "title": "15 · 변경 사항 버리기 확인 (현재 앱)",
+   "page": "light",
+   "radius": 56
+  },
+  "KO-L-16-edit-task-ref.dc.html": {
+   "x": 964,
+   "y": 2808,
+   "w": 402,
+   "h": 874,
+   "title": "16 · 할 일 편집 (현재 앱)",
+   "page": "light",
+   "radius": 56
+  },
+  "KO-L-17-toast-deleted-ref.dc.html": {
+   "x": 1446,
+   "y": 2808,
+   "w": 402,
+   "h": 874,
+   "title": "17 · 삭제 후 실행 취소 토스트 (현재 앱)",
+   "page": "light",
+   "radius": 56
+  },
+  "KO-L-18-settings-ref.dc.html": {
+   "x": 0,
+   "y": 4082,
+   "w": 402,
+   "h": 874,
+   "title": "18 · 설정 (현재 앱)",
+   "page": "light",
+   "radius": 56
+  },
+  "KO-L-19-settings-bottom-ref.dc.html": {
+   "x": 482,
+   "y": 4082,
+   "w": 402,
+   "h": 874,
+   "title": "19 · 설정 · 아래쪽 (현재 앱)",
+   "page": "light",
+   "radius": 56
+  },
+  "KO-L-20-categories-manager-ref.dc.html": {
+   "x": 964,
+   "y": 4082,
+   "w": 402,
+   "h": 874,
+   "title": "20 · 카테고리 관리 (현재 앱)",
+   "page": "light",
+   "radius": 56
+  },
+  "KO-L-21-onboarding-1-ref.dc.html": {
+   "x": 1446,
+   "y": 4082,
+   "w": 402,
+   "h": 874,
+   "title": "21 · 온보딩 1 · 이름 (현재 앱)",
+   "page": "light",
+   "radius": 56
+  },
+  "KO-L-22-onboarding-2-ref.dc.html": {
+   "x": 1928,
+   "y": 4082,
+   "w": 402,
+   "h": 874,
+   "title": "22 · 온보딩 2 · Apple로 로그인 (현재 앱)",
+   "page": "light",
+   "radius": 56
+  },
+  "KO-L-23-swipe-actions-ref.dc.html": {
+   "x": 0,
+   "y": 5356,
+   "w": 402,
+   "h": 874,
+   "title": "23 · 할 일 · 스와이프 동작 (현재 앱)",
+   "page": "light",
+   "radius": 56
+  },
+  "KO-L-24-context-menu-ref.dc.html": {
+   "x": 482,
+   "y": 5356,
+   "w": 402,
+   "h": 874,
+   "title": "24 · 할 일 · 길게 눌러 메뉴 (현재 앱)",
+   "page": "light",
+   "radius": 56
+  },
+  "KO-L-11b-icon-sheet-ref.dc.html": {
+   "x": 1928,
+   "y": 1534,
+   "w": 402,
+   "h": 874,
+   "title": "11b · 새 일정 · 아이콘 고르기 시트 (현재 앱)",
+   "page": "light",
+   "radius": 56
+  },
+  "KO-L-12b-sheet-repeat-ref.dc.html": {
+   "x": 2892,
+   "y": 1534,
+   "w": 402,
+   "h": 874,
+   "title": "12b · 새 일정 · 반복 패널 (현재 앱)",
+   "page": "light",
+   "radius": 56
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Today-More.dc.html",
+  "Calendar.dc.html",
+  "Calendar-Months.dc.html",
+  "Calendar-February.dc.html",
+  "Tasks.dc.html",
+  "Tasks-Work.dc.html",
+  "Sheet-New-Event.dc.html",
+  "Sheet-Date.dc.html",
+  "Sheet-Time.dc.html",
+  "Sheet-Category.dc.html",
+  "Sheet-Alert.dc.html",
+  "Sheet-Task-Someday.dc.html",
+  "Edit-Event.dc.html",
+  "Edit-Discard.dc.html",
+  "Edit-Task.dc.html",
+  "Toast-Deleted.dc.html",
+  "Settings.dc.html",
+  "Settings-Bottom.dc.html",
+  "KO-01-today.dc.html",
+  "KO-01-today-ref.dc.html",
+  "KO-02-today-tasks-open.dc.html",
+  "KO-02-today-tasks-open-ref.dc.html",
+  "KO-03-calendar.dc.html",
+  "KO-03-calendar-ref.dc.html",
+  "KO-04-calendar-months.dc.html",
+  "KO-04-calendar-months-ref.dc.html",
+  "KO-05-calendar-other-month.dc.html",
+  "KO-05-calendar-other-month-ref.dc.html",
+  "KO-06-tasks.dc.html",
+  "KO-06-tasks-ref.dc.html",
+  "KO-07-tasks-filter-done.dc.html",
+  "KO-07-tasks-filter-done-ref.dc.html",
+  "KO-08-sheet-new-event.dc.html",
+  "KO-08-sheet-new-event-ref.dc.html",
+  "KO-09-sheet-date.dc.html",
+  "KO-09-sheet-date-ref.dc.html",
+  "KO-10-sheet-time.dc.html",
+  "KO-10-sheet-time-ref.dc.html",
+  "KO-11-sheet-category-icon.dc.html",
+  "KO-11-sheet-category-icon-ref.dc.html",
+  "KO-11b-icon-sheet.dc.html",
+  "KO-11b-icon-sheet-ref.dc.html",
+  "KO-12-sheet-alert.dc.html",
+  "KO-12-sheet-alert-ref.dc.html",
+  "KO-12b-sheet-repeat.dc.html",
+  "KO-12b-sheet-repeat-ref.dc.html",
+  "KO-13-sheet-new-task-nodate.dc.html",
+  "KO-13-sheet-new-task-nodate-ref.dc.html",
+  "KO-14-edit-event.dc.html",
+  "KO-14-edit-event-ref.dc.html",
+  "KO-15-edit-discard.dc.html",
+  "KO-15-edit-discard-ref.dc.html",
+  "KO-16-edit-task.dc.html",
+  "KO-16-edit-task-ref.dc.html",
+  "KO-17-toast-deleted.dc.html",
+  "KO-17-toast-deleted-ref.dc.html",
+  "KO-18-settings.dc.html",
+  "KO-18-settings-ref.dc.html",
+  "KO-19-settings-bottom.dc.html",
+  "KO-19-settings-bottom-ref.dc.html",
+  "KO-20-categories-manager.dc.html",
+  "KO-20-categories-manager-ref.dc.html",
+  "KO-21-onboarding-1.dc.html",
+  "KO-21-onboarding-1-ref.dc.html",
+  "KO-22-onboarding-2.dc.html",
+  "KO-22-onboarding-2-ref.dc.html",
+  "KO-23-swipe-actions.dc.html",
+  "KO-23-swipe-actions-ref.dc.html",
+  "KO-24-context-menu.dc.html",
+  "KO-24-context-menu-ref.dc.html",
+  "KO-L-01-today-ref.dc.html",
+  "KO-L-02-today-tasks-open-ref.dc.html",
+  "KO-L-03-calendar-ref.dc.html",
+  "KO-L-04-calendar-months-ref.dc.html",
+  "KO-L-05-calendar-other-month-ref.dc.html",
+  "KO-L-06-tasks-ref.dc.html",
+  "KO-L-07-tasks-filter-done-ref.dc.html",
+  "KO-L-08-sheet-new-event-ref.dc.html",
+  "KO-L-09-sheet-date-ref.dc.html",
+  "KO-L-10-sheet-time-ref.dc.html",
+  "KO-L-11-sheet-category-icon-ref.dc.html",
+  "KO-L-11b-icon-sheet-ref.dc.html",
+  "KO-L-12-sheet-alert-ref.dc.html",
+  "KO-L-12b-sheet-repeat-ref.dc.html",
+  "KO-L-13-sheet-new-task-nodate-ref.dc.html",
+  "KO-L-14-edit-event-ref.dc.html",
+  "KO-L-15-edit-discard-ref.dc.html",
+  "KO-L-16-edit-task-ref.dc.html",
+  "KO-L-17-toast-deleted-ref.dc.html",
+  "KO-L-18-settings-ref.dc.html",
+  "KO-L-19-settings-bottom-ref.dc.html",
+  "KO-L-20-categories-manager-ref.dc.html",
+  "KO-L-21-onboarding-1-ref.dc.html",
+  "KO-L-22-onboarding-2-ref.dc.html",
+  "KO-L-23-swipe-actions-ref.dc.html",
+  "KO-L-24-context-menu-ref.dc.html"
+ ],
+ "notes": {
+  "row0": {
+   "x": 0,
+   "y": -260,
+   "text": "Tabs",
+   "kind": "title1",
+   "maxW": 3294,
+   "page": "proto"
+  },
+  "row1": {
+   "x": 0,
+   "y": 1034,
+   "text": "New item sheet",
+   "kind": "title1",
+   "maxW": 2812,
+   "page": "proto"
+  },
+  "row2": {
+   "x": 0,
+   "y": 2328,
+   "text": "Edit, delete & settings",
+   "kind": "title1",
+   "maxW": 2812,
+   "page": "proto"
+  },
+  "ko-row0": {
+   "x": 0,
+   "y": 0,
+   "text": "탭",
+   "kind": "title1",
+   "maxW": 3294,
+   "page": "app"
+  },
+  "ko-row1": {
+   "x": 0,
+   "y": 1274,
+   "text": "새 항목 시트",
+   "kind": "title1",
+   "maxW": 3776,
+   "page": "app"
+  },
+  "ko-row2": {
+   "x": 0,
+   "y": 2548,
+   "text": "수정·삭제",
+   "kind": "title1",
+   "maxW": 1848,
+   "page": "app"
+  },
+  "ko-row3": {
+   "x": 0,
+   "y": 3822,
+   "text": "설정·온보딩",
+   "kind": "title1",
+   "maxW": 2330,
+   "page": "app"
+  },
+  "ko-row4": {
+   "x": 0,
+   "y": 5096,
+   "text": "제스처",
+   "kind": "title1",
+   "maxW": 884,
+   "page": "app"
+  },
+  "old-row0": {
+   "x": 0,
+   "y": 0,
+   "text": "탭",
+   "kind": "title1",
+   "maxW": 3294,
+   "page": "old"
+  },
+  "old-row1": {
+   "x": 0,
+   "y": 1274,
+   "text": "새 항목 시트",
+   "kind": "title1",
+   "maxW": 3776,
+   "page": "old"
+  },
+  "old-row2": {
+   "x": 0,
+   "y": 2548,
+   "text": "수정·삭제",
+   "kind": "title1",
+   "maxW": 1848,
+   "page": "old"
+  },
+  "old-row3": {
+   "x": 0,
+   "y": 3822,
+   "text": "설정·온보딩",
+   "kind": "title1",
+   "maxW": 2330,
+   "page": "old"
+  },
+  "old-row4": {
+   "x": 0,
+   "y": 5096,
+   "text": "제스처",
+   "kind": "title1",
+   "maxW": 884,
+   "page": "old"
+  },
+  "light-row0": {
+   "x": 0,
+   "y": 0,
+   "text": "탭",
+   "kind": "title1",
+   "maxW": 3294,
+   "page": "light"
+  },
+  "light-row1": {
+   "x": 0,
+   "y": 1274,
+   "text": "새 항목 시트",
+   "kind": "title1",
+   "maxW": 3776,
+   "page": "light"
+  },
+  "light-row2": {
+   "x": 0,
+   "y": 2548,
+   "text": "수정·삭제",
+   "kind": "title1",
+   "maxW": 1848,
+   "page": "light"
+  },
+  "light-row3": {
+   "x": 0,
+   "y": 3822,
+   "text": "설정·온보딩",
+   "kind": "title1",
+   "maxW": 2330,
+   "page": "light"
+  },
+  "light-row4": {
+   "x": 0,
+   "y": 5096,
+   "text": "제스처",
+   "kind": "title1",
+   "maxW": 884,
+   "page": "light"
+  }
+ },
+ "designSystems": []
+}

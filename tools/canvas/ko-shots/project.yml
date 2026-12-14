@@ -1,0 +1,38 @@
+name: CanvasShots
+options:
+  bundleIdPrefix: local.canvasshots
+  deploymentTarget:
+    iOS: "26.0"
+targets:
+  Host:
+    type: application
+    platform: iOS
+    sources: [Host]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: local.canvasshots.host
+        CODE_SIGNING_ALLOWED: NO
+  Shots:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - Tests
+      - path: ../../../Packages/CalKit/Sources/CalDesign/AccessibilityIDs.swift
+    dependencies:
+      - target: Host
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: local.canvasshots.shots
+        TEST_TARGET_NAME: Host
+        CODE_SIGNING_ALLOWED: NO
+        SWIFT_VERSION: "6.0"
+schemes:
+  Shots:
+    build:
+      targets:
+        Host: all
+        Shots: [test]
+    test:
+      targets: [Shots]

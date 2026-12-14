@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Cal privacy manifest. Cal has no server, no analytics and no third-party SDKs: the developer
+  collects nothing. Events, tasks and settings live on the device and in the user's own private
+  iCloud database / iCloud key-value store, which the developer cannot read.
+
+  Location (2026-12-14, Today's weather): When-In-Use, approximate, rounded to ~1 km and sent only to
+  Apple's WeatherKit for the daily forecast; never stored (only the forecast is cached, in UserDefaults).
+  Not "collected" in Apple's sense (no developer server or third-party partner can access it; Apple:
+  "You are not responsible for disclosing data collected by Apple"), so NSPrivacyCollectedDataTypes
+  stays empty. Reasoning and the conservative alternative: docs/appstore/app-review-answers.md §1.
+
+  Required-reason APIs (scan of App/ and Packages/CalKit/Sources, 2026-12-08; CalWeather 2026-12-14):
+  - UserDefaults (CalData PrefsPersistence + LiveStore, FeatureSettings AccountStore, CalWeather
+    forecast cache): app-only settings, flags and the cached forecast -> CA92.1.
+  No file timestamp, system boot time, disk space or active keyboard APIs are used.
+  Re-run the scan in docs/appstore/CHECKLIST.md before each release.
+-->
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

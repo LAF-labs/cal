@@ -1,0 +1,506 @@
+{
+ "boards": [
+  {
+   "kind": "text",
+   "file": "P-00-summary.dc.html",
+   "title": "변경안 요약 · 항목별 승인/반려",
+   "x": 0,
+   "y": 0,
+   "w": 1400,
+   "h": 1300,
+   "head": "변경안 — 승인 대기",
+   "desc": "항목 번호로 이 보드나 해당 화면에 댓글로 '승인' 또는 '반려'를 남겨 주세요. 이전 = 현재 앱 캡처(12/14), 이후 = 작업 트리 빌드(같은 샘플 데이터, 12/8 오후 3:20, 9:41).",
+   "items": [
+    {
+     "n": "1",
+     "t": "글꼴: 모든 언어를 Pretendard로",
+     "d": "Wix Madefor 대신 한국어·영어 모두 Pretendard. 글자 크기와 줄 간격은 그대로예요."
+    },
+    {
+     "n": "2",
+     "t": "편집 시트: 제목 아래 날짜·시간 줄 삭제",
+     "d": "'오늘 오후 3:30' 같은 줄을 없앴어요. 날짜·시간은 아래 칩에 이미 있어요."
+    },
+    {
+     "n": "3",
+     "t": "편집 시트: 안내 문장 삭제",
+     "d": "'그 즈음엔 다른 일정이 없어요' 같은 문장을 없애고 하루 막대만 남겨요."
+    },
+    {
+     "n": "4",
+     "t": "시트가 열리면 토스트 닫기",
+     "d": "삭제 토스트가 떠 있을 때 시트를 열면 토스트가 바로 사라져요."
+    },
+    {
+     "n": "5",
+     "t": "라이선스 페이지: Pretendard 표기",
+     "d": "글꼴 항목을 Pretendard (SIL OFL 1.1)로 바꿨어요."
+    },
+    {
+     "n": "6",
+     "t": "오늘 헤드라인: 선택한 날의 날씨 문장 (이름 없음)",
+     "d": "'오늘은 맑아요. 최고 9° · 최저 1°'처럼 그날 날씨 한 줄 + 최고·최저. 지금 앱의 단순 문구예요."
+    },
+    {
+     "n": "7",
+     "t": "오늘 배경 그라데이션 제거",
+     "d": "화면 위쪽의 따뜻한 빛 번짐을 없애고 평평한 배경으로."
+    },
+    {
+     "n": "8",
+     "t": "방해 금지 칩 제거",
+     "d": "일정 카드 아래 '방해 금지' 칩을 없앴어요."
+    },
+    {
+     "n": "9",
+     "t": "주간 줄: 날짜 선택",
+     "d": "날짜를 한 번 누르면 그날을 선택(헤드라인이 그날 날씨로), 한 번 더 누르면 캘린더로 가요."
+    },
+    {
+     "n": "10",
+     "t": "맨 아래 Apple 날씨 표기",
+     "d": "날씨가 보일 때만 마지막 카드 아래에 'Weather' 표시와 데이터 출처 링크 (WeatherKit 필수). 보드 4 왼쪽 화면 맨 아래."
+    },
+    {
+     "n": "11",
+     "t": "날씨 문구 목록 확장 (아직 앱에 없음)",
+     "d": "시간대별 비, 전날보다 큰 기온 변화, 첫눈 등 더 풍부한 한·영 문구. '제안 문구' 보드에서 줄마다 댓글을 달아 주세요."
+    }
+   ],
+   "foot": "'참고' 표시 보드는 이미 앱에 반영된 상태를 보여 줄 뿐 승인 대상이 아니에요."
+  },
+  {
+   "kind": "pair",
+   "file": "P-1a-today-ko.dc.html",
+   "title": "1 · 글꼴 · 오늘 (KO)",
+   "tag": "항목 1",
+   "head": "오늘 · 글꼴",
+   "desc": "Wix Madefor → Pretendard. 크기·줄 간격은 그대로. 헤드라인 문장과 배경은 항목 6·7에서 따로 봐 주세요.",
+   "before": "/_blob/0dececcde9c988cb5b05eebfc3acef71",
+   "after": "/_blob/5824d728c773acbec78e6c3b166df552",
+   "before_label": "이전 · 현재 앱 (12/14 캡처)",
+   "after_label": "이후 · 변경안 (작업 트리)",
+   "x": 0,
+   "y": 1740
+  },
+  {
+   "kind": "pair",
+   "file": "P-1b-today-en.dc.html",
+   "title": "1 · 글꼴 · Today (EN)",
+   "tag": "항목 1",
+   "head": "Today (EN) · 글꼴",
+   "desc": "영어도 Pretendard. 이전은 12/8 App Store 캡처(17 Pro Max)라 같은 날짜·데이터로 다시 찍었어요.",
+   "before": "/_blob/ca003151d436692c1dc969d37924eaed",
+   "after": "/_blob/571d5887a419b0eb848b05d9bd9b2e4f",
+   "before_label": "이전 · 12/8 App Store 캡처",
+   "after_label": "이후 · 변경안 (작업 트리)",
+   "x": 1004,
+   "y": 1740
+  },
+  {
+   "kind": "pair",
+   "file": "P-2a-new-event.dc.html",
+   "title": "2·3 · 새 일정 시트",
+   "tag": "항목 2·3",
+   "head": "새 일정 시트",
+   "desc": "제목 아래 '오늘 오후 3:30' 줄과 '그 즈음엔 다른 일정이 없어요' 문장을 없앴어요. 하루 막대는 그대로.",
+   "before": "/_blob/387473180717a74562a7e034f6e878e5",
+   "after": "/_blob/93dff0e2fa1a13d3193df4bff6cb8094",
+   "before_label": "이전 · 현재 앱 (12/14 캡처)",
+   "after_label": "이후 · 변경안 (작업 트리)",
+   "x": 2008,
+   "y": 1740
+  },
+  {
+   "kind": "pair",
+   "file": "P-2b-edit-event.dc.html",
+   "title": "2·3 · 일정 편집 시트",
+   "tag": "항목 2·3",
+   "head": "일정 편집 시트",
+   "desc": "'오늘 오전 11:30에 끝남' 줄과 '팀 싱크 다음에 딱 맞아요' 문장을 없앴어요.",
+   "before": "/_blob/30879b440f4ecd85b97f71e57c0400b7",
+   "after": "/_blob/ea2cf4e6c4e62368804deaf9b8eb0d04",
+   "before_label": "이전 · 현재 앱 (12/14 캡처)",
+   "after_label": "이후 · 변경안 (작업 트리)",
+   "x": 3012,
+   "y": 1740
+  },
+  {
+   "kind": "pair",
+   "file": "P-1c-calendar.dc.html",
+   "title": "1 · 글꼴 · 캘린더",
+   "tag": "항목 1",
+   "head": "캘린더 · 글꼴",
+   "desc": "글꼴만 바뀌었어요. 배치와 크기는 그대로예요.",
+   "before": "/_blob/b70a83f4e523386bda123ea21fb61157",
+   "after": "/_blob/7d39fd59490f6eec9c39dae8eb0fa24f",
+   "before_label": "이전 · 현재 앱 (12/14 캡처)",
+   "after_label": "이후 · 변경안 (작업 트리)",
+   "x": 0,
+   "y": 3020
+  },
+  {
+   "kind": "pair",
+   "file": "P-1d-tasks.dc.html",
+   "title": "1 · 글꼴 · 할 일",
+   "tag": "항목 1",
+   "head": "할 일 · 글꼴",
+   "desc": "글꼴만 바뀌었어요. 배치와 크기는 그대로예요.",
+   "before": "/_blob/ea5dac5a0046ef047f6c65f037bd0498",
+   "after": "/_blob/afac2dfef284c664605d584e54ce1f1e",
+   "before_label": "이전 · 현재 앱 (12/14 캡처)",
+   "after_label": "이후 · 변경안 (작업 트리)",
+   "x": 1004,
+   "y": 3020
+  },
+  {
+   "kind": "pair",
+   "file": "P-ref-settings-bottom.dc.html",
+   "title": "참고 · 설정 아래쪽",
+   "tag": "참고",
+   "head": "설정 · 아래쪽",
+   "desc": "떠 있는 요소 없음: 이미 앱에 반영된 상태예요. 차이는 글꼴뿐이에요.",
+   "before": "/_blob/6b7b71da920e26d2d9fafd85cc634f07",
+   "after": "/_blob/79f6388f92366df7e20f6e8f4c0ebfd6",
+   "before_label": "이전 · 현재 앱 (12/14 캡처)",
+   "after_label": "이후 · 변경안 (작업 트리)",
+   "x": 2008,
+   "y": 3020
+  },
+  {
+   "kind": "pair",
+   "file": "P-4-toast-sheet.dc.html",
+   "title": "4 · 토스트 → 시트",
+   "tag": "항목 4",
+   "head": "토스트가 떠 있을 때 시트 열기",
+   "desc": "＋를 눌러 시트를 열면 삭제 토스트가 바로 닫혀요. 이전에는 시트 뒤에 남아 있었어요.",
+   "before": "/_blob/ffddb4a5b51935b9f91c5824bd056489",
+   "after": "/_blob/a8c6bad03bf5891a613a326df1c10e13",
+   "before_label": "1. 할 일 삭제 → 토스트",
+   "after_label": "2. ＋로 시트 열기 → 토스트 닫힘",
+   "x": 3012,
+   "y": 3020
+  },
+  {
+   "kind": "single",
+   "file": "P-5-licences.dc.html",
+   "title": "5 · 라이선스",
+   "tag": "항목 5",
+   "head": "라이선스",
+   "desc": "글꼴 표기를 Pretendard (SIL OFL 1.1)로 바꿨어요. 이전 화면 캡처는 없어요.",
+   "after": "/_blob/6738d9a785e537ebc7d3f48571d33c8b",
+   "after_label": "이후 · 변경안",
+   "x": 4016,
+   "y": 3020
+  },
+  {
+   "kind": "pair",
+   "file": "P-7-gradient.dc.html",
+   "title": "7 · 배경 그라데이션 제거",
+   "tag": "항목 7",
+   "head": "오늘 · 배경 그라데이션 제거",
+   "desc": "화면 위쪽의 따뜻한 빛 번짐을 없앴어요. 헤드라인 변화는 항목 6이에요.",
+   "before": "/_blob/0dececcde9c988cb5b05eebfc3acef71",
+   "after": "/_blob/5824d728c773acbec78e6c3b166df552",
+   "before_label": "이전 · 현재 앱 (12/14 캡처)",
+   "after_label": "이후 · 변경안 (작업 트리)",
+   "x": 0,
+   "y": 4700
+  },
+  {
+   "kind": "pair",
+   "file": "P-8-dnd.dc.html",
+   "title": "8 · 방해 금지 칩 제거",
+   "tag": "항목 8",
+   "head": "오늘 · 방해 금지 칩 제거",
+   "desc": "Deep work 아래 'Do not disturb' 칩을 없앴어요. KO 샘플 데이터엔 이 칩이 없어 EN으로 비교해요.",
+   "before": "/_blob/ca003151d436692c1dc969d37924eaed",
+   "after": "/_blob/571d5887a419b0eb848b05d9bd9b2e4f",
+   "before_label": "이전 · 12/8 App Store 캡처",
+   "after_label": "이후 · 변경안 (작업 트리)",
+   "x": 1004,
+   "y": 4700
+  },
+  {
+   "kind": "weather",
+   "file": "P-6a-sunny-today.dc.html",
+   "title": "6 · 날씨 · 오늘 맑음",
+   "tag": "항목 6·11",
+   "head": "오늘 맑음",
+   "desc": "12/8 오후 3:20, 샘플 주간 날씨(오늘 맑음). 오후라 변경안은 '오늘, 오후' 줄이에요.",
+   "after": "/_blob/92fb64857eec3ecea2396efb0f8ceb18",
+   "after_label": "캡처 · 오늘, 맑음",
+   "x": 2008,
+   "y": 4700,
+   "panel": [
+    {
+     "label": "현재 구현 문장",
+     "ko": [
+      "오늘은 맑아요.",
+      "최고 9° · 최저 1°"
+     ]
+    },
+    {
+     "label": "제안 문구 (승인 시 적용) · 목업",
+     "ko": [
+      "해 질 때까지 맑아요.",
+      "최고 9° · 최저 1°"
+     ],
+     "en": [
+      "Sunny right through sunset.",
+      "High 48° · Low 34°"
+     ],
+     "note": null
+    }
+   ]
+  },
+  {
+   "kind": "weather",
+   "file": "P-6b-rain-afternoon.dc.html",
+   "title": "6 · 날씨 · 오늘 오후 비",
+   "tag": "항목 6·11",
+   "head": "오늘 오후 비",
+   "desc": "앱은 비 시간대를 아직 몰라 '비 와요'만 보여요. 오른쪽은 문구 목록의 '오늘, 오후에' 줄을 넣은 목업이에요.",
+   "after": "/_blob/70e49fe76c1a1d07c6b2b2467fbef1ef",
+   "after_label": "캡처 · -mockWeather rain",
+   "x": 3012,
+   "y": 4700,
+   "panel": [
+    {
+     "label": "현재 구현 문장",
+     "ko": [
+      "오늘은 비 와요.",
+      "최고 7° · 최저 3°"
+     ]
+    },
+    {
+     "label": "제안 문구 (승인 시 적용) · 목업",
+     "ko": [
+      "오후에 비 소식이 있어요. 우산 챙기세요.",
+      "최고 7° · 최저 3°"
+     ],
+     "en": [
+      "Rain this afternoon — bring an umbrella."
+     ],
+     "note": "시간대별 비는 시간 단위 예보가 필요해요 (같은 요청, 추가 권한 없음)."
+    }
+   ]
+  },
+  {
+   "kind": "weather",
+   "file": "P-6c-cold-tomorrow.dc.html",
+   "title": "6 · 날씨 · 내일 추위",
+   "tag": "항목 6·11",
+   "head": "내일 추위 (주간 줄에서 내일 선택)",
+   "desc": "주간 줄에서 9일을 한 번 눌러 내일을 고른 상태예요. 샘플 주간 날씨에서 내일은 추워요.",
+   "after": "/_blob/d52142fc04f01eac41625f143f176904",
+   "after_label": "캡처 · 9일(내일) 선택",
+   "x": 4016,
+   "y": 4700,
+   "panel": [
+    {
+     "label": "현재 구현 문장",
+     "ko": [
+      "내일은 추워요.",
+      "최고 -1° · 최저 -9°"
+     ]
+    },
+    {
+     "label": "제안 문구 (승인 시 적용) · 목업",
+     "ko": [
+      "내일은 꽤 쌀쌀해요. 겉옷 하나 더 챙기세요.",
+      "최고 -1° · 최저 -9°"
+     ],
+     "en": [
+      "Chilly tomorrow — bring an extra layer."
+     ],
+     "note": null
+    }
+   ]
+  },
+  {
+   "kind": "weather",
+   "file": "P-6d-snow-later.dc.html",
+   "title": "6 · 날씨 · 12일 눈",
+   "tag": "항목 6·11",
+   "head": "며칠 뒤 눈 (12일 선택)",
+   "desc": "주간 줄에서 12일(토)을 고른 상태. 3일 이상 뒤는 날짜로 불러요.",
+   "after": "/_blob/4daf3ba7912381bcae71302e38489817",
+   "after_label": "캡처 · 12일(토) 선택",
+   "x": 0,
+   "y": 5980,
+   "panel": [
+    {
+     "label": "현재 구현 문장",
+     "ko": [
+      "12일은 눈 와요.",
+      "최고 1° · 최저 -4°"
+     ]
+    },
+    {
+     "label": "제안 문구 (승인 시 적용) · 목업",
+     "ko": [
+      "12일은 눈이 올 것 같아요.",
+      "최고 1° · 최저 -4°"
+     ],
+     "en": [
+      "Snow is likely on Saturday."
+     ],
+     "note": null
+    }
+   ]
+  },
+  {
+   "kind": "weather",
+   "file": "P-6e-big-drop.dc.html",
+   "title": "6 · 날씨 · 큰 기온 하락",
+   "tag": "항목 6·11",
+   "head": "전날보다 큰 기온 하락",
+   "desc": "앱의 목업 날씨는 기온이 고정이라 급락을 재현할 수 없어요. 가장 가까운 '오늘 추움' 캡처 옆에 변경안 문구를 넣었어요 (8도는 예시).",
+   "after": "/_blob/7be81aa8e97cd17b8dcd780d052af598",
+   "after_label": "캡처 · -mockWeather cold",
+   "x": 1004,
+   "y": 5980,
+   "panel": [
+    {
+     "label": "현재 구현 문장",
+     "ko": [
+      "오늘은 추워요.",
+      "최고 -1° · 최저 -9°"
+     ]
+    },
+    {
+     "label": "제안 문구 (승인 시 적용) · 목업",
+     "ko": [
+      "어제보다 8도 낮아요. 겉옷 챙기세요.",
+      "최고 -1° · 최저 -9°"
+     ],
+     "en": [
+      "14° colder than yesterday — grab a jacket."
+     ],
+     "note": "영어는 화씨라 8 °C 차이 ≈ 14 °F로 표시돼요. 전날 최고 기온이 필요해요."
+    }
+   ]
+  },
+  {
+   "kind": "weather",
+   "file": "P-6f-no-permission.dc.html",
+   "title": "6 · 날씨 없음 (권한 없음)",
+   "tag": "항목 6·11",
+   "head": "날씨 없음 · 위치 권한 없음",
+   "desc": "-mockWeather none = 예보 없음. 이때는 날씨 대신 일정·할 일 문장이 나와요.",
+   "after": "/_blob/e8f8d8b798b3634a85eb05ae7bcd12bb",
+   "after_label": "캡처 · -mockWeather none",
+   "x": 2008,
+   "y": 5980,
+   "panel": [
+    {
+     "label": "현재 구현 문장",
+     "ko": [
+      "오늘은 ▬ 일정 3개,",
+      "○ 할 일 5개 있어요."
+     ]
+    },
+    {
+     "label": "제안 문구 (승인 시 적용) · 목업",
+     "ko": [
+      "오늘은 ▬ 일정 3개와 ○ 할 일 5개가 기다려요."
+     ],
+     "en": [
+      "▬ 3 events and ○ 5 tasks on today's plate."
+     ],
+     "note": "▬ ○ 자리에는 지금처럼 색 막대와 동그라미가 들어가요."
+    }
+   ]
+  },
+  {
+   "kind": "weather",
+   "file": "P-6g-en-sunny.dc.html",
+   "title": "6 · 날씨 · EN 예시",
+   "tag": "항목 6·11",
+   "head": "EN 예시 · 오늘 맑음",
+   "desc": "같은 날(12/8 오후 3:20)을 영어로. 기온은 화씨예요.",
+   "after": "/_blob/6ee75d7c030c72c3cc9dccaf3d1bc54a",
+   "after_label": "캡처 · English, 맑음",
+   "x": 3012,
+   "y": 5980,
+   "panel": [
+    {
+     "label": "현재 구현 문장",
+     "ko": [
+      "It's sunny today.",
+      "High 48° · Low 34°"
+     ]
+    },
+    {
+     "label": "제안 문구 (승인 시 적용) · 목업",
+     "ko": [
+      "Sunny right through sunset.",
+      "High 48° · Low 34°"
+     ],
+     "en": [],
+     "note": null
+    }
+   ]
+  },
+  {
+   "kind": "pair",
+   "file": "P-9-week-strip.dc.html",
+   "title": "9 · 주간 줄 날짜 선택",
+   "tag": "항목 9",
+   "head": "주간 줄: 한 번 = 선택, 두 번 = 캘린더",
+   "desc": "9일을 한 번 누르면 헤드라인이 그날 날씨로 바뀌고 동그라미가 생겨요. 한 번 더 누르면 그날의 캘린더로 가요.",
+   "before": "/_blob/d52142fc04f01eac41625f143f176904",
+   "after": "/_blob/f2d6b72b3a8bcb466bcc49e9898b45f4",
+   "before_label": "1. 9일 한 번 탭",
+   "after_label": "2. 9일 다시 탭 → 캘린더",
+   "x": 4016,
+   "y": 5980
+  },
+  {
+   "kind": "bank",
+   "file": "P-11-weather-copy.dc.html",
+   "title": "11 · 제안 문구 (승인 시 적용)",
+   "x": 0,
+   "y": 7660,
+   "w": 2400,
+   "h": 2750,
+   "head": "제안 문구 (승인 시 적용) — KO / EN",
+   "source": "../../docs/weather-copy.md",
+   "left": [
+    "Clear",
+    "Mild and lovely (clear, high 18–26 °C)",
+    "Cloudy",
+    "Rain"
+   ],
+   "desc": [
+    "상태: 변경안이에요. 아직 앱에 없고, 지금 앱은 위 화면들의 단순 문구만 보여요. 고칠 줄에 바로 댓글을 남겨 주세요.",
+    "고르는 순서: 첫눈 → 눈 → 비(시간대) → 전날보다 큰 기온 변화 → 추위·더위 → 걷기 좋은 날 → 맑음·흐림. 한 칸에 문장이 여럿이면 날짜로 하나를 골라 그날 내내 유지해요.",
+    "{day} = 오늘·내일·모레·28일 / today·tomorrow·on Saturday, {n} = 바뀐 기온. 둘째 줄(최고·최저)은 지금과 같아요. 원본: docs/weather-copy.md (today-weather 세션)"
+   ]
+  }
+ ],
+ "notes": {
+  "prop-row1": {
+   "x": 0,
+   "y": 1480,
+   "text": "1–5 · 글꼴과 편집 시트",
+   "kind": "title1",
+   "maxW": 4498
+  },
+  "prop-row3": {
+   "x": 0,
+   "y": 4440,
+   "text": "6–10 · 오늘: 날씨 헤드라인·배경·방해 금지",
+   "kind": "title1",
+   "maxW": 4940
+  },
+  "prop-row5": {
+   "x": 0,
+   "y": 7400,
+   "text": "11 · 제안 문구 (승인 시 적용)",
+   "kind": "title1",
+   "maxW": 2400
+  }
+ }
+}

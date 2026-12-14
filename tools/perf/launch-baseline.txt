@@ -1,0 +1,12 @@
+# Launch baseline (simulator, Release, iPhone 17 Pro, iOS 26.5), medians in ms from process start.
+#   first   = the window's first committed frame (the launch background while the store opens)
+#   content = the first committed frame showing a page with data (what the user waits for; RL-5)
+# tools/ci.sh fails when any median is more than 30 % over its baseline (simulator noise is about ±10 %).
+# Cold = first launch after the simulator boots; warm = relaunch. A warm launch usually has the store
+# open before the first frame, so its first and content frames coincide.
+# History: 2026-12-08 15:00 first-frame only 627/453; 20:00 350/430 after the CalData launch work;
+# 21:00 content gated too (tools/perf/measure-launch.sh 8 warm / 3 cold).
+cold_first_ms=359
+warm_first_ms=427
+cold_content_ms=535
+warm_content_ms=428
