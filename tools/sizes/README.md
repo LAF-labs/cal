@@ -27,3 +27,8 @@ The regression UI test for the smallest and largest phone is `UITests/DeviceSize
 and runs it on iPhone SE (3rd generation), then iPhone 17 Pro Max, one simulator at a time.
 
 The canvas page "기기 크기별 점검" is built from these runs by `tools/canvas/make_sizes_spec.py` + `build_sizes.py`.
+
+Week strip (2026-12-15): `tools/heavy.sh tools/sizes/week.sh <out_root> <app_derived_data> [dark|light|ax3…]` runs
+`Tests/WeekShots.swift` (pick tomorrow, tap it again, swipe to next week, pick a day, swipe back, re-select Today) on
+iPhone SE (3rd gen) then iPhone 17 Pro Max, recording the screen to `run.mp4` beside the PNGs. `REGEN=1` after adding
+a test file (regenerates SizeShots.xcodeproj). The canvas page "주간 스트립 캐러셀" was built from these runs.

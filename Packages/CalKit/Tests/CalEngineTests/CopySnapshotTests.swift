@@ -137,7 +137,11 @@ struct CopySnapshotTests {
         put("readOnly", tc.readOnly)
         put("viewHint", tc.viewHint)
         put("thisWeek", tc.thisWeek)
-        put("showInCalendarHint", tc.showInCalendarHint)
+        put("nextWeek", tc.nextWeek)
+        put("previousWeek", tc.previousWeek)
+        for n in [-1, 1, 3] {
+            put("weekLabel(\(n))", TodayWeekDay.weekLabel(offset: n, today: today, clock: clock, copy: tc))
+        }
         put("selectDayHint", tc.selectDayHint)
         put("doneValue", tc.doneValue)
         put("inProgress", tc.inProgress)

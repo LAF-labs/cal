@@ -7,14 +7,19 @@ public struct TodayScreen {
     public var today: Date
     /// The day the headline is about (today unless another day is picked in the week strip).
     public var selectedDay: Date
+    /// The week the strip shows, in weeks from this week (0 = this week, 1 = next week).
+    public var weekOffset: Int
     /// Minutes since the start of the day (the now line, event phases).
     public var nowMinute: Double
     /// The day's real length in minutes (1380 / 1500 on DST change days).
     public var dayMinutes: Double
     public var copy: TodayCopy
     public var headline: TodayHeadline
-    /// The seven days of this week (week-start pref honoured).
-    public var week: [TodayWeekDay]
+    /// The strip's pages: the shown week (`weekOffset`) and one either side
+    /// (`TodayModel.window(around:)`), week-start pref honoured. Read from the store in one go.
+    public var weeks: [TodayWeekPage]
+    /// The seven days of the week the strip shows.
+    public var week: [TodayWeekDay] { weeks.first { $0.offset == weekOffset }?.days ?? [] }
     public var schedule: TodaySchedule
     /// Nil when there's nothing to tick (no card).
     public var tasks: TodayTasksCard?
@@ -23,6 +28,15 @@ public struct TodayScreen {
     /// The one-time "See weather here" button under the headline (location not asked yet and
     /// Settings › Weather › Show weather on; canvas board 13).
     public var asksForLocation = false
+}
+
+/// One page of the week strip: a week, `offset` weeks from this week.
+public struct TodayWeekPage: Equatable, Identifiable {
+    public var offset: Int
+    public var id: Int { offset }
+    /// VoiceOver name: "This week", else its dates ("December 14 – 20").
+    public var label: String
+    public var days: [TodayWeekDay]
 }
 
 /// One day of the week strip.
@@ -48,6 +62,39 @@ public struct TodayWeekDay: Equatable, Identifiable {
         if isToday { parts.insert(copy.todaySection, at: 0) }
         if events > 0 { parts.append(copy.eventCount(events)) }
         return parts.joined(separator: ", ")
+    }
+
+    /// The strip's seven days for the week `offset` weeks from the one holding `today`.
+    /// `selected` gets the disc (wherever it is: a picked day stays picked while paging).
+    public static func week(offset: Int, today: Date, selected: Date, store: any CalendarStore,
+                            clock: Clock, copy: TodayCopy) -> [TodayWeekDay] {
+        let days = clock.week(containing: clock.day(today, plus: 7 * offset))
+        return week(offset: offset, today: today, selected: selected,
+                    events: WeekEvents(days: days, clock: clock, store: store), clock: clock, copy: copy)
+    }
+
+    /// The same from events already read (`events` must hold the week's days).
+    static func week(offset: Int, today: Date, selected: Date, events: WeekEvents,
+                     clock: Clock, copy: TodayCopy) -> [TodayWeekDay] {
+        let days = clock.week(containing: clock.day(today, plus: 7 * offset))
+        return days.map { day in
+            let dayEvents = events.events(on: day) ?? []
+            let isToday = clock.isSameDay(day, today)
+            return TodayWeekDay(
+                day: day, weekdayShort: copy.format.weekdayShort(day),
+                number: "\(clock.calendar.component(.day, from: day))",
+                isToday: isToday, isPast: day < today, isSelected: clock.isSameDay(day, selected), events: dayEvents,
+                spokenLabel: dayLabel(day, isToday: isToday, events: dayEvents.count, clock: clock, copy: copy))
+        }
+    }
+
+    /// VoiceOver name of a week page: "This week", else its dates ("December 14 – 20").
+    public static func weekLabel(offset: Int, today: Date, clock: Clock, copy: TodayCopy) -> String {
+        guard offset != 0 else { return copy.thisWeek }
+        let days = clock.week(containing: clock.day(today, plus: 7 * offset))
+        let style = Date.IntervalFormatStyle(locale: clock.locale, calendar: clock.calendar, timeZone: clock.calendar.timeZone)
+            .month(.wide).day()
+        return (days[0]..<days[6]).formatted(style)
     }
 }
 
@@ -177,8 +224,18 @@ public struct TodayTasksCard {
 @Observable
 public final class TodayModel {
     public var isExpanded: Bool
-    /// The day picked in the week strip; nil = today. Cleared when a new day starts.
+    /// The day picked in the week strip, in any week; nil = today. Cleared when a new day starts.
     public private(set) var selectedDay: Date?
+    /// The week the strip shows, in weeks from this week. Back to 0 when a new day starts.
+    public private(set) var weekOffset = 0
+    /// How far the strip pages either way (ten years), so it never runs out.
+    public static let weekRange = -520...520
+
+    /// The weeks the strip lays out: the shown one and one either side, inside `weekRange`.
+    /// (A lazy stack over the whole range realizes every page up to the shown one: 500+ reads.)
+    public static func window(around week: Int) -> ClosedRange<Int> {
+        max(week - 1, weekRange.lowerBound)...min(week + 1, weekRange.upperBound)
+    }
     public private(set) var kept: Set<UUID> = []
     private var sessionStart: Date?
     /// The shown day as a calendar date (year, month, day): a time-zone change gives the same day
@@ -195,9 +252,10 @@ public final class TodayModel {
                        weather: TodayWeather? = nil) -> TodayScreen {
         let today = clock.startOfDay(now)
         let copy = TodayCopy(clock: clock)
-        // One events read for the week strip and today's schedule together.
-        let days = clock.week(containing: today)
-        let week = WeekEvents(days: days, clock: clock, store: store)
+        // One events read for the week strip's three pages and today's schedule together.
+        let window = Self.window(around: weekOffset)
+        let first = clock.startOfWeek(clock.day(today, plus: 7 * window.lowerBound))
+        let week = WeekEvents(days: (0..<(7 * window.count)).map { clock.day(first, plus: $0) }, clock: clock, store: store)
         let dayEvents = week.events(on: today) ?? store.events(on: today)
         let todayTasks = store.tasks(on: today)
         // Ticked rows stay because they were done *today* (`doneAt`), not because this model saw
@@ -210,9 +268,7 @@ public final class TodayModel {
                 || $0.doneAt.map { clock.isSameDay($0, today) } == true
         }
         let dayMinutes = clock.day(today, plus: 1).timeIntervalSince(today) / 60
-        let f = copy.format
-        // A picked day outside this week (the week moved on) falls back to today.
-        let selected = selectedDay.flatMap { day in days.first { clock.isSameDay($0, day) } } ?? today
+        let selected = selectedDay ?? today
         let isTodaySelected = clock.isSameDay(selected, today)
         // Settings › Weather › Show weather off: no forecast, no button, the schedule line.
         let weather = prefs.showWeather ? weather : nil
@@ -221,22 +277,21 @@ public final class TodayModel {
             dayEvents: isTodaySelected ? dayEvents : (week.events(on: selected) ?? store.events(on: selected)),
             dayTasks: isTodaySelected ? todayTasks : store.tasks(on: selected),
             clock: clock, copy: copy)
-        let weekDays = days.map { day in
-            let events = week.events(on: day) ?? []
-            let isToday = clock.isSameDay(day, today)
-            return TodayWeekDay(
-                day: day, weekdayShort: f.weekdayShort(day), number: "\(clock.calendar.component(.day, from: day))",
-                isToday: isToday, isPast: day < today, isSelected: clock.isSameDay(day, selected), events: events,
-                spokenLabel: TodayWeekDay.dayLabel(day, isToday: isToday, events: events.count, clock: clock, copy: copy))
+        let weeks = window.map { offset in
+            TodayWeekPage(offset: offset,
+                          label: TodayWeekDay.weekLabel(offset: offset, today: today, clock: clock, copy: copy),
+                          days: TodayWeekDay.week(offset: offset, today: today, selected: selected,
+                                                  events: week, clock: clock, copy: copy))
         }
         return TodayScreen(
             today: today,
             selectedDay: selected,
+            weekOffset: weekOffset,
             nowMinute: now.timeIntervalSince(today) / 60,
             dayMinutes: dayMinutes,
             copy: copy,
             headline: headline,
-            week: weekDays,
+            weeks: weeks,
             schedule: TodaySchedule(events: dayEvents, dayStart: today, dayMinutes: dayMinutes, copy: copy),
             tasks: late.isEmpty && shown.isEmpty ? nil
                 : TodayTasksCard(late: late, today: shown, todayDate: today, isExpanded: isExpanded, copy: copy),
@@ -257,24 +312,26 @@ public final class TodayModel {
         if isRollover { isExpanded = false }
         kept = []
         selectedDay = nil
+        weekOffset = 0
     }
 
-    /// What a tap on a week-strip day did.
-    public enum DayTap: Equatable, Sendable {
-        /// The headline now speaks about this day.
-        case selected
-        /// The day was already selected: show it in Calendar.
-        case openInCalendar
-    }
-
-    /// A tap on a week-strip day: the first tap picks it for the headline (its weather, or its
-    /// schedule line); a tap on the day already picked opens it in Calendar.
-    @discardableResult
-    public func tapDay(_ day: Date, today: Date, calendar: Calendar) -> DayTap {
-        let current = selectedDay ?? today
-        if calendar.isDate(day, inSameDayAs: current) { return .openInCalendar }
+    /// A tap on a week-strip day, in this week or another: picks it for the headline (its weather,
+    /// or its schedule line). A tap on the day already picked changes nothing (it never leaves
+    /// Today; owner, 2026-12-15).
+    public func tapDay(_ day: Date, today: Date, calendar: Calendar) {
         selectedDay = calendar.isDate(day, inSameDayAs: today) ? nil : calendar.startOfDay(for: day)
-        return .selected
+    }
+
+    /// The strip paged to another week (a swipe, or VoiceOver's next/previous week). Only what it
+    /// shows: the picked day stays picked.
+    public func showWeek(_ offset: Int) {
+        weekOffset = min(max(offset, Self.weekRange.lowerBound), Self.weekRange.upperBound)
+    }
+
+    /// The Today tab re-selected: back to this week, with today picked.
+    public func backToToday() {
+        selectedDay = nil
+        weekOffset = 0
     }
 
     /// Ticks or unticks a task; the row stays on the card. Ticking an overdue task also offers Undo,

@@ -402,15 +402,20 @@ import CalCore
     let clock = Clock.preview
     var today: Date { clock.today }
 
-    /// First tap picks a day for the headline; a tap on the picked day opens Calendar.
-    @Test func tapSelectsThenOpensCalendar() {
+    /// A tap picks a day for the headline; a tap on the picked day keeps it picked (owner,
+    /// 2026-12-15: the strip never opens Calendar, so there's no other outcome to return).
+    @Test func tapAgainKeepsSelection() {
         let model = TodayModel()
         model.startSession(day: today, now: clock.now(), calendar: clock.calendar)
-        #expect(model.tapDay(today, today: today, calendar: clock.calendar) == .openInCalendar)
+        model.tapDay(today, today: today, calendar: clock.calendar)
+        #expect(model.selectedDay == nil)
         let tomorrow = clock.day(today, plus: 1)
-        #expect(model.tapDay(tomorrow, today: today, calendar: clock.calendar) == .selected)
-        #expect(model.tapDay(tomorrow, today: today, calendar: clock.calendar) == .openInCalendar)
-        #expect(model.tapDay(today, today: today, calendar: clock.calendar) == .selected)
+        model.tapDay(tomorrow, today: today, calendar: clock.calendar)
+        #expect(model.selectedDay == tomorrow)
+        model.tapDay(tomorrow, today: today, calendar: clock.calendar)
+        #expect(model.selectedDay == tomorrow)
+        #expect(model.weekOffset == 0)
+        model.tapDay(today, today: today, calendar: clock.calendar)
         #expect(model.selectedDay == nil)
     }
 
@@ -450,14 +455,133 @@ import CalCore
         #expect(screen.weatherCredit == nil)
     }
 
-    /// A new day clears the pick.
+    /// A new day clears the pick and brings the strip back to this week.
     @Test func newDayClearsSelection() {
         let model = TodayModel()
         model.startSession(day: today, now: clock.now(), calendar: clock.calendar)
         model.tapDay(clock.day(today, plus: 1), today: today, calendar: clock.calendar)
+        model.showWeek(2)
         let tomorrow = clock.day(today, plus: 1)
         model.startSession(day: tomorrow, now: tomorrow, calendar: clock.calendar)
         #expect(model.selectedDay == nil)
+        #expect(model.weekOffset == 0)
+    }
+}
+
+/// The week strip pages one week at a time (owner, 2026-12-15: "스와이프해서 캐러셀처럼 다음 주").
+@MainActor
+@Suite struct TodayWeekPagingTests {
+    let clock = Clock.preview
+    var today: Date { clock.today }
+
+    /// Paging shows another week's seven days, from the week-start day, without moving the pick.
+    @Test func pagingShowsOtherWeeksAndKeepsPick() {
+        let store = InMemoryStore(clock: clock)
+        let model = TodayModel()
+        model.startSession(day: today, now: clock.now(), calendar: clock.calendar)
+        let thisWeek = clock.week(containing: today)
+        #expect(model.screen(now: clock.now(), store: store, clock: clock, prefs: .preview).week.map(\.day) == thisWeek)
+
+        model.showWeek(1)
+        var screen = model.screen(now: clock.now(), store: store, clock: clock, prefs: .preview)
+        #expect(screen.weekOffset == 1)
+        #expect(screen.weeks.map(\.offset) == [0, 1, 2])   // the shown week and its neighbours
+        #expect(screen.weeks[0].label == screen.copy.thisWeek)
+        #expect(screen.weeks[0].days.map(\.day) == thisWeek)
+        #expect(screen.week.map(\.day) == thisWeek.map { clock.day($0, plus: 7) })
+        #expect(!screen.week.contains { $0.isToday })
+        #expect(!screen.week.contains { $0.isPast })
+        #expect(!screen.week.contains { $0.isSelected })   // today stays picked, on the page before
+        #expect(clock.isSameDay(screen.selectedDay, today))
+
+        model.showWeek(-1)
+        screen = model.screen(now: clock.now(), store: store, clock: clock, prefs: .preview)
+        #expect(screen.week.map(\.day) == thisWeek.map { clock.day($0, plus: -7) })
+        #expect(screen.week.allSatisfy { $0.isPast })
+    }
+
+    /// A day picked in another week is the headline's day, as a day of this week is, and stays
+    /// picked on its own page after paging back.
+    @Test func pickInAnotherWeek() {
+        let store = InMemoryStore(clock: clock)
+        let model = TodayModel()
+        model.startSession(day: today, now: clock.now(), calendar: clock.calendar)
+        model.showWeek(1)
+        let nextWeekDay = clock.week(containing: clock.day(today, plus: 7))[2]
+        model.tapDay(nextWeekDay, today: today, calendar: clock.calendar)
+        var screen = model.screen(now: clock.now(), store: store, clock: clock, prefs: .preview)
+        #expect(screen.selectedDay == nextWeekDay)
+        #expect(screen.week.filter(\.isSelected).map(\.day) == [nextWeekDay])
+        let expected = TodayHeadline(day: nextWeekDay, now: clock.now(), weather: nil,
+                                     dayEvents: store.events(on: nextWeekDay), dayTasks: store.tasks(on: nextWeekDay),
+                                     clock: clock, copy: TodayCopy(clock: clock))
+        #expect(screen.headline.spoken == expected.spoken)
+
+        // Paging back home: the pick stays (no disc this week; the headline keeps its day).
+        model.showWeek(0)
+        screen = model.screen(now: clock.now(), store: store, clock: clock, prefs: .preview)
+        #expect(screen.selectedDay == nextWeekDay)
+        #expect(!screen.week.contains { $0.isSelected })
+        let page = TodayWeekDay.week(offset: 1, today: today, selected: screen.selectedDay,
+                                     store: store, clock: clock, copy: screen.copy)
+        #expect(page.filter(\.isSelected).map(\.day) == [nextWeekDay])
+
+        // A tap on it again doesn't leave Today or unpick it.
+        model.tapDay(nextWeekDay, today: today, calendar: clock.calendar)
+        #expect(model.selectedDay == nextWeekDay)
+    }
+
+    /// The Today tab re-selected: this week, today picked.
+    @Test func backToToday() {
+        let model = TodayModel()
+        model.startSession(day: today, now: clock.now(), calendar: clock.calendar)
+        model.showWeek(-3)
+        model.tapDay(clock.day(today, plus: -20), today: today, calendar: clock.calendar)
+        model.backToToday()
+        #expect(model.weekOffset == 0)
+        #expect(model.selectedDay == nil)
+    }
+
+    /// Offsets stay inside the strip's range.
+    @Test func showWeekClamps() {
+        let model = TodayModel()
+        model.showWeek(10_000)
+        #expect(model.weekOffset == TodayModel.weekRange.upperBound)
+        model.showWeek(-10_000)
+        #expect(model.weekOffset == TodayModel.weekRange.lowerBound)
+        #expect(TodayModel.weekRange.contains(0))
+    }
+
+    /// Every page starts on the week-start pref's day, across month and year ends.
+    @Test(arguments: [1, 2, 7])
+    func pagesFollowWeekStart(weekStart: Int) {
+        var prefs = Prefs.preview
+        prefs.weekStart = weekStart
+        let clock = Clock.fixed(at: SampleData.previewNow, prefs: prefs)
+        let store = InMemoryStore(clock: clock)
+        let copy = TodayCopy(clock: clock)
+        var previousLast: Date?
+        for offset in -2...6 {
+            let page = TodayWeekDay.week(offset: offset, today: clock.today, selected: clock.today,
+                                         store: store, clock: clock, copy: copy)
+            #expect(page.count == 7)
+            #expect(clock.calendar.component(.weekday, from: page[0].day) == weekStart)
+            if let previousLast { #expect(clock.day(previousLast, plus: 1) == page[0].day) }
+            previousLast = page[6].day
+        }
+    }
+
+    /// VoiceOver names pages: "This week", else the dates.
+    @Test func weekLabels() {
+        let copy = TodayCopy(clock: clock)
+        #expect(TodayWeekDay.weekLabel(offset: 0, today: today, clock: clock, copy: copy) == copy.thisWeek)
+        let next = TodayWeekDay.weekLabel(offset: 1, today: today, clock: clock, copy: copy)
+        let firstDay = clock.week(containing: clock.day(today, plus: 7))[0]
+        #expect(next.contains("\(clock.calendar.component(.day, from: firstDay))"))
+        #expect(next != copy.thisWeek)
+        let ko = Clock.previewKorean
+        #expect(TodayWeekDay.weekLabel(offset: 0, today: ko.today, clock: ko, copy: TodayCopy(clock: ko)) == "이번 주")
+        #expect(TodayWeekDay.weekLabel(offset: 1, today: ko.today, clock: ko, copy: TodayCopy(clock: ko)).contains("월"))
     }
 }
 

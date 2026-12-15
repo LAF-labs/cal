@@ -6,9 +6,8 @@ import CalDesign
 /// The Calendar tab: glass top bar with the month picker, weekday header, month grid with beads,
 /// the day sentence and the agenda card.
 ///
-/// The App owns the selected day (`selection`) so `\.showDay` (Today's week strip) and the + button
-/// agree with what Calendar shows. Setting the binding from outside pages to that month and selects
-/// the day. `scrollToTop` bumps (tab re-tap) scroll back to the top.
+/// The App owns the selected day (`selection`) so the + button agrees with what Calendar shows.
+/// Setting the binding from outside pages to that month and selects the day. `scrollToTop` bumps (tab re-tap) scroll back to the top.
 public struct CalendarView: View {
     @Binding private var selection: Date
     private let scrollToTop: Int

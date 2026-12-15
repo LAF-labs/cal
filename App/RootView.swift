@@ -45,8 +45,8 @@ struct RootView: View {
     @State private var editor: EditorRequest?
     @State private var settingsOpen = false
     @State private var scrollToTop: [AppTab: Int] = [:]
-    /// Calendar's selected day. Shared with FeatureCalendar (binding) so `showDay` and the
-    /// + button agree with what Calendar shows.
+    /// Calendar's selected day. Shared with FeatureCalendar (binding) so the + button agrees
+    /// with what Calendar shows.
     @State private var selectedDay: Date?
     /// Set when loading takes longer than a glance (150 ms): then the dock shows meanwhile.
     @State private var showShellWhileLoading = false
@@ -138,11 +138,6 @@ struct RootView: View {
         } message: { notice in
             Text(notice.message(locale: clock.locale))
         }
-        .environment(\.showDay, ShowDayAction { day in
-            selectedDay = clock.startOfDay(day)
-            settingsOpen = false
-            tab = .calendar
-        })
     }
 
 

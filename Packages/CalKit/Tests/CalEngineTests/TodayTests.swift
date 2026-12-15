@@ -191,8 +191,8 @@ import CalCore
         #expect(ko.markDone("A", isDone: false) == "완료로 표시: A")
         #expect(en.openEventHint == "Opens the event")
         #expect(en.openTaskHint == "Opens the task")
-        let hints = [ko.openEventHint, ko.openTaskHint, ko.viewHint, ko.showInCalendarHint]
-        #expect(hints == ["일정을 열어요", "할 일을 열어요", "자세히 보여 줘요", "캘린더에서 이날을 보여 줘요"])
+        let hints = [ko.openEventHint, ko.openTaskHint, ko.viewHint, ko.selectDayHint]
+        #expect(hints == ["일정을 열어요", "할 일을 열어요", "자세히 보여 줘요", "이날 날씨를 위에 보여 줘요"])
         #expect(hints.allSatisfy { $0.hasSuffix("요") })
     }
 }

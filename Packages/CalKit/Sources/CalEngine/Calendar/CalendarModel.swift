@@ -12,9 +12,9 @@ public enum CalendarMove: Equatable, Sendable {
 }
 
 /// The Calendar tab's state: which month is on screen, the month picker, and the day drawn as
-/// today. The selected day itself belongs to the App (`Binding<Date>`), so `\.showDay` and the +
-/// button agree with the screen: intents take the current selection and return a `CalendarMove`
-/// the view applies (`apply(_:)` + its own animation).
+/// today. The selected day itself belongs to the App (`Binding<Date>`), so the + button agrees
+/// with the screen: intents take the current selection and return a `CalendarMove` the view
+/// applies (`apply(_:)` + its own animation).
 @Observable
 public final class CalendarModel {
     /// Month on screen (start of month). Nil until the user pages: follows the selection.

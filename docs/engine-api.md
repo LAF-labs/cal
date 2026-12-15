@@ -79,7 +79,9 @@ CalEngine holds what each screen decides, without drawing anything: what the scr
 | `toggle(_:today:store:clock:effects:)` | Ticks a task with `.toggle` motion and a tap haptic. An overdue task also gets a Done toast with Undo (TC-1). |
 | `moveLateToToday(today:store:clock:effects:)` | Moves the open overdue tasks to today (date only), with one Undo. |
 | `toggleExpanded() -> Bool` | Opens or closes the card and returns the new state. |
-| `tapDay(_:today:calendar:) -> DayTap` | Week strip: the first tap picks the day for the headline (`.selected`); a tap on the picked day returns `.openInCalendar` (the view calls `showDay`). |
+| `tapDay(_:today:calendar:)` | Week strip: picks the day (in any week) for the headline. A tap on the picked day changes nothing; the strip never opens Calendar (owner, 2026-12-15). |
+| `showWeek(_:)` | The strip paged to another week (`weekOffset`, weeks from this week, clamped to `weekRange`). The picked day stays picked. `TodayWeekDay.week(offset:…)` builds any page's seven days; `TodayWeekDay.weekLabel` names it for VoiceOver ("This week", else its dates). |
+| `backToToday()` | Today tab re-selected: this week, today picked. A new day (`startSession`) does the same. |
 
 **Weather** (`Today/TodayWeather.swift`): `DayForecast` (calendar date, `Sky`, high/low °C, precipitation chance and
 type) and its `word: WeatherWord` (`clear` 맑아요 · `cloudy` 흐려요 · `rain` 비 와요 · `snow` 눈 와요 · `cold` 추워요 ·

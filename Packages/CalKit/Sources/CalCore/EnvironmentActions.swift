@@ -107,19 +107,6 @@ public struct OpenSettingsAction: Sendable {
     @MainActor public func callAsFunction() { handler() }
 }
 
-// MARK: - Show day
-
-/// Switches to the Calendar tab with `day` selected (Today's week strip, "Show" in toasts).
-public struct ShowDayAction: Sendable {
-    private let handler: @MainActor @Sendable (Date) -> Void
-
-    public init(_ handler: @escaping @MainActor @Sendable (Date) -> Void) {
-        self.handler = handler
-    }
-
-    @MainActor public func callAsFunction(_ day: Date) { handler(day) }
-}
-
 // MARK: - Environment
 
 extension EnvironmentValues {
@@ -129,6 +116,4 @@ extension EnvironmentValues {
     @Entry public var showToast = ShowToastAction { _ in }
     /// Opens Settings. No-op until the app shell installs it.
     @Entry public var openSettings = OpenSettingsAction {}
-    /// Switches to Calendar with `day` selected. No-op until the app shell installs it.
-    @Entry public var showDay = ShowDayAction { _ in }
 }

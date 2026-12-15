@@ -91,7 +91,10 @@ final class DeviceSizeTests: XCTestCase {
         launch()
         let week = app.buttons.matching(NSPredicate(format: "label MATCHES %@", "^(Today, )?(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday), December [0-9]+.*"))
         XCTAssertTrue(week.firstMatch.waitForExistence(timeout: 5))
-        let days = week.allElementsBoundByIndex.filter { $0.frame.minY < window.height / 2 }
+        // The strip also lays out the weeks either side, off screen: count this week's page only.
+        let days = week.allElementsBoundByIndex.filter {
+            $0.frame.minY < window.height / 2 && $0.frame.midX > window.minX && $0.frame.midX < window.maxX
+        }
         XCTAssertEqual(days.count, 7, "week strip shows \(days.count) days on \(size)")
         for d in days { assertInside(d, "week day '\(d.label)'") }
         let xs = days.map(\.frame).sorted { $0.minX < $1.minX }
@@ -103,6 +106,33 @@ final class DeviceSizeTests: XCTestCase {
         let first = grid.allElementsBoundByIndex.filter { $0.frame.height > 20 }
         XCTAssertGreaterThanOrEqual(first.count, 7, "month grid's first week not found on \(size)")
         for d in first { assertInside(d, "month day '\(d.label)'") }
+    }
+
+    /// The week strip (owner, 2026-12-15): a second tap on the picked day stays on Today, and the
+    /// strip pages a week per swipe, staying inside the window at every size.
+    func testWeekStripPagesAndStaysOnToday() {
+        launch()
+        func day(_ d: Int) -> XCUIElement {
+            app.buttons.matching(NSPredicate(format: "label MATCHES %@", ".*December \(d)(,.*)?")).allElementsBoundByIndex
+                .first { $0.isHittable } ?? app.buttons["no such day"]
+        }
+        let todayTab = app.buttons[CalA11yID.tab("today")].firstMatch
+        XCTAssertTrue(day(9).waitForExistence(timeout: 5), "tomorrow in the week strip")
+        day(9).tap(); wait(0.6)
+        day(9).tap(); wait(1.2)
+        XCTAssertTrue(todayTab.isSelected, "a second tap on the picked day left Today on \(size)")
+        XCTAssertTrue(day(9).exists, "week strip gone after the second tap on \(size)")
+
+        day(8).swipeLeft(); wait(1.2)
+        XCTAssertTrue(day(16).exists, "next week not shown after a left swipe on \(size)")
+        XCTAssertFalse(day(8).exists, "this week still shown after a left swipe on \(size)")
+        assertInside(day(16), "next week's day")
+        day(16).swipeRight(); wait(1.2)
+        XCTAssertTrue(day(8).exists, "back to this week after a right swipe on \(size)")
+        day(8).swipeRight(); wait(1.2)
+        XCTAssertTrue(day(1).exists, "last week not shown after a right swipe on \(size)")
+        todayTab.tap(); wait(1.2)
+        XCTAssertTrue(day(8).exists, "re-selecting Today didn't come back to this week on \(size)")
     }
 
     // MARK: Editor

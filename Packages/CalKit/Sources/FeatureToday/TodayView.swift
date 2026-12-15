@@ -6,10 +6,11 @@ import CalDesign
 /// today's tasks.
 ///
 /// Reads `\.calendarStore`, `\.clock`, `\.prefsStore`, `\.todayWeather`; talks out through
-/// `\.openEditor`, `\.showToast`, `\.showDay`. The app shell supplies the plain background (no glow
+/// `\.openEditor`, `\.showToast`. The app shell supplies the plain background (no glow
 /// since 2026-12-14) and the bottom inset for the tab island.
 public struct TodayView: View {
-    /// Bumped by the app when the Today tab is re-selected: scrolls back to the top.
+    /// Bumped by the app when the Today tab is re-selected: scrolls back to the top, and the week
+    /// strip back to this week with today picked.
     public var scrollToTop: Int
 
     public init(scrollToTop: Int = 0) {
@@ -36,7 +37,7 @@ public struct TodayView: View {
             ScrollView {
                 // Re-evaluates every minute ("17 min left", the now line) and so rolls over at midnight.
                 TimelineView(.everyMinute) { _ in
-                    TodayContent(now: clock.now(), onToggleMore: toggledMore)
+                    TodayContent(now: clock.now(), reselected: scrollToTop, onToggleMore: toggledMore)
                 }
                 .padding(.top, safeTop + TodaySpacing.top)
                 .padding(.horizontal, CalMetrics.gutter)
@@ -113,10 +114,13 @@ struct MoreButtonBottomKey: PreferenceKey {
 /// Renders `TodayModel.screen(…)` and sends taps to the model.
 struct TodayContent: View {
     let now: Date
+    /// `TodayView.scrollToTop`: a change brings the week strip back to this week and today.
+    var reselected: Int
     var onToggleMore: (Bool) -> Void
 
-    init(now: Date, expanded: Bool = false, onToggleMore: @escaping (Bool) -> Void = { _ in }) {
+    init(now: Date, expanded: Bool = false, reselected: Int = 0, onToggleMore: @escaping (Bool) -> Void = { _ in }) {
         self.now = now
+        self.reselected = reselected
         self.onToggleMore = onToggleMore
         _model = State(initialValue: TodayModel(expanded: expanded))
     }
@@ -126,11 +130,11 @@ struct TodayContent: View {
     @Environment(\.prefsStore) private var prefsStore
     @Environment(\.openEditor) private var openEditor
     @Environment(\.showToast) private var showToast
-    @Environment(\.showDay) private var showDay
     @Environment(\.openSettings) private var openSettings
     @Environment(\.todayScale) private var scale
     @Environment(\.todayWeather) private var weather
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(OnboardingStore.self) private var onboarding: OnboardingStore?
 
     @State private var model: TodayModel
@@ -158,11 +162,10 @@ struct TodayContent: View {
                 .transition(.opacity)
             }
 
-            WeekStrip(days: screen.week, copy: copy, colorFor: color, onSelect: { day in
-                if withAnimation(TodayMotion.ease, { model.tapDay(day, today: today, calendar: clock.calendar) }) == .openInCalendar {
-                    showDay(day)
-                }
-            })
+            WeekStrip(
+                shownWeek: screen.weekOffset, pages: screen.weeks, copy: copy, colorFor: color,
+                onSelect: { day in withAnimation(TodayMotion.ease) { model.tapDay(day, today: today, calendar: clock.calendar) } },
+                onShowWeek: { model.showWeek($0) })
                 .padding(.top, TodaySpacing.headlineToWeek)
 
             ScheduleCard(schedule: screen.schedule, nowMinute: screen.nowMinute, copy: copy,
@@ -201,6 +204,9 @@ struct TodayContent: View {
         .animation(TodayMotion.ease, value: screen.asksForLocation)
         .onAppear { model.startSession(day: today, now: now, calendar: clock.calendar) }
         .onChange(of: today) { model.startSession(day: today, now: now, calendar: clock.calendar) }
+        .onChange(of: reselected) {
+            withAnimation(reduceMotion ? nil : TodayMotion.ease) { model.backToToday() }
+        }
         // Background refresh, never before the first frame: on appear, each hour, on return to the
         // app. `TodayWeather` decides whether a fetch is due (new day, older than an hour).
         // A fetch never asks for location (only the "See weather here" button does); not while

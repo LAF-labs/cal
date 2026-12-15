@@ -41,7 +41,7 @@ Source of truth is the code in `Packages/CalKit/Sources/{CalCore,CalDesign}`; th
   from the screen bottom. Screens start at the safe-area top (= 62 pt on iPhone 17 Pro, the prototype's top).
 - Calendar's selected day lives in `RootView` (`@State selectedDay`) and is handed to the Calendar screen as a
   `Binding<Date>` (integrated: `CalendarView(selection:scrollToTop:)` from FeatureCalendar). FeatureCalendar's root view should take
-  `selectedDay: Binding<Date>` so `\.showDay` and the + button (new items land on the selected day on that tab) stay in sync.
+  `selectedDay: Binding<Date>` so the + button (new items land on the selected day on that tab) stays in sync.
 - Integrated: `TodayView(scrollToTop:)`, `CalendarView(selection:scrollToTop:)`, `.itemEditorSheet($editor, transition: editorZoom)`
   (attached inside `.toastHost` so editor toasts work), `TasksView`, `SettingsView(onClose:)`. No placeholders left.
   The + button opens `.new(kind: tasks tab ? .task : .event, day: Calendar tab ? selectedDay : today, time: nil)`.
@@ -159,7 +159,6 @@ Toast(_ text, subject: String? = nil, actionTitle:, categoryID:, action:)
 CalFormatter.objectParticle(_:) / subjectParticle(_:) / directionParticle(_:)  // 을/를, 이/가, 으로/로 for a KO word
   // e.g. "‘%@’" + CalFormatter.objectParticle(title) + " 내일로 옮겼어요"  → ‘치과 예약’을 / ‘리스본 항공권 예매’를
 \.openSettings: OpenSettingsAction → openSettings()
-\.showDay: ShowDayAction           → showDay(day)   // switches to Calendar with `day` selected
 enum EditorRequest: Hashable, Identifiable { case new(kind: ItemKind, day: Date?, time: DateComponents?); case edit(ItemID, occurrenceStart: Date? = nil) }
 // occurrenceStart = the tapped occurrence's original start for recurring events (occurrences share the series id)
 struct Toast: Identifiable, Sendable { text; actionTitle: String?; action: (@MainActor @Sendable () -> Void)?; categoryID; init(_ text:, actionTitle:, categoryID:, action:) }

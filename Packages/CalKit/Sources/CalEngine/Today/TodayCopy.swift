@@ -215,7 +215,9 @@ public struct TodayCopy {
     public var readOnly: String { l("Read only") }
     public var viewHint: String { l("Shows the details") }
     public var thisWeek: String { l("This week") }
-    public var showInCalendarHint: String { l("Shows the day in Calendar") }
+    /// VoiceOver actions on a week-strip day: page the strip a week on or back.
+    public var nextWeek: String { l("Next week") }
+    public var previousWeek: String { l("Previous week") }
     /// Week strip, a day that isn't selected: tapping shows its weather (or schedule) in the headline.
     public var selectDayHint: String { l("Shows the day’s weather above") }
     public var doneValue: String { l("Done") }
