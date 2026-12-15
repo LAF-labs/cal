@@ -236,5 +236,4 @@ privacy answers. Keep the Licenses page credit (Settings › Licenses) and its O
 
 - [x] Version bumped to 1.0.1 (2); build uploaded 2026-12-15.
 - [x] What's New text: `docs/appstore/metadata/*/release_notes.txt` (12 locales).
-- [ ] After 1.0 is approved and released: App Store Connect → add iOS version 1.0.1, attach build 2,
-      paste What's New per locale (or `tools/appstore-shots/upload.sh --go --skip_screenshots true`), Add for Review, Submit.
+- [x] 2026-12-15: 1.0 removed from review; the same version renamed 1.0.1 with build 2, plus app previews, header/search art and iPhone Duo shots (12 locales); resubmitted (Waiting for Review). 1.0.1 is the first public release, so What's New notes are unused this time.
