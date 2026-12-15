@@ -215,7 +215,7 @@ sets and confirm in App Store Connect that every iPhone slot shows as filled. 6.
 5. [ ] **TestFlight**: internal testing with your own Apple Account first. On a device: fresh install,
        onboarding, add items, iCloud sync between two devices (Production schema!), calendar permission,
        an alert firing, Delete all data. Then optionally an external group (needs a short Beta App Review).
-6. [ ] On the 1.0 page, select the build, **Add for Review**, Submit.
+6. [x] On the 1.0 page, select the build, **Add for Review**, Submit. (Submitted 2026-12-15; content rights: no third-party content; manual release.)
 
 ## I. After approval
 
