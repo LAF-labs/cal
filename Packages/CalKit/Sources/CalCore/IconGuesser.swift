@@ -1,7 +1,13 @@
 import Foundation
 
-/// Picks an icon for an event from its title (EN + KO keywords), as in the prototype's `KEYS` table.
-/// Icon names match the CalDesign icon set (`CalIcon`).
+/// Picks an icon for an event from its title, as in the prototype's `KEYS` table, in every language
+/// Cal ships (keyword tables in `IconKeywords.swift`). Icon names match the CalDesign icon set
+/// (`CalIcon`).
+///
+/// Every language's keywords are tried on every title, whatever the device language: people type
+/// titles in more than one language (a German title on a Korean phone, "MTG" in Japanese), and
+/// the tables are written so that a word of one language isn't an everyday word of another (see
+/// the notes there).
 public enum IconGuesser {
     /// Icons offered in the editor's icon picker, in display order.
     public static let pickable: [String] = [
@@ -23,9 +29,9 @@ public enum IconGuesser {
     /// Icon used when nothing else applies (custom categories, empty titles).
     public static let fallbackIcon = "cal"
 
-    /// First keyword rule that matches the lower-cased title wins; else the category's icon.
+    /// First keyword rule that matches the title wins; else the category's icon.
     public static func guess(title: String, category: CalCategory.ID?) -> String {
-        let text = title.lowercased()
+        let text = normalize(title)
         if !text.isEmpty {
             let range = NSRange(text.startIndex..., in: text)
             for (icon, regex) in compiled where regex.firstMatch(in: text, range: range) != nil {
@@ -35,76 +41,85 @@ public enum IconGuesser {
         return category.flatMap { categoryIcons[$0] } ?? fallbackIcon
     }
 
-    /// Ordered keyword rules (icon, pattern). Order matters: earlier rules win.
-    ///
-    /// English words match whole words only ("eat" doesn't match "theater", "bar" not "barber"),
-    /// with an optional plural; a trailing `*` in `english` makes a stem ("meditat*"), and `_`
-    /// stands for an optional space or hyphen. Korean has no word breaks, so its patterns are
-    /// plain, with look-arounds for common false friends (약속/예약/요약 aren't medicine, 기술
-    /// isn't 술).
-    public static let rules: [(icon: String, pattern: String)] = [
-        rule("yoga", "yoga pilates meditat* stretch* breath*", "요가|필라테스|명상|스트레칭"),
-        rule("leaf", "farmers_market garden* park hike hiking plant*", "정원|등산"),
-        rule("run", "run running jog* marathon walk walking steps 5k 10k", "러닝|달리기|조깅|마라톤|산책"),
-        rule("ball", "soccer football tennis padel basketball golf match", "축구|테니스|농구|골프"),
-        rule("present", "presentation demo pitch keynote", "발표|데모"),
-        rule("mic", "podcast recording karaoke speech", "노래방|녹음"),
-        rule("flag", "deadline due launch release milestone ship", "마감|출시"),
-        rule("video", "zoom webinar video facetime google_meet", "화상"),
-        rule("people", "meet* sync stand_up 1:1 one_on_one review interview* retro kick_off check_in workshop team", "회의|미팅|면담|면접"),
-        rule("code", "code coding deploy* bug sprint pr", "개발|배포"),
-        rule("laptop", "deep_work focus work_block write_up", "작업|집중"),
-        rule("fork", "lunch dinner brunch breakfast restaurant eat", "점심|저녁|아침|식사|브런치|맛집"),
-        rule("cup", "coffee tea cafe café morning_routine break", "커피|카페|티타임"),
-        rule("drink", "drinks bar wine beer cocktail* pub", "(?:^|\\s)술|회식|와인|맥주"),
-        rule("cake", "birthday bday anniversary party", "생일|기념일|파티"),
-        rule("gift", "gift present wrap", "선물"),
-        rule("dumbbell", "gym workout lift training pt crossfit strength", "헬스|운동"),
-        rule("pulse", "cardio race hiit spin_class", nil),
-        rule("bike", "bike biking cycl* ride spin", "자전거|라이딩"),
-        rule("wave", "swim* pool beach surf*", "수영|바다"),
-        rule("plane", "flight fly airport boarding", "비행|공항"),
-        rule("suitcase", "trip travel* vacation holiday hotel pack packing", "여행|휴가|호텔|짐"),
-        rule("train", "train commute metro subway tram ktx srt", "기차|지하철"),
-        rule("car", "drive driving car pick_up drop_off uber taxi", "운전|픽업|세차"),
-        rule("cart", "grocer* supermarket market costco", "장보기|마트"),
-        rule("bag", "shop shopping mall buy store return ikea", "쇼핑|구매|반품"),
-        rule("pin", "visit viewing open_house tour", "방문|투어"),
-        rule("book", "read reading study class lecture library homework book", "공부|독서|수업|도서관|강의"),
-        rule("cap", "exam graduat* school course test", "시험|학교|졸업"),
-        rule("tooth", "dentist dental", "치과"),
-        rule("cross", "doctor hospital clinic checkup check_up appointment", "병원|진료|검진"),
-        rule("pill", "meds medicine pharmacy vitamin*", "(?<![예요계절])약(?!속)"),
-        rule("scissors", "haircut salon barber nails", "미용실|헤어"),
-        rule("paw", "dog cat vet pet puppy", "강아지|고양이|산책시키"),
-        rule("music", "concert music piano guitar band choir gig", "콘서트|공연|피아노|기타"),
-        rule("film", "movie cinema film", "영화"),
-        rule("ticket", "show theater theatre musical ticket", "연극|뮤지컬|티켓"),
-        rule("camera", "photo* shoot", "사진|촬영"),
-        rule("mail", "email mail newsletter invoice", "메일|이메일"),
-        rule("chat", "chat message text dm reply", "연락|답장"),
-        rule("phone", "call phone ring", "전화|통화"),
-        rule("money", "pay rent bill tax bank budget salary", "결제|월세|세금|은행|가계부"),
-        rule("wrench", "fix repair plumber maintenance install*", "수리|설치"),
-        rule("home", "clean cleaning laundry chores move moving tidy vacuum", "청소|빨래|이사(?![님회])|정리"),
-        rule("bed", "sleep nap rest bedtime", "낮잠|수면|휴식"),
-        rule("pen", "write writing draft journal sign essay", "글쓰기|일기|작성"),
-        rule("heart", "date love family mom dad grandma grandpa", "데이트|가족|엄마|아빠|할머니"),
-        rule("briefcase", "office client conference business", "출근|고객|출장"),
+    /// Every icon whose keywords occur in `text` (the icon sheet's search), not just the first.
+    public static func matchingIcons(_ text: String) -> Set<String> {
+        let text = normalize(text)
+        guard !text.isEmpty else { return [] }
+        let range = NSRange(text.startIndex..., in: text)
+        return Set(compiled.compactMap { $0.1.firstMatch(in: text, range: range) != nil ? $0.0 : nil })
+    }
+
+    /// The form titles and keywords are compared in: lower case, Latin accents dropped ("Dîner" →
+    /// "diner", "Cumpleaños" → "cumpleanos", "Geburtstagsfeier" stays), ß → ss, full-width Latin
+    /// (Japanese/Chinese keyboards) → ASCII, ’ → '. Only the Latin combining accents
+    /// (U+0300–U+036F) go: kana voicing marks (が, パ) and Hangul stay as typed.
+    public static func normalize(_ text: String) -> String {
+        var out = String.UnicodeScalarView()
+        for scalar in text.lowercased().decomposedStringWithCanonicalMapping.unicodeScalars {
+            switch scalar.value {
+            case 0x0300...0x036F: continue
+            case 0x00DF: out.append(contentsOf: "ss".unicodeScalars)
+            case 0x2019: out.append("'")
+            case 0xFF01...0xFF5E: out.append(Unicode.Scalar(scalar.value - 0xFEE0)!)
+            default: out.append(scalar)
+            }
+        }
+        return String(out).precomposedStringWithCanonicalMapping
+    }
+
+    /// Rule order: the first icon whose keywords match wins, so the more specific icons come
+    /// first ("Video meeting" is video, not people; "Birthday dinner" is a meal; "Zahnarzt" is the
+    /// dentist before "Arzt" makes it a doctor; a vet visit is the pet before the doctor; "visita
+    /// médica" is the doctor before "visita" makes it a visit).
+    public static let order: [String] = [
+        "yoga", "leaf", "run", "ball", "present", "mic", "flag", "video", "people", "code", "laptop",
+        "fork", "cup", "drink", "cake", "gift", "dumbbell", "pulse", "bike", "wave", "plane",
+        "suitcase", "train", "car", "cart", "bag", "book", "cap", "paw", "tooth", "cross", "pill",
+        "scissors", "pin", "music", "film", "ticket", "camera", "mail", "chat", "phone", "money",
+        "wrench", "home", "bed", "pen", "heart", "briefcase",
     ]
 
-    /// Builds one rule's pattern from English words (see `rules`) and a Korean pattern.
-    static func rule(_ icon: String, _ english: String, _ korean: String?) -> (icon: String, pattern: String) {
-        let words = english.split(separator: " ").map { token -> String in
-            var word = String(token)
-            let isStem = word.hasSuffix("*")
-            if isStem { word.removeLast() }
-            let escaped = NSRegularExpression.escapedPattern(for: word).replacingOccurrences(of: "_", with: "[ -]?")
-            return isStem ? escaped + "\\w*" : escaped + "(?:s|es)?"
+    /// Ordered keyword rules (icon, regular expression over `normalize`d text), built from
+    /// `IconKeywords`. Order matters: earlier rules win.
+    public static let rules: [(icon: String, pattern: String)] = order.map { icon in
+        // Patterns that start at a word boundary share one `\b`, so the regex tests it once per
+        // position instead of once per word (the guess runs on every keystroke).
+        var atWordStart: [String] = [], anywhere: [String] = []
+        for table in IconKeywords.wordTables {
+            for pattern in wordPatterns(table.words[icon] ?? "", plural: table.plural) {
+                if pattern.hasPrefix("\\b") { atWordStart.append(String(pattern.dropFirst(2))) } else { anywhere.append(pattern) }
+            }
         }
-        var pattern = "\\b(?:" + words.joined(separator: "|") + ")\\b"
-        if let korean { pattern += "|" + korean }
-        return (icon, pattern)
+        for table in IconKeywords.textTables {
+            if let pattern = table.patterns[icon] { anywhere.append(pattern) }
+        }
+        let grouped = atWordStart.isEmpty ? [] : ["\\b(?:" + atWordStart.joined(separator: "|") + ")"]
+        return (icon, (grouped + anywhere).joined(separator: "|"))
+    }
+
+    /// Patterns for one language's space-separated words (languages that put spaces between
+    /// words). A plain `word` is a whole word with the language's optional plural ending;
+    /// `word!` a whole word as written; `word*` a word that starts so ("geburtstag*" →
+    /// "Geburtstagsfeier", "meditat*"); `*word` a word that ends so (German compound heads:
+    /// "*training" → "Krafttraining"); `*word*` anywhere. `_` stands for an optional space,
+    /// hyphen or apostrophe ("stand_up", "petit_dej"). Words are `normalize`d first, so they can be
+    /// written with their accents.
+    static func wordPatterns(_ words: String, plural: String) -> [String] {
+        words.split(separator: " ").map { token in
+            var word = Substring(normalize(String(token)))
+            let exact = word.hasSuffix("!")
+            if exact { word.removeLast() }
+            let open = word.hasPrefix("*"), stem = word.hasSuffix("*")
+            if open { word.removeFirst() }
+            if stem { word.removeLast() }
+            let body = NSRegularExpression.escapedPattern(for: String(word)).replacingOccurrences(of: "_", with: "[ '-]?")
+            switch (open, stem) {
+            case (false, false): return "\\b" + body + (exact ? "" : plural) + "\\b"
+            case (false, true): return "\\b" + body
+            case (true, false): return body + plural + "\\b"
+            case (true, true): return body
+            }
+        }
     }
 
     private static let compiled: [(String, NSRegularExpression)] = rules.map {

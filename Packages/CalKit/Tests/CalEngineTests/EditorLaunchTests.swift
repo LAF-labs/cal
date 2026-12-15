@@ -32,6 +32,15 @@ import CalCore
         #expect(IconCatalog.search("gym")?.contains("dumbbell") == true)
     }
 
+    @Test func matchesTitleKeywordsOfOtherLanguages() {
+        L.use(Locale(identifier: "en_US"))
+        #expect(IconCatalog.search("Dîner")?.contains("fork") == true)
+        #expect(IconCatalog.search("diner")?.contains("fork") == true)
+        #expect(IconCatalog.search("Zahnarzt")?.contains("tooth") == true)
+        #expect(IconCatalog.search("歯医者")?.contains("tooth") == true)
+        #expect(IconCatalog.search("健身房")?.contains("dumbbell") == true)
+    }
+
     @Test func resultsKeepDisplayOrder() throws {
         L.use(Locale(identifier: "en_US"))
         let hits = try #require(IconCatalog.search("c"))
