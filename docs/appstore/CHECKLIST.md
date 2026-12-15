@@ -231,3 +231,10 @@ Pretendard (variable, SIL OFL 1.1, official release v1.3.9) is bundled in `Packa
 with `OFL.txt` (source and checksums in `FONTS.md` there). 6.7 MB. It covers Latin, all Hangul syllables and
 digits, so English and Korean both render in it (it replaced Wix Madefor on 2026-12-14). Nothing to do for submission: fonts are not a required-reason API and don't affect the
 privacy answers. Keep the Licenses page credit (Settings › Licenses) and its OFL text.
+
+## 1.0.1 (week strip swipe, no jump to month)
+
+- [x] Version bumped to 1.0.1 (2); build uploaded 2026-12-15.
+- [x] What's New text: `docs/appstore/metadata/*/release_notes.txt` (12 locales).
+- [ ] After 1.0 is approved and released: App Store Connect → add iOS version 1.0.1, attach build 2,
+      paste What's New per locale (or `tools/appstore-shots/upload.sh --go --skip_screenshots true`), Add for Review, Submit.
