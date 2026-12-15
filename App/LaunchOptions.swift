@@ -9,6 +9,9 @@ enum LaunchOptions {
     #if DEBUG
     /// `-useSampleData`: the prototype's sample data in memory instead of the live store.
     static let usesSampleData = ProcessInfo.processInfo.arguments.contains("-useSampleData")
+    /// `-showOnboarding`: with `-useSampleData`, start on the welcome screens (App Preview recording,
+    /// tools/appstore-shots/preview.sh). Nothing is saved.
+    static let showsOnboarding = ProcessInfo.processInfo.arguments.contains("-showOnboarding")
     /// `-uiAppearance light|dark`: forces the appearance for this run. Never saved (RL-11).
     static let appearanceOverride = UserDefaults.standard.string(forKey: "uiAppearance").flatMap(Appearance.init(rawValue:))
     /// `-screenshotNow 2027-03-12T09:41` or `09:41`: pins the app's clock (ScreenshotMode).
@@ -28,6 +31,7 @@ enum LaunchOptions {
     static let initCloudKitSchema = ProcessInfo.processInfo.arguments.contains("-initCloudKitSchema")
     #else
     static let usesSampleData = false
+    static let showsOnboarding = false
     static let appearanceOverride: Appearance? = nil
     static let screenshotNow: String? = nil
     static let mockWeather: String? = nil

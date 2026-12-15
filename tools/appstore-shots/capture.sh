@@ -1,7 +1,7 @@
 #!/bin/zsh
 # App Store screenshots for Cal.
 #
-#   tools/appstore-shots/capture.sh [--sizes "6.9 6.3 6.5"] [--locales "en-US ko de …"|all] [--now 2027-03-12T09:41] [--no-build]
+#   tools/appstore-shots/capture.sh [--sizes "6.9 6.3 6.5 duo"] [--locales "en-US ko de …"|all] [--now 2027-03-12T09:41] [--no-build]
 #   (--langs "en ko" is the old spelling: en = en-US)
 #
 # For each size: creates ONE headless simulator, overrides the status bar (9:41, full bars,
@@ -31,8 +31,8 @@ while (( $# )); do
   esac
 done
 
-typeset -A DEVICE=( 6.9 "iPhone 17 Pro Max" 6.3 "iPhone 17 Pro" 6.5 "iPhone 14 Plus" )
-typeset -A PIXELS=( 6.9 "1320x2868" 6.3 "1206x2622" 6.5 "1284x2778" )
+typeset -A DEVICE=( 6.9 "iPhone 17 Pro Max" 6.3 "iPhone 17 Pro" 6.5 "iPhone 14 Plus" duo "iPhone Duo" )
+typeset -A PIXELS=( 6.9 "1320x2868" 6.3 "1206x2622" 6.5 "1284x2778" duo "1398x2034" )   # duo: the outer display (a new Duo simulator boots closed; inner = 2007x2853)
 LOCPY=$ROOT/tools/appstore-shots/locales.py
 [[ $LOCALES == all ]] && LOCALES=($(python3 -I "$LOCPY" list))
 for loc in $LOCALES; do python3 -I "$LOCPY" env "$loc" >/dev/null; done   # fail early on an unknown locale

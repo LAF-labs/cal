@@ -1,4 +1,24 @@
-# App Preview video — plan (optional)
+# App Preview video
+
+**Status 2026-12-15: made for all 12 store locales** (`docs/appstore/previews/<asc-locale>/IPHONE_69_preview.mp4`),
+waiting for the owner's OK on the review canvas, then uploaded on 1.0.1 (1.0's media is locked in review).
+
+```
+tools/heavy.sh tools/appstore-shots/preview.sh --locales all       # record (one sim, ~2.5 min a locale)
+python3 -I tools/appstore-shots/preview_edit.py --locales all       # cut, frame, encode
+tools/appstore-shots/upload.sh --previews                           # owner, signed in (or upload in ASC)
+```
+
+Differences from the plan below: the welcome screen opens the video for 2.6 s (no second step); the event is
+typed in each locale's own words (`preview.sh` TITLE table: one the icon guesser knows, since it only has
+EN + KO keywords); the time wheel opens, but the time isn't changed; the end card is the icon + "Cal".
+Each beat is framed like the screenshots (the listing's caption above, the recording in a rounded screen card).
+Apple's spec page says a locale without its own preview falls back to the "next best available language",
+not to none, but each locale still gets its own.
+
+---
+
+# Plan (original)
 
 **Recommendation: make one 20–25 s preview, after the new onboarding and Today headline land.** It autoplays
 (muted) at the top of the product page and in search results, ahead of the screenshots. A calm app sells on

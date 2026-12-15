@@ -16,7 +16,7 @@ struct CalApp: App {
     /// Prototype sample data around today, for screenshots (`-useSampleData` launch argument).
     @State private var sampleStore: InMemoryStore?
     @State private var notifications: NotificationRouter
-    /// The onboarding flag. Sample-data runs use an onboarded stand-in.
+    /// The onboarding flag. Sample-data runs use an onboarded stand-in (`-showOnboarding`: not onboarded).
     @State private var onboarding: OnboardingStore
     /// The Today headline's forecast: WeatherKit + coarse location live, a fixed sample week with
     /// `-useSampleData` (UI tests and screenshots never see the location prompt). Starts from the
@@ -41,7 +41,7 @@ struct CalApp: App {
             _prefsStore = State(initialValue: prefs)
             _sampleStore = State(initialValue: ScreenshotMode.sampleStore(clock: ScreenshotMode.clock(prefs: prefs.prefs)))
             _live = State(initialValue: LiveData())
-            _onboarding = State(initialValue: .preview())
+            _onboarding = State(initialValue: .preview(onboarded: !LaunchOptions.showsOnboarding))
             let clock = ScreenshotMode.clock(prefs: prefs.prefs)
             _weather = State(initialValue: TodayWeather(source: ScreenshotMode.weatherSource(clock: clock)))
         } else {

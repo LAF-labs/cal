@@ -18,3 +18,7 @@ xcuserdata/
 *.p12
 *.mobileprovision
 .env*
+
+# App Preview videos (~10 MB each, rebuilt by tools/appstore-shots/preview.sh + preview_edit.py)
+docs/appstore/previews/**/*.mp4
+__pycache__/

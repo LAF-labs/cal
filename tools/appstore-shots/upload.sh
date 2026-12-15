@@ -8,6 +8,8 @@
 #   Age rating is set on the web: fastlane 2.243 can't send Apple's newer required answers (socialMedia, …).
 #   docs/appstore/deliver/app_rating_config.json still lists the answers to give there.
 #   tools/appstore-shots/upload.sh --privacy # App Privacy answers (needs an Apple ID login; API keys can't)
+#   tools/appstore-shots/upload.sh --previews  # App Previews only (docs/appstore/previews/<asc-locale>/*.mp4,
+#                                              # preview_edit.py), poster frame = Today; replaces existing previews
 #
 # Fill in docs/appstore/metadata/copyright.txt (STORE["copyright"] in export_metadata.py) before --go.
 set -euo pipefail
@@ -24,6 +26,9 @@ ARGS=(--app_identifier com.laflabs.cal --platform ios
 
 case ${1:-} in
   --go)      fastlane deliver "${ARGS[@]}" --force true "${@:2}" ;;   # extra flags pass through, e.g. --skip_metadata true
+  --previews) fastlane deliver "${ARGS[@]}" --force true --skip_metadata true --skip_screenshots true \
+               --app_previews_path docs/appstore/previews --preview_frame_time_code 00:00:03:60 \
+               --overwrite_preview_videos true "${@:2}" ;;
   --privacy) fastlane run upload_app_privacy_details_to_app_store app_identifier:com.laflabs.cal \
                json_path:docs/appstore/deliver/app_privacy_details.json ;;
   *)         fastlane deliver "${ARGS[@]}" --force false ;;   # asks before upload, shows the HTML preview
