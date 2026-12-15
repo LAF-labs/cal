@@ -1,0 +1,1 @@
+Deslize a faixa da semana em Hoje para mudar de semana. Tocar em um dia agora apenas o seleciona, sem abrir o calendário do mês.

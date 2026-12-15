@@ -1,0 +1,1 @@
+Wische auf „Heute“ über die Wochenleiste, um zwischen Wochen zu wechseln. Ein Tipp auf einen Tag wählt ihn jetzt nur aus und springt nicht mehr zum Monatskalender.

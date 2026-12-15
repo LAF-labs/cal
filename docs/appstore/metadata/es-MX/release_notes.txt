@@ -1,0 +1,1 @@
+Desliza la franja de la semana en Hoy para pasar de una semana a otra. Al tocar un día ahora solo se selecciona; ya no salta al calendario mensual.

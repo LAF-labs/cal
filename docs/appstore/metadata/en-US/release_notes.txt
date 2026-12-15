@@ -1,0 +1,1 @@
+Swipe the week strip on Today to move between weeks. Tapping a day now just selects it — it no longer jumps to the month calendar.

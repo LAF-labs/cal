@@ -1,0 +1,1 @@
+Scorri la barra della settimana in Oggi per passare da una settimana all’altra. Toccando un giorno ora lo selezioni soltanto, senza aprire il calendario del mese.
