@@ -1,12 +1,16 @@
 # App Preview video
 
-**Status 2026-12-15: made for all 12 store locales** (`docs/appstore/previews/<asc-locale>/IPHONE_69_preview.mp4`),
-waiting for the owner's OK on the review canvas, then uploaded on 1.0.1 (1.0's media is locked in review).
+**Status 2026-12-15: uploaded for all 12 store locales on version 1.0.1** (6.9" slot, IPHONE_67; poster frame
+00:00:03:18 = 3.6 s, Today). Source files: `docs/appstore/previews/<asc-locale>/IPHONE_67_preview.mp4` (git-ignored).
+Uploaded from the signed-in App Store Connect page (its /iris/v1 API: appPreviewSets → appPreviews → upload operations
+→ uploaded + md5), because fastlane here has only an expired Apple ID session. The same release also got the Universal
+header art (option A, en-US; other locales use it as fallback, "use header in search results" on) and iPhone Duo
+outer-display screenshots for all 12 locales (`docs/appstore/screenshots/<locale>/duoin/`).
 
 ```
 tools/heavy.sh tools/appstore-shots/preview.sh --locales all       # record (one sim, ~2.5 min a locale)
 python3 -I tools/appstore-shots/preview_edit.py --locales all       # cut, frame, encode
-tools/appstore-shots/upload.sh --previews                           # owner, signed in (or upload in ASC)
+tools/appstore-shots/upload.sh --previews --app_version X.Y.Z      # owner, signed in (fastlane needs the password)
 ```
 
 Differences from the plan below: the welcome screen opens the video for 2.6 s (no second step); the event is
@@ -53,7 +57,7 @@ can't show that. Cost is low because the same UI test that takes the screenshots
 2. `xcrun simctl io <udid> recordVideo --codec h264 --force raw.mov` records while the test runs (one headless
    simulator, deleted after, as `capture.sh` does).
 3. `ffmpeg` (installed) trims, scales to 886 × 1920, adds the caption overlays from the listing file and a
-   silent or licensed audio track, and writes `docs/appstore/previews/<asc-locale>/IPHONE_69_preview.mp4`.
+   silent or licensed audio track, and writes `docs/appstore/previews/<asc-locale>/IPHONE_67_preview.mp4`.
 4. `upload.sh` would pass `--app_previews_path` (fastlane deliver uploads previews with the screenshots).
 
 Blocked on: the new onboarding (owner approval pending) and the new Today headline. The storyboard uses both.

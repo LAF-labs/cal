@@ -6,7 +6,7 @@
 In: .build/preview-raw/<locale>/<clip>.mov + .t0/.t1 (one recording per beat, UITests/AppPreviewFlow.swift). Each
 beat becomes a segment shown like the store screenshots: the listing's caption on the warm background (frames.py's
 frame_html) and the live recording in the rounded screen card under it. Segments are joined with short cross-fades
-and end on the app icon. Out: docs/appstore/previews/<asc-locale>/IPHONE_69_preview.mp4 — 886 × 1920, 30 fps,
+and end on the app icon. Out (fastlane reads the set type IPHONE_67 = 6.9" from the name): docs/appstore/previews/<asc-locale>/IPHONE_67_preview.mp4 — 886 × 1920, 30 fps,
 H.264 High, stereo AAC (silent), 15–30 s (only the .mp4 goes there: fastlane uploads that folder). Poster
 frame = Today at 00:00:03:60 (upload.sh --previews); .build/preview-work/<locale>/poster.png shows it.
 """
@@ -155,7 +155,7 @@ def build(loc, stills):
     total = t
     dest = os.path.join(OUT, ASC.get(loc, loc))
     os.makedirs(dest, exist_ok=True)
-    mp4 = os.path.join(dest, "IPHONE_69_preview.mp4")
+    mp4 = os.path.join(dest, "IPHONE_67_preview.mp4")
     run(["ffmpeg", "-y", "-loglevel", "error", *inputs,
          "-f", "lavfi", "-t", f"{total:.3f}", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
          "-filter_complex", ";".join(chain) + f";[{last}]fps={FPS},format=yuv420p[v]",
